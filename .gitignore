@@ -8,6 +8,7 @@ graph
 logs
 dbt_packages
 .vscode
+notes.md
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
