@@ -4,7 +4,7 @@ from duckdb import DuckDBPyConnection
 from openhound.core.lookup import LookupManager
 
 
-class azure_devopsLookup(LookupManager):
+class AZDOLookup(LookupManager):
     def __init__(self, client: DuckDBPyConnection, schema: str = "azure_devops"):
         super().__init__(client, schema)
         self.schema = schema

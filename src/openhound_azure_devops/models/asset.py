@@ -1,12 +1,12 @@
 from openhound.core.models.entries import Edge, EdgePath
-from openhound_azure_devops.graph import azure_devopsNodeProperties, azure_devopsNode
+from openhound_azure_devops.graph import AZDONodeProperties, AZDONode
 from openhound_azure_devops.kinds import nodes as nk, edges as ek
 from openhound_azure_devops.main import app
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
 from dataclasses import dataclass
 
 @dataclass
-class AssetProperties(azure_devopsNodeProperties):
+class AssetProperties(AZDONodeProperties):
     """Example Asset
 
     Attributes:

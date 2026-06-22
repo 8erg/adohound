@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from .main import app
 
 from .models.asset import Asset
+from dlt.common.configuration.specs import CredentialsConfiguration
 
 
 @dataclass
