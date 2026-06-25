@@ -5,7 +5,7 @@ from openhound.core.models.entries_dataclass import NodeProperties as BaseProper
 
 
 @dataclass
-class AZDONodeProperties(BaseProperties):
+class ADONodeProperties(BaseProperties):
     """Extends the base properties with additional fields
 
     Attributes:
@@ -15,7 +15,7 @@ class AZDONodeProperties(BaseProperties):
 
 
 @dataclass
-class AZDONode(BaseNode):
+class ADONode(BaseNode):
     properties: AZDONodeProperties  # type: ignore[assignment]
     kinds: list[str]
     id: str = field(init=False)
@@ -28,7 +28,7 @@ class AZDONode(BaseNode):
 
 
 @dataclass
-class AZDOEdgeProperties(EdgeProperties):
+class ADOEdgeProperties(EdgeProperties):
     """Extends EdgeProperties with optional composition query and reason."""
 
     query_composition: str | None = None
