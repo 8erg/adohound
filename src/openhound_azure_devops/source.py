@@ -33,7 +33,7 @@ def organizations(ctx: SourceContext):
     yield {
         "id": ctx.org_id,
         "name": ctx.org_name,
-        "description": None,
+        "description": "",
         "user_ids": [],
         "group_ids": [],
         "project_ids": [],
@@ -117,7 +117,7 @@ def projects(ctx: SourceContext):
             yield {
                 "id": project["id"],
                 "name": project["name"],
-                "description": project["name"],
+                "description": project["url"],
                 "visibility": project["visibility"],
                 "org_id": ctx.org_id,
                 "pipeline_ids": [],

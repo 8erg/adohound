@@ -15,7 +15,7 @@ class ADOArtifactProperties(ADONodeProperties):
         description: The artifact description.
     """
     name: str
-    description: str | None = None
+    description: str 
 
 
 @app.asset(
@@ -32,7 +32,7 @@ class ADOArtifactProperties(ADONodeProperties):
 class ADOArtifact(BaseAsset):
     id: str
     name: str
-    description: str | None = None
+    description: str
     org_id: str
     feed_ids: list[str] = []
 

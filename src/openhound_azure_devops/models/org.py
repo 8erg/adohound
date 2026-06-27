@@ -15,7 +15,7 @@ class ADOOrgProperties(ADONodeProperties):
         description: The organization description.
     """
     name: str
-    description: str | None = None
+    description: str 
 
 
 @app.asset(
@@ -36,7 +36,7 @@ class ADOOrgProperties(ADONodeProperties):
 class ADOOrg(BaseAsset):
     id: str
     name: str
-    description: str | None = None
+    description: str 
     user_ids: list[str] = []
     group_ids: list[str] = []
     project_ids: list[str] = []

@@ -3,7 +3,7 @@ name = "adohound"
 version = "0.0.1"
 description = "OpenGraph collector for azure_devops using OpenHound"
 readme = "README.md"
-requires-python = "<=3.14,>=3.13"
+requires-python = ">=3.13"
 authors = [
   {name = "8erg", email = "bergb9443@gmail.com"}
 ]
@@ -11,6 +11,9 @@ authors = [
 [build-system]
 requires = ['hatchling']
 build-backend = 'hatchling.build'
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openhound_azure_devops"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "extension.yaml" = "openhound_azure_devops/extension.yaml"

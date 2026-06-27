@@ -13,7 +13,7 @@ class ADOTeamProperties(ADONodeProperties):
         description: The team description.
     """
     name: str
-    description: str | None = None
+    description: str 
 
 
 @app.asset(
@@ -27,7 +27,7 @@ class ADOTeamProperties(ADONodeProperties):
 class ADOTeam(BaseAsset):
     id: str
     name: str
-    description: str | None = None
+    description: str 
     org_id: str
 
     @property

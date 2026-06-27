@@ -44,8 +44,8 @@ class ADOProjectProperties(ADONodeProperties):
 class ADOProject(BaseAsset):
     id: str
     name: str
-    description: str | None = None
-    visibility: str | None = None
+    description: str 
+    visibility: str
     org_id: str
     pipeline_ids: list[str] = []
     team_ids: list[str] = []

@@ -3,13 +3,13 @@ OpenGraph collector for Azure DevOps
 
 ## Todo
 
-+ [ x ] Getting familiar with Azure DevOps
-+ [ x ] Identifying main components
-+ [ x ] Identifying Nodes & Edges
-+ [ ] Sorting API request
-+ [ ] Implementing authentication
-+ [ ] Implementing models
-+ [ ] Implementing source
++ [x] Getting familiar with Azure DevOps
++ [x] Identifying main components
++ [x] Identifying Nodes & Edges
++ [x] Sorting API request
++ [x] Implementing authentication
++ [x] Implementing models
++ [x] Implementing source
 + [ ] First Test Run
 
 

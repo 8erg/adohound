@@ -27,7 +27,7 @@ class ADOVariableGroupProperties(ADONodeProperties):
 class ADOVariableGroup(BaseAsset):
     id: str
     name: str
-    description: str | None = None
+    description: str
     org_id: str
 
     @property

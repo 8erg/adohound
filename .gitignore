@@ -17,6 +17,7 @@ __pycache__/
 .dlt
 # C extensions
 *.so
+*.csv
 
 
 # Distribution / packaging
