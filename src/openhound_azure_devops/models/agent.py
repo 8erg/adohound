@@ -1,0 +1,45 @@
+from openhound.core.asset import BaseAsset, NodeDef
+
+from openhound_azure_devops.graph import ADONode, ADONodeProperties
+from openhound_azure_devops.kinds import nodes as nk
+from openhound_azure_devops.main import app
+
+
+class ADOAgentProperties(ADONodeProperties):
+    """Properties for an Azure DevOps agent node.
+
+    Attributes:
+        name: The agent name.
+        version: The agent version.
+        status: The agent status (e.g., online, offline).
+    """
+    name: str
+    version: str | None = None
+    status: str | None = None
+
+
+@app.asset(
+    node=NodeDef(
+        kind=nk.ADO_AGENT,
+        description="Azure DevOps pipeline agent",
+        icon="terminal",
+        properties=ADOAgentProperties,
+    ),
+)
+class ADOAgent(BaseAsset):
+    id: str
+    name: str
+    version: str | None = None
+    status: str | None = None
+    org_id: str
+
+    @property
+    def as_node(self) -> ADONode:
+        properties = ADOAgentProperties(
+            node_id=self.id,
+            name=self.name,
+            version=self.version,
+            status=self.status,
+            environmentid=self._extras["environmentid"],
+        )
+        return ADONode(properties=properties, kinds=[nk.ADO_AGENT])

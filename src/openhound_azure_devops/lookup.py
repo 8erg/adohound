@@ -11,17 +11,15 @@ class ADOLookup(LookupManager):
         self.client = client
 
     @lru_cache
-    def one_single_item(self) -> str | None:
-        """ An example to fetch 1 single item"""
+    def org_node_id(self) -> str | None:
         res = self._find_single_object(
-            f"""SELECT node_id FROM {self.schema}.organizations"""
+            f"SELECT node_id FROM {self.schema}.node_ids LIMIT 1"
         )
         return res
 
     @lru_cache
-    def all_items(self, my_filter: str):
-        """ An example to fetch multiple items with a query filter"""
-        return self.find_all_objects(
-            f"""SELECT node_id FROM {self.schema}.applications WHERE some_filter = ?""",
-            [my_filter],
+    def node_id_for(self, entity_id: str) -> str | None:
+        return self._find_single_object(
+            f"SELECT node_id FROM {self.schema}.node_ids WHERE id = ?",
+            [entity_id],
         )

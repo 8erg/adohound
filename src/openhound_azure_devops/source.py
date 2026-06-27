@@ -1,67 +1,214 @@
 from dataclasses import dataclass
-from .main import app
 
-from .models.asset import Asset
-from dlt.common.configuration.specs import CredentialsConfiguration
+import base64
+
+import dlt
+from dlt.sources.rest_api import RESTClient
+from openhound.core.models.entries_dataclass import Node as BaseNode
+
+from openhound_azure_devops.main import app
+from openhound_azure_devops.models.org import ADOOrg
+from openhound_azure_devops.models.user import ADOUser
+from openhound_azure_devops.models.group import ADOGroup
+from openhound_azure_devops.models.project import ADOProject
+from openhound_azure_devops.models.pipeline import ADOPipeline
+from openhound_azure_devops.models.env import ADOEnv
+from openhound_azure_devops.models.agentpool import ADOAgentPool
+from openhound_azure_devops.models.artifact import ADOArtifact
+
+
+#NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
 
 
 @dataclass
 class SourceContext:
-    # Example to add RESTclient to context
-    # client: RESTClient
-    tenant: str
+    client: RESTClient
+    graph_client: RESTClient
+    org_name: str 
+    org_id: str
 
 
-@app.resource(name="example_assets", parallelized=True, columns=Asset)
-def example_assets(ctx: SourceContext):
-    """DLT resource, fetches example assets.
+@app.resource(name="organizations", parallelized=False, columns=ADOOrg)
+def organizations(ctx: SourceContext):
+    yield {
+        "id": ctx.org_id,
+        "name": ctx.org_name,
+        "description": None,
+        "user_ids": [],
+        "group_ids": [],
+        "project_ids": [],
+        "extension_ids": [],
+        "external_identity_ids": [],
+    }
 
-    Yields:
-        (Asset): The example asset.
-    """
 
-    # Example API call, returning individual assets
-    # response = ctx.client.get("/example").json()
-    # for asset in response["assets"]:
-    #     yield asset
+@app.resource(name="users", parallelized=True, columns=ADOUser)
+def users(ctx: SourceContext):
+    for user_page in ctx.graph_client.paginate(
+        f"/{ctx.org_name}/_apis/graph/users?api-version=7.1-preview.1",
+        data_selector="value",
+    ):
 
-    # TODO: Replace with your actual collection logic
-    # yield 100 dummy assets as an example
-    for num in range(0, 100):
-        yield {
-            "id": num,
-            "name": f"my_asset_{num}",
-            "hostname": f"my_hostname_{num}",
-            "tenant": ctx.tenant,
-            "groups": ["1", "2", "3"],
-        }
+        for user in user_page:
+            yield {
+                "id": user["originId"],
+                "display_name": user["displayName"],
+                "mail": user["mailAddress"],
+                "principal_name": user["principalName"],
+                "org_id": ctx.org_id,
+                "member_of_group_ids": [],
+                "managed_group_ids": [],
+                "assign_group_project_ids": [],
+                "managed_user_ids": [],
+                "assign_user_project_ids": [],
+                "accessible_project_ids": [],
+                "assign_team_ids": [],
+                "permission_pipeline_ids": [],
+                "accessible_variable_group_ids": [],
+                "linked_external_identity_ids": [],
+                "permission_agent_pool_ids": [],
+                "permission_env_ids": [],
+                "permission_artifact_ids": [],
+                "managed_extension_ids": [],
+                "managed_team_ids": [],
+                "permission_service_connection_ids": [],
+                "permission_repo_ids": [],
+            }
+
+
+@app.resource(name="groups", parallelized=True, columns=ADOGroup)
+def groups(ctx: SourceContext):
+    for group_page in ctx.graph_client.paginate(
+        f"/{ctx.org_name}/_apis/graph/groups?api-version=7.1-preview.1",
+        data_selector="value",
+    ):
+        for group in group_page:
+            yield {
+                "id": group["originId"],
+                "display_name": group["principalName"],
+                "description": group["description"],
+                "org_id": ctx.org_id,
+                "member_of_group_ids": [],
+                "managed_group_ids": [],
+                "assign_group_project_ids": [],
+                "managed_user_ids": [],
+                "assign_user_project_ids": [],
+                "accessible_project_ids": [],
+                "assign_team_ids": [],
+                "permission_pipeline_ids": [],
+                "accessible_variable_group_ids": [],
+                "permission_agent_pool_ids": [],
+                "permission_env_ids": [],
+                "permission_artifact_ids": [],
+                "managed_extension_ids": [],
+                "managed_team_ids": [],
+                "permission_service_connection_ids": [],
+                "permission_repo_ids": [],
+            }
+
+
+@app.resource(name="projects", parallelized=True, columns=ADOProject)
+def projects(ctx: SourceContext):
+    for project_page in ctx.client.paginate(
+        f"/{ctx.org_name}/_apis/projects?api-version=7.1",
+        data_selector="value",
+    ):
+        for project in project_page:
+            yield {
+                "id": project["id"],
+                "name": project["name"],
+                "description": project["name"],
+                "visibility": project["visibility"],
+                "org_id": ctx.org_id,
+                "pipeline_ids": [],
+                "team_ids": [],
+                "artifact_ids": [],
+                "repo_ids": [],
+                "env_ids": [],
+                "user_ids": [],
+                "group_ids": [],
+                "variable_group_ids": [],
+                "service_connection_ids": [],
+                "xaml_build_service_ids": [],
+                "service_hook_ids": [],
+            }
+
+
+@app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
+def pipelines(ctx: SourceContext):
+    project_ids = []
+    
+    for project_page in ctx.client.paginate(
+        f"/{ctx.org_name}/_apis/projects?api-version=7.1",
+        data_selector="value",
+    ):
+        for project in project_page:
+            project_ids.append(project["id"])
+
+    for project_id in project_ids:    
+        for pipeline_page in ctx.client.paginate(
+            f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1",
+            data_selector="value",
+        ):
+            for pipeline in pipeline_page:
+                yield {
+                    "id": str(pipeline["id"]),
+                    "name": pipeline["name"],
+                    "folder": pipeline.get("web"),
+                    "project_id": project_id,
+                    "org_id": ctx.org_id,
+                    "variable_group_ids": [],
+                    "repo_ids": [],
+                    "agent_pool_ids": [],
+                    "service_connection_ids": [],
+                    "env_ids": [],
+                }
+
+@app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
+def agent_pools(ctx: SourceContext):
+    for pool_page in ctx.client.paginate(
+        f"{ctx.org_name}/_apis/distributedtask/pools?api-version=7.1",
+        data_selector="value",
+    ):
+        for pool in pool_page:
+            yield {
+                "id": str(pool["id"]),
+                "name": pool["name"],
+                "pool_type": pool["poolType"],
+                "isHosted" : pool["isHosted"],
+                "isLegacy" : pool["isLegacy"],
+                "size": str(pool["size"]),
+                "org_id": ctx.org_id,
+                "agent_ids": [],
+            }
 
 
 @app.source(name="azure_devops", max_table_nesting=0)
-def source():
-    """DLT source, defines azure_devops collection resources and transformers.
-    Add ctx.config/secret.value to method arguments to force specific config values, ex:
-
-    def source(token=dlt.secrets.value, host=dlt.secrets.value)
-
-    Args:
-        token (str): The azure_devops password used for authentication.
-        host (str): The base azure_devops URL used for API calls.
-
-    Returns:
-        (tuple[example_assets]): A tuple of DLT resources/transformers registered for the azure_devops source.
-
-    """
+def source(
+    org_name: str = dlt.config.value,
+    token: str = dlt.secrets.value,
+):
+    base_url = "https://dev.azure.com/"
+    graph_base_url = "https://vssps.dev.azure.com/"
+    auth_header = f"Basic {base64.b64encode(f':{token}'.encode()).decode()}"
 
     ctx = SourceContext(
-        # Example restclient
-        # client=RESTClient(
-        #     base_url=host,
-        #     headers={"accept": "application/json"},
-        #     auth=BearerTokenAuth(token=token),
-        #     paginator=SinglePagePaginator(),
-        # ),
-        tenant="tenantname",
+        client=RESTClient(
+            base_url=base_url,
+            headers={"Authorization": auth_header},
+        ),
+        graph_client=RESTClient(
+            base_url=graph_base_url,
+            headers={"Authorization": auth_header},
+        ),
+        org_name=org_name,
+        org_id=BaseNode.guid("azure_devops", org_name)
     )
-
-    return (example_assets(ctx),)
+    return (
+        #organizations(ctx),
+        users(ctx),
+        groups(ctx),
+        projects(ctx),
+        pipelines(ctx),
+        agent_pools(ctx)
+    )

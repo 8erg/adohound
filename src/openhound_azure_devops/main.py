@@ -1,46 +1,38 @@
+from dlt.extract.source import DltSource
 from openhound.core.app import OpenHound
 from openhound.core.collect import CollectContext
 from openhound.core.convert import ConvertContext
-from openhound.core.lookup import LookupManager
 from openhound.core.preproc import PreProcContext
-from dlt.extract.source import DltSource
+
+from .lookup import ADOLookup
 from .transforms import transforms
 
-# Initialise the base app, specifying the name of the service and optional help for the CLI.
-# Make sure to replace the source_kind
-app = OpenHound("azure_devops", source_kind="Kind", help="OpenGraph collector for azure_devops")
+app = OpenHound("azure_devops", source_kind="ADO_ORG", help="OpenGraph collector for Azure DevOps")
 
 
-# Register the collection process. The returned value should contain your custom
-# DLT source (see source.py)
 @app.collect()
 def collect(ctx: CollectContext) -> DltSource:
-    """Register a Typer CLI command that collects azure_devops resources and stores them (filtered) on disk.
-
-    Args:
-        ctx (CollectContext): Returns DLT pipeline context.
-    """
     from .source import source as azure_devops_source
 
     return azure_devops_source()
 
 
-
 @app.preproc(transformer=transforms)
-def preproc(ctx: PreProcContext):
-    """Build a DuckDB lookup database from collected data."""
+def preproc(ctx: PreProcContext) -> dict[str, str]:
     return {
-        "example_assets": "example_assets",
+        "organizations": "organizations",
+        "users": "users",
+        "groups": "groups",
+        "projects": "projects",
+        "pipelines": "pipelines",
+        "environments": "environments",
+        "agent_pools": "agent_pools",
+        "artifacts": "artifacts",
     }
 
 
-@app.convert()
+@app.convert(lookup=ADOLookup)
 def convert(ctx: ConvertContext) -> DltSource:
-    """Register a Typer CLI command that converts azure_devops resources to OpenGraph.
-
-    Args:
-        ctx (CollectContext): Returns DLT pipeline context.
-    """
     from .source import source as azure_devops_source
 
     return azure_devops_source(), {}

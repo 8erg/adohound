@@ -1,5 +1,5 @@
 [project]
-name = "azdohound"
+name = "adohound"
 version = "0.0.1"
 description = "OpenGraph collector for azure_devops using OpenHound"
 readme = "README.md"

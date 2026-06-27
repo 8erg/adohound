@@ -1,0 +1,25 @@
+name: "azure_devops"
+version: 0.1.0
+description: "OpenHound collector for Azure DevOps"
+authors:
+  - name: "8erg"
+    email: "bergb9443@gmail.com"
+
+type: local
+license: MIT
+homepage: TBD
+references:
+  - name: OpenHound
+    url: TBD
+
+credentials:
+  - name: token
+    description: Azure DevOps Personal Access Token (PAT)
+    required: true
+
+parameters:
+  - name: org_name
+    description: Azure DevOps organization name
+    required: true
+
+tags: ["azure_devops", "extension", "opengraph", "bloodhound"]

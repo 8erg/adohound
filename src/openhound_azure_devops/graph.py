@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+
 from openhound.core.models.entries_dataclass import EdgeProperties
 from openhound.core.models.entries_dataclass import Node as BaseNode
 from openhound.core.models.entries_dataclass import NodeProperties as BaseProperties
@@ -6,30 +7,31 @@ from openhound.core.models.entries_dataclass import NodeProperties as BaseProper
 
 @dataclass
 class ADONodeProperties(BaseProperties):
-    """Extends the base properties with additional fields
+    """Base properties for all Azure DevOps nodes.
 
     Attributes:
-        example_of_required_id: An example field representing a required identifier for the node, used to set the node's ID.
+        node_id: The Azure DevOps native unique identifier for the resource.
     """
-    example_of_required_id: str
+    node_id: str
 
 
 @dataclass
 class ADONode(BaseNode):
-    properties: AZDONodeProperties  # type: ignore[assignment]
+    properties: ADONodeProperties
     kinds: list[str]
     id: str = field(init=False)
 
     def __post_init__(self):
-        # Use the resource's native node_id as the OpenGraph node id so edges can
-        # reference nodes by the same identifier used during collection. Otherwise, create
-        # a dynamic guid using BaseNode.guid(self.properties..., self.properties...)
-        self.id = self.properties.example_of_required_id
+        self.id = self.properties.node_id
 
 
 @dataclass
 class ADOEdgeProperties(EdgeProperties):
-    """Extends EdgeProperties with optional composition query and reason."""
+    """Extends EdgeProperties with optional composition query and reason.
 
+    Attributes:
+        query_composition: A description of how the edge was composed.
+        reason: The reason or justification for the relationship.
+    """
     query_composition: str | None = None
     reason: str | None = None

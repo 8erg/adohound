@@ -1,19 +1,26 @@
 import duckdb
 
-def create_joined_tables(con, schema: str = "azure_devops"):
-    """ Example to create another table. In this case, just an example of creating a single table out of two tables using union"""
-    con.execute(f"""CREATE OR REPLACE TABLE {schema}.new_table AS 
-        SELECT * FROM {schema}.example_assets
+
+def create_lookup_tables(con: duckdb.DuckDBPyConnection, schema: str = "azure_devops") -> None:
+    con.execute(f"""
+        CREATE OR REPLACE TABLE {schema}.node_ids AS
+        SELECT id, id AS node_id FROM {schema}.organizations
         UNION ALL
-        SELECT * FROM {schema}.example_assets
+        SELECT id, id AS node_id FROM {schema}.users
+        UNION ALL
+        SELECT id, id AS node_id FROM {schema}.groups
+        UNION ALL
+        SELECT id, id AS node_id FROM {schema}.projects
+        UNION ALL
+        SELECT id, id AS node_id FROM {schema}.pipelines
+        UNION ALL
+        SELECT id, id AS node_id FROM {schema}.environments
+        UNION ALL
+        SELECT id, id AS node_id FROM {schema}.agent_pools
+        UNION ALL
+        SELECT id, id AS node_id FROM {schema}.artifacts
     """)
 
 
 def transforms(con: duckdb.DuckDBPyConnection, schema: str = "azure_devops") -> None:
-    """Apply all preprocessing transformations to the DuckDB lookup database.
-
-    Args:
-        con: The DuckDB connection to use for creating computed tables.
-        schema: The DuckDB schema name containing the source tables.
-    """
-    create_joined_tables(con, schema)
+    create_lookup_tables(con, schema)
