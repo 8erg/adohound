@@ -25,7 +25,7 @@ from openhound_azure_devops.utils.manage_identities_relations import *
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from debugging import debug
+from debugging import info_json,info
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
 
@@ -60,7 +60,7 @@ def users(ctx: SourceContext):
        data_selector="value",
     ):
        for group in group_page:
-           group_identity(ctx,group["principalName"],"expandedDown")
+           get_group_identities(ctx,group["principalName"],"expandedDown")
 
     for users in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/graph/users?api-version=7.1-preview.1",
@@ -75,7 +75,7 @@ def users(ctx: SourceContext):
                 "principal_name": user["principalName"],
                 "org_id": ctx.org_id,
                 "pat_ids" : [],
-                "member_of_group_ids": get_user_groups(user),
+                "member_of_group_ids": get_group_ids_for_user(user),
                 "managed_group_ids": [],
                 "assign_group_project_ids": [],
                 "managed_user_ids": [],
@@ -114,33 +114,38 @@ def pats(ctx: SourceContext):
 
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def groups(ctx: SourceContext):
+    groups = []
     for group_page in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/graph/groups?api-version=7.1-preview.1",
         data_selector="value",
     ):
         for group in group_page:
-            yield {
-                "id": group["originId"],
-                "display_name": group["principalName"],
-                "description": group["description"],
-                "org_id": ctx.org_id,
-                "member_of_group_ids": [],
-                "managed_group_ids": [],
-                "assign_group_project_ids": [],
-                "managed_user_ids": [],
-                "assign_user_project_ids": [],
-                "accessible_project_ids": [],
-                "assign_team_ids": [],
-                "permission_pipeline_ids": [],
-                "accessible_variable_group_ids": [],
-                "permission_agent_pool_ids": [],
-                "permission_env_ids": [],
-                "permission_artifact_ids": [],
-                "managed_extension_ids": [],
-                "managed_team_ids": [],
-                "permission_service_connection_ids": [],
-                "permission_repo_ids": [],
-            }
+            groups.append(group)
+            get_group_identities(ctx,group["principalName"],"expandedDown")
+        
+    for group in groups:
+        yield {
+            "id": group["originId"],
+            "display_name": group["principalName"],
+            "description": group["description"],
+            "org_id": ctx.org_id,
+            "member_of_group_ids": get_group_ids_for_group(group),
+            "managed_group_ids": [],
+            "assign_group_project_ids": [],
+            "managed_user_ids": [],
+            "assign_user_project_ids": [],
+            "accessible_project_ids": [],
+            "assign_team_ids": [],
+            "permission_pipeline_ids": [],
+            "accessible_variable_group_ids": [],
+            "permission_agent_pool_ids": [],
+            "permission_env_ids": [],
+            "permission_artifact_ids": [],
+            "managed_extension_ids": [],
+            "managed_team_ids": [],
+            "permission_service_connection_ids": [],
+            "permission_repo_ids": [],
+        }
 
 
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
@@ -242,9 +247,9 @@ def source(
     )
     return (
         #organizations(ctx),
-        users(ctx),
+        #users(ctx),
         #pats(ctx),
-        #groups(ctx),
+        groups(ctx),
         #projects(ctx),
         #pipelines(ctx),
         #agent_pools(ctx)

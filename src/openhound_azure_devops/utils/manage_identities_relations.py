@@ -3,7 +3,7 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from debugging import debug
+from debugging import info_json,info
 
 #none 	        Query will not return any membership data 
 #direct 	    Query will return only direct membership data 
@@ -20,10 +20,10 @@ def user_identity(ctx: SourceContext, mail:str,query:str):
         data_selector="value"
     ):
         for identity in identities:
-            debug(identity)
+            info_json(identity)
 
 
-def group_identity(ctx: SourceContext, name:str,query:str):
+def get_group_identities(ctx: SourceContext, name:str,query:str):
     for identities in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={name}&queryMembership={query}&api-version=7.1",
         data_selector="value"
@@ -31,14 +31,26 @@ def group_identity(ctx: SourceContext, name:str,query:str):
         for identity in identities:
             group_identities.append(identity)
 
-def get_user_groups(user):
+def get_group_ids_for_user(data):
     group_ids = []
+
+    for identity in group_identities:
+        principalName = data["principalName"]
+        info_json(identity)
+        
+        if any(principalName in member for member in identity["members"]):
+            info(f"{principalName} is a member of {identity["providerDisplayName"]}")
+            group_ids.append(identity["id"])
+    
+    return group_ids
+
+def get_group_ids_for_group(data):
+    group_ids = []
+    match_group_identity = next((identity for identity in group_identities if identity["id"] == data["originId"]),None)
     
     for identity in group_identities:
-        principalName = user["principalName"]
-        if any(principalName in member for member in identity["members"]):
-            group_id = identity["id"]
-            print(f"user {principalName} is a member of GROUP ID : {group_id}")
-            group_ids.append(group_id)
+        if any(match_group_identity["descriptor"] in member for member in identity["members"]):
+            info(f"{data["principalName"]} is a member of {identity["providerDisplayName"]}")
+            group_ids.append(identity["id"])
     
     return group_ids
