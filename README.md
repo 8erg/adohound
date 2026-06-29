@@ -11,6 +11,14 @@ OpenGraph collector for Azure DevOps
 + [x] Implementing models
 + [x] Implementing source
 + [ ] First Test Run
+    + [ ] Collect
+    + [ ] Preprocess
+    + [ ] Convert
++ [ ] First Load in BloodHound
++ [ ] Fixing relationships + Testing
++ [ ] Finishing First Version of the collector
+
+
 
 
 

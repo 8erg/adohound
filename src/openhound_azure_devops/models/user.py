@@ -53,6 +53,7 @@ class ADOUser(BaseAsset):
     mail: str | None = None
     principal_name: str | None = None
     org_id: str
+    pat_ids: list[str] = []
     member_of_group_ids: list[str] = []
     managed_group_ids: list[str] = []
     assign_group_project_ids: list[dict[str, str]] = []
@@ -84,6 +85,15 @@ class ADOUser(BaseAsset):
 
     @property
     def edges(self):
+        for pat_id in self.pat_ids:
+            yield Edge(
+                kind=ek.CAN_ACCESS,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=ConditionalEdgePath(
+                    kind=nk.ADO_PAT,
+                    property_matchers=[PropertyMatch(key="node_id", value=pat_id)],
+                ),
+            )
         for gid in self.member_of_group_ids:
             yield Edge(
                 kind=ek.MEMBER_OF,

@@ -2,9 +2,14 @@ from dataclasses import dataclass
 
 import base64
 
+import os
+import sys
 import dlt
+import urllib.parse
+
 from dlt.sources.rest_api import RESTClient
 from openhound.core.models.entries_dataclass import Node as BaseNode
+
 
 from openhound_azure_devops.main import app
 from openhound_azure_devops.models.org import ADOOrg
@@ -15,7 +20,12 @@ from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.env import ADOEnv
 from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.artifact import ADOArtifact
+from openhound_azure_devops.models.pat import ADOPat
+from openhound_azure_devops.utils.manage_identities_relations import *
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+from debugging import debug
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
 
@@ -41,22 +51,31 @@ def organizations(ctx: SourceContext):
         "external_identity_ids": [],
     }
 
-
 @app.resource(name="users", parallelized=True, columns=ADOUser)
 def users(ctx: SourceContext):
-    for user_page in ctx.graph_client.paginate(
+    group_identities = []
+    
+    for group_page in ctx.graph_client.paginate(
+       f"/{ctx.org_name}/_apis/graph/groups?api-version=7.1-preview.1",
+       data_selector="value",
+    ):
+       for group in group_page:
+           group_identity(ctx,group["principalName"],"expandedDown")
+
+    for users in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/graph/users?api-version=7.1-preview.1",
         data_selector="value",
     ):
-
-        for user in user_page:
+        for user in users:
+            
             yield {
                 "id": user["originId"],
                 "display_name": user["displayName"],
                 "mail": user["mailAddress"],
                 "principal_name": user["principalName"],
                 "org_id": ctx.org_id,
-                "member_of_group_ids": [],
+                "pat_ids" : [],
+                "member_of_group_ids": get_user_groups(user),
                 "managed_group_ids": [],
                 "assign_group_project_ids": [],
                 "managed_user_ids": [],
@@ -73,6 +92,23 @@ def users(ctx: SourceContext):
                 "managed_team_ids": [],
                 "permission_service_connection_ids": [],
                 "permission_repo_ids": [],
+            }
+
+
+@app.resource(name="pats", parallelized=True, columns=ADOPat)
+def pats(ctx: SourceContext):
+    for pats_page in ctx.graph_client.paginate(
+        f"/{ctx.org_name}/_apis/tokens/pats?api-version=7.2-preview.1",
+        data_selector="value",
+    ):
+        for pat in pats_page:
+            print(pat)
+            print("\n")
+            yield {
+                "id": pat["authorizationId"],
+                "name": pat["displayName"],
+                "valideTo": pat["validTo"],
+                "targetAccounts" : pat["targetAccounts"]
             }
 
 
@@ -207,8 +243,9 @@ def source(
     return (
         #organizations(ctx),
         users(ctx),
-        groups(ctx),
-        projects(ctx),
-        pipelines(ctx),
-        agent_pools(ctx)
+        #pats(ctx),
+        #groups(ctx),
+        #projects(ctx),
+        #pipelines(ctx),
+        #agent_pools(ctx)
     )
