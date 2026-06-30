@@ -22,10 +22,8 @@ from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.models.pat import ADOPat
 from openhound_azure_devops.utils.manage_identities_relations import *
+from openhound_azure_devops.utils.util import is_uuid
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-from debugging import info_json,info
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
 
@@ -67,12 +65,13 @@ def users(ctx: SourceContext):
         data_selector="value",
     ):
         for user in users:
-            
+            principal_name = user["principalName"]
+            #get_user_identity(ctx,user["principalName"],"none")
+
             yield {
                 "id": user["originId"],
-                "display_name": user["displayName"],
+                "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
                 "mail": user["mailAddress"],
-                "principal_name": user["principalName"],
                 "org_id": ctx.org_id,
                 "pat_ids" : [],
                 "member_of_group_ids": get_group_ids_for_user(user),

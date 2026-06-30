@@ -1,12 +1,15 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
 from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
 
+from dataclasses import dataclass
+
 from openhound_azure_devops.graph import ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
 
 
+@dataclass(kw_only=True)
 class ADOGroupProperties(ADONodeProperties):
     """Properties for an Azure DevOps group node.
 
@@ -14,7 +17,6 @@ class ADOGroupProperties(ADONodeProperties):
         display_name: The display name of the group.
         description: The group description.
     """
-    display_name: str
     description: str | None = None
 
 
@@ -72,7 +74,7 @@ class ADOGroup(BaseAsset):
             node_id=self.id,
             name=self.display_name,
             displayname=self.display_name,
-            #description=self.description,
+            description=self.description,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_GROUP])

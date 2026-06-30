@@ -14,7 +14,7 @@ from debugging import info_json,info
 
 group_identities = []
 
-def user_identity(ctx: SourceContext, mail:str,query:str):
+def get_user_identity(ctx: SourceContext, mail:str,query:str):
     for identities in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={mail}&queryMembership={query}&api-version=7.1",
         data_selector="value"

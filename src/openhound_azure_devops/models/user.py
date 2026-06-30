@@ -1,12 +1,14 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
 from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
 
+from dataclasses import dataclass
+
 from openhound_azure_devops.graph import ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
 
-
+@dataclass(kw_only=True)
 class ADOUserProperties(ADONodeProperties):
     """Properties for an Azure DevOps user node.
 
@@ -15,10 +17,6 @@ class ADOUserProperties(ADONodeProperties):
         mail: The email address of the user.
         principal_name: The user principal name.
     """
-    display_name: str
-    mail: str | None = None
-    principal_name: str | None = None
-
 
 @app.asset(
     node=NodeDef(
@@ -50,8 +48,6 @@ class ADOUserProperties(ADONodeProperties):
 class ADOUser(BaseAsset):
     id: str
     display_name: str
-    mail: str | None = None
-    principal_name: str | None = None
     org_id: str
     pat_ids: list[str] = []
     member_of_group_ids: list[str] = []
@@ -78,8 +74,6 @@ class ADOUser(BaseAsset):
             node_id=self.id,
             name=self.display_name,
             displayname=self.display_name,
-            #mail=self.mail,
-            #principal_name=self.principal_name,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_USER])
