@@ -36,7 +36,6 @@ def get_group_ids_for_user(data):
 
     for identity in group_identities:
         principalName = data["principalName"]
-        info_json(identity)
         
         if any(principalName in member for member in identity["members"]):
             info(f"{principalName} is a member of {identity["providerDisplayName"]}")

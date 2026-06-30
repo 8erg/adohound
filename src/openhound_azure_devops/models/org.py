@@ -1,5 +1,5 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
-from openhound.core.models.entries import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
+from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
 
 from openhound_azure_devops.graph import ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
@@ -48,7 +48,9 @@ class ADOOrg(BaseAsset):
         properties = ADOOrgProperties(
             node_id=self.id,
             name=self.name,
-            description=self.description,
+            displayname=self.name,
+            environmentid=self._extras["environmentid"]
+            #description=self.description,
         )
         return ADONode(properties=properties, kinds=[nk.ADO_ORG])
 

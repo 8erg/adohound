@@ -1,5 +1,5 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
-from openhound.core.models.entries import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
+from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
 
 from openhound_azure_devops.graph import ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
@@ -28,11 +28,11 @@ class ADOPipelineProperties(ADONodeProperties):
         properties=ADOPipelineProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_VARIABLEGROUP, kind=ek.HAS_PERMISSION, description="Pipeline has permission to variable group"),
-        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_REPO, kind=ek.CAN_RUN_ON, description="Pipeline can run on repo"),
-        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_AGENTPOOL, kind=ek.HAS_PERMISSION, description="Pipeline has permission on agent pool"),
-        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_SERVICECONNECTION, kind=ek.HAS_PERMISSION, description="Pipeline has permission on service connection"),
-        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_ENV, kind=ek.HAS_PERMISSION, description="Pipeline has permission on environment"),
+   #     EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_VARIABLEGROUP, kind=ek.HAS_PERMISSION, description="Pipeline has permission to variable group"),
+    #    EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_REPO, kind=ek.CAN_RUN_ON, description="Pipeline can run on repo"),
+ #       EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_AGENTPOOL, kind=ek.HAS_PERMISSION, description="Pipeline has permission on agent pool"),
+     #   EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_SERVICECONNECTION, kind=ek.HAS_PERMISSION, description="Pipeline has permission on service connection"),
+      #  EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_ENV, kind=ek.HAS_PERMISSION, description="Pipeline has permission on environment"),
     ],
 )
 class ADOPipeline(BaseAsset):

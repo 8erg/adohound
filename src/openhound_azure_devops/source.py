@@ -246,8 +246,8 @@ def source(
         org_id=BaseNode.guid("azure_devops", org_name)
     )
     return (
-        #organizations(ctx),
-        #users(ctx),
+        organizations(ctx),
+        users(ctx),
         #pats(ctx),
         groups(ctx),
         #projects(ctx),

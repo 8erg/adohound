@@ -1,5 +1,5 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
-from openhound.core.models.entries import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
+from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
 
 from openhound_azure_devops.graph import ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
@@ -70,8 +70,9 @@ class ADOGroup(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOGroupProperties(
             node_id=self.id,
-            display_name=self.display_name,
-            description=self.description,
+            name=self.display_name,
+            displayname=self.display_name,
+            #description=self.description,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_GROUP])
