@@ -30,8 +30,10 @@ class ADOEdgeProperties(EdgeProperties):
     """Extends EdgeProperties with optional composition query and reason.
 
     Attributes:
+        traversable: Whether the edge is traversable in BloodHound (default True).
         query_composition: A description of how the edge was composed.
         reason: The reason or justification for the relationship.
     """
+    traversable: bool = field(default=True, kw_only=True)
     query_composition: str | None = None
     reason: str | None = None

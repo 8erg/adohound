@@ -94,6 +94,7 @@ def users(ctx: SourceContext):
             }
 
 
+#TODO : Test later with an OAuth Token from EntraID
 @app.resource(name="pats", parallelized=True, columns=ADOPat)
 def pats(ctx: SourceContext):
     for pats_page in ctx.graph_client.paginate(
@@ -101,8 +102,6 @@ def pats(ctx: SourceContext):
         data_selector="value",
     ):
         for pat in pats_page:
-            print(pat)
-            print("\n")
             yield {
                 "id": pat["authorizationId"],
                 "name": pat["displayName"],

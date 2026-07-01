@@ -7,7 +7,7 @@ from openhound.core.preproc import PreProcContext
 from .lookup import ADOLookup
 from .transforms import transforms
 
-app = OpenHound("azure_devops", source_kind="ADO_TEST", help="OpenGraph collector for Azure DevOps")
+app = OpenHound("azure_devops", source_kind="ADO", help="OpenGraph collector for Azure DevOps")
 
 
 @app.collect()

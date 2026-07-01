@@ -3,7 +3,7 @@ from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, E
 
 from dataclasses import dataclass
 
-from openhound_azure_devops.graph import ADONode, ADONodeProperties
+from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
@@ -52,7 +52,7 @@ class ADOArtifact(BaseAsset):
     @property
     def edges(self):
         for fid in self.feed_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(

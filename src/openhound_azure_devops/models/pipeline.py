@@ -3,7 +3,7 @@ from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, E
 
 from dataclasses import dataclass
 
-from openhound_azure_devops.graph import ADONode, ADONodeProperties
+from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
@@ -64,7 +64,7 @@ class ADOPipeline(BaseAsset):
     @property
     def edges(self):
         for vgid in self.variable_group_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS_PERMISSION,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -73,19 +73,19 @@ class ADOPipeline(BaseAsset):
                 ),
             )
         for rid in self.repo_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.CAN_RUN_ON,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=rid, match_by="id"),
             )
         for pid in self.agent_pool_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS_PERMISSION,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=pid, match_by="id"),
             )
         for scid in self.service_connection_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS_PERMISSION,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -94,7 +94,7 @@ class ADOPipeline(BaseAsset):
                 ),
             )
         for eid in self.env_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS_PERMISSION,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(

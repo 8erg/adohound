@@ -3,7 +3,7 @@ from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, E
 
 from dataclasses import dataclass
 
-from openhound_azure_devops.graph import ADONode, ADONodeProperties
+from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
@@ -76,19 +76,19 @@ class ADOProject(BaseAsset):
     @property
     def edges(self):
         for pid in self.pipeline_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=pid, match_by="id"),
             )
         for tid in self.team_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=tid, match_by="id"),
             )
         for aid in self.artifact_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -97,7 +97,7 @@ class ADOProject(BaseAsset):
                 ),
             )
         for rid in self.repo_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -106,7 +106,7 @@ class ADOProject(BaseAsset):
                 ),
             )
         for eid in self.env_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -115,19 +115,19 @@ class ADOProject(BaseAsset):
                 ),
             )
         for uid in self.user_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=uid, match_by="id"),
             )
         for gid in self.group_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=gid, match_by="id"),
             )
         for vgid in self.variable_group_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -136,7 +136,7 @@ class ADOProject(BaseAsset):
                 ),
             )
         for scid in self.service_connection_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
@@ -145,13 +145,13 @@ class ADOProject(BaseAsset):
                 ),
             )
         for xid in self.xaml_build_service_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=xid, match_by="id"),
             )
         for shid in self.service_hook_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=shid, match_by="id"),

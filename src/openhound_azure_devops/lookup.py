@@ -18,8 +18,8 @@ class ADOLookup(LookupManager):
         return res
 
     @lru_cache
-    def node_id_for(self, entity_id: str) -> str | None:
+    def select_group_by_id(self, node_id: str) -> str | None:
         return self._find_single_object(
-            f"SELECT node_id FROM {self.schema}.node_ids WHERE id = ?",
-            [entity_id],
+            f"SELECT node_id FROM {self.schema}.groups WHERE id = ?",
+            [node_id],
         )

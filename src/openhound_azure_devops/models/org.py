@@ -3,7 +3,7 @@ from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, E
 
 from dataclasses import dataclass
 
-from openhound_azure_devops.graph import ADONode, ADONodeProperties
+from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
@@ -60,31 +60,31 @@ class ADOOrg(BaseAsset):
     @property
     def edges(self):
         for uid in self.user_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=uid, match_by="id"),
             )
         for gid in self.group_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=gid, match_by="id"),
             )
         for pid in self.project_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=pid, match_by="id"),
             )
         for eid in self.extension_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.HAS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=eid, match_by="id"),
             )
         for eid in self.external_identity_ids:
-            yield Edge(
+            yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.LINKED,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
