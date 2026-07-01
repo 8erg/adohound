@@ -27,6 +27,7 @@ class ADOUserProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_ACCESS, description="User can access project"),
     ],
 )
 class ADOUser(BaseAsset):
@@ -34,22 +35,7 @@ class ADOUser(BaseAsset):
     display_name: str
     org_id: str
     member_of_group_ids: list[str] = []
-    managed_group_ids: list[str] = []
-    assign_group_project_ids: list[dict[str, str]] = []
-    managed_user_ids: list[str] = []
-    assign_user_project_ids: list[dict[str, str]] = []
-    accessible_project_ids: list[str] = []
-    assign_team_ids: list[dict[str, str]] = []
-    permission_pipeline_ids: list[str] = []
-    accessible_variable_group_ids: list[str] = []
-    linked_external_identity_ids: list[str] = []
-    permission_agent_pool_ids: list[str] = []
-    permission_env_ids: list[str] = []
-    permission_artifact_ids: list[str] = []
-    managed_extension_ids: list[str] = []
-    managed_team_ids: list[str] = []
-    permission_service_connection_ids: list[str] = []
-    permission_repo_ids: list[str] = []
+    project_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -68,4 +54,10 @@ class ADOUser(BaseAsset):
                 kind=ek.MEMBER_OF,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=gid, match_by="id"),
+            )
+        for pid in self.project_ids:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CAN_ACCESS,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=pid, match_by="id"),
             )

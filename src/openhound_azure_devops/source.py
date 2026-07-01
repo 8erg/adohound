@@ -21,7 +21,8 @@ from openhound_azure_devops.models.env import ADOEnv
 from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.models.pat import ADOPat
-from openhound_azure_devops.utils.manage_identities_relations import *
+from openhound_azure_devops.utils.manage_relations import *
+from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import is_uuid
 
 
@@ -32,6 +33,7 @@ from openhound_azure_devops.utils.util import is_uuid
 class SourceContext:
     client: RESTClient
     graph_client: RESTClient
+    user_management_client : RESTClient
     org_name: str 
     org_id: str
 
@@ -65,32 +67,17 @@ def users(ctx: SourceContext):
         data_selector="value",
     ):
         for user in users:
+            id = user["originId"]
             principal_name = user["principalName"]
-            #get_user_identity(ctx,user["principalName"],"none")
 
             yield {
-                "id": user["originId"],
+                "id": id,
                 "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
                 "mail": user["mailAddress"],
                 "org_id": ctx.org_id,
                 "pat_ids" : [],
                 "member_of_group_ids": get_group_ids_for_user(user),
-                "managed_group_ids": [],
-                "assign_group_project_ids": [],
-                "managed_user_ids": [],
-                "assign_user_project_ids": [],
-                "accessible_project_ids": [],
-                "assign_team_ids": [],
-                "permission_pipeline_ids": [],
-                "accessible_variable_group_ids": [],
-                "linked_external_identity_ids": [],
-                "permission_agent_pool_ids": [],
-                "permission_env_ids": [],
-                "permission_artifact_ids": [],
-                "managed_extension_ids": [],
-                "managed_team_ids": [],
-                "permission_service_connection_ids": [],
-                "permission_repo_ids": [],
+                "project_ids": get_project_ids(ctx,id)
             }
 
 
@@ -149,8 +136,7 @@ def groups(ctx: SourceContext):
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def projects(ctx: SourceContext):
     for project_page in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/projects?api-version=7.1",
-        data_selector="value",
+        f"/{ctx.org_name}/_apis/projects?api-version=7.1"
     ):
         for project in project_page:
             yield {
@@ -229,6 +215,7 @@ def source(
 ):
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
+    user_management_url = "https://vsaex.dev.azure.com/"
     auth_header = f"Basic {base64.b64encode(f':{token}'.encode()).decode()}"
 
     ctx = SourceContext(
@@ -240,6 +227,10 @@ def source(
             base_url=graph_base_url,
             headers={"Authorization": auth_header},
         ),
+        user_management_client=RESTClient(
+            base_url=user_management_url,
+            headers={"Authorization": auth_header},
+        ),
         org_name=org_name,
         org_id=BaseNode.guid("azure_devops", org_name)
     )
@@ -248,7 +239,7 @@ def source(
         users(ctx),
         #pats(ctx),
         groups(ctx),
-        #projects(ctx),
+        projects(ctx),
         #pipelines(ctx),
         #agent_pools(ctx)
     )

@@ -29,6 +29,7 @@ def get_group_identities(ctx: SourceContext, name:str,query:str):
         data_selector="value"
     ):
         for identity in identities:
+            #info_json(identity)
             group_identities.append(identity)
 
 def get_group_ids_for_user(data):
@@ -38,7 +39,7 @@ def get_group_ids_for_user(data):
         principalName = data["principalName"]
         
         if any(principalName in member for member in identity["members"]):
-            info(f"{principalName} is a member of {identity["providerDisplayName"]}")
+            #info(f"{principalName} is a member of {identity["providerDisplayName"]}")
             group_ids.append(identity["id"])
     
     return group_ids
@@ -53,3 +54,15 @@ def get_group_ids_for_group(data):
             group_ids.append(identity["id"])
     
     return group_ids
+
+def get_project_ids(ctx: SourceContext, id: str):
+    project_ids = []
+    
+    for entitlements in ctx.user_management_client.paginate(
+       f"/{ctx.org_name}/_apis/userentitlements?select=Projects&api-version=7.1-preview.3"
+    ):
+        for entitlement in entitlements:
+            if id == entitlement["user"]["originId"]: 
+                for project in entitlement["projectEntitlements"]:
+                    project_ids.append(project["projectRef"]["id"])
+    return project_ids
