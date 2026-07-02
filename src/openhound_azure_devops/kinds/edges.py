@@ -1,4 +1,6 @@
 HAS = "ADO_Has"
+RUN_WITH = "ADO_Run_With"
+CONTAINS = "ADO_Contains"
 MEMBER_OF = "ADO_MemberOf"
 CAN_MANAGE_GROUP = "ADO_CanManageGroup"
 CAN_ASSIGN_TO = "ADO_CanAssignTo"

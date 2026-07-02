@@ -23,7 +23,7 @@ from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.models.pat import ADOPat
 from openhound_azure_devops.utils.manage_relations import *
 from openhound_azure_devops.utils.debugging import info_json
-from openhound_azure_devops.utils.util import is_uuid
+from openhound_azure_devops.utils.util import *
 
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
@@ -115,21 +115,6 @@ def groups(ctx: SourceContext):
             "description": group["description"],
             "org_id": ctx.org_id,
             "member_of_group_ids": get_group_ids_for_group(group),
-            "managed_group_ids": [],
-            "assign_group_project_ids": [],
-            "managed_user_ids": [],
-            "assign_user_project_ids": [],
-            "accessible_project_ids": [],
-            "assign_team_ids": [],
-            "permission_pipeline_ids": [],
-            "accessible_variable_group_ids": [],
-            "permission_agent_pool_ids": [],
-            "permission_env_ids": [],
-            "permission_artifact_ids": [],
-            "managed_extension_ids": [],
-            "managed_team_ids": [],
-            "permission_service_connection_ids": [],
-            "permission_repo_ids": [],
         }
 
 
@@ -139,23 +124,14 @@ def projects(ctx: SourceContext):
         f"/{ctx.org_name}/_apis/projects?api-version=7.1"
     ):
         for project in project_page:
+            project_id = project["id"]
             yield {
-                "id": project["id"],
+                "id": project_id,
                 "name": project["name"],
                 "description": project["url"],
                 "visibility": project["visibility"],
                 "org_id": ctx.org_id,
-                "pipeline_ids": [],
-                "team_ids": [],
-                "artifact_ids": [],
-                "repo_ids": [],
-                "env_ids": [],
-                "user_ids": [],
-                "group_ids": [],
-                "variable_group_ids": [],
-                "service_connection_ids": [],
-                "xaml_build_service_ids": [],
-                "service_hook_ids": [],
+                "pipeline_ids": get_pipelines_for_project(ctx,project_id),
             }
 
 
@@ -172,21 +148,18 @@ def pipelines(ctx: SourceContext):
 
     for project_id in project_ids:    
         for pipeline_page in ctx.client.paginate(
-            f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1",
-            data_selector="value",
+            f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1"
         ):
             for pipeline in pipeline_page:
                 yield {
                     "id": str(pipeline["id"]),
                     "name": pipeline["name"],
-                    "folder": pipeline.get("web"),
-                    "project_id": project_id,
+                    "folder": pipeline.get("url"),
                     "org_id": ctx.org_id,
-                    "variable_group_ids": [],
-                    "repo_ids": [],
-                    "agent_pool_ids": [],
-                    "service_connection_ids": [],
-                    "env_ids": [],
+                    "pipeline_type": pipeline["type"],
+                    "queueStatus": pipeline["queueStatus"],
+                    "created_date": pipeline["createdDate"],
+                    "agent_pool_names": []
                 }
 
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
@@ -240,6 +213,6 @@ def source(
         #pats(ctx),
         groups(ctx),
         projects(ctx),
-        #pipelines(ctx),
+        pipelines(ctx),
         #agent_pools(ctx)
     )

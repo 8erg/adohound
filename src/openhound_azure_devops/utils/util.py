@@ -6,3 +6,6 @@ def is_uuid(val):
         return True
     except (ValueError, TypeError):
         return False
+
+def generate_uuid():
+    return uuid.uuid4()

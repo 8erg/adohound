@@ -23,3 +23,17 @@ class ADOLookup(LookupManager):
             f"SELECT node_id FROM {self.schema}.node_ids WHERE id = ?",
             [entity_id],
         )
+
+    @lru_cache
+    def get_pipelines_by_name(self, name: str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.pipelines WHERE name = ?",
+            [name],
+        )
+
+    @lru_cache
+    def get_agent_pool_by_name(self, name: str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.agent_pools WHERE name = ?",
+            [name],
+        )

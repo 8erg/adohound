@@ -50,7 +50,7 @@ def get_group_ids_for_group(data):
     
     for identity in group_identities:
         if any(match_group_identity["descriptor"] in member for member in identity["members"]):
-            info(f"{data["principalName"]} is a member of {identity["providerDisplayName"]}")
+            #info(f"{data["principalName"]} is a member of {identity["providerDisplayName"]}")
             group_ids.append(identity["id"])
     
     return group_ids
@@ -66,3 +66,18 @@ def get_project_ids(ctx: SourceContext, id: str):
                 for project in entitlement["projectEntitlements"]:
                     project_ids.append(project["projectRef"]["id"])
     return project_ids
+
+
+def get_agent_pool_names(data):
+    info_json(data["queue"])
+
+def get_pipelines_for_project(ctx : SourceContext,project_id: str):
+    pipeline_ids = []
+    
+    for pipelines in ctx.client.paginate(
+            f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1"
+    ):
+        for pipeline in pipelines:
+            pipeline_ids.append(str(pipeline["id"]))
+    info(f"PIPELINE ID : {pipeline_ids}")
+    return pipeline_ids
