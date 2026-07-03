@@ -23,9 +23,9 @@ def get_user_identity(ctx: SourceContext, mail:str,query:str):
             info_json(identity)
 
 
-def get_group_identities(ctx: SourceContext, name:str,query:str):
+def get_group_identities(ctx: SourceContext, principalName:str,query:str):
     for identities in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={name}&queryMembership={query}&api-version=7.1",
+        f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={principalName}&queryMembership={query}&api-version=7.1",
         data_selector="value"
     ):
         for identity in identities:
@@ -55,7 +55,7 @@ def get_group_ids_for_group(data):
     
     return group_ids
 
-def get_project_ids(ctx: SourceContext, id: str):
+def get_projects_accessible_by_user(ctx: SourceContext, id: str):
     project_ids = []
     
     for entitlements in ctx.user_management_client.paginate(
@@ -67,17 +67,33 @@ def get_project_ids(ctx: SourceContext, id: str):
                     project_ids.append(project["projectRef"]["id"])
     return project_ids
 
+def get_projects_accessible_by_group(ctx: SourceContext):
+    list_descriptors = []
+    project_ids = []
+    
+    for project in ctx.projects:
+        for descriptors in ctx.graph_client.paginate(
+            f"/{ctx.org_name}/_apis/graph/descriptors/{project["id"]}?api-version=7.1-preview.1"
+        ):
+            for descriptor in descriptors:
+                list_descriptors.append(descriptor)
+                info_json(descriptor)
+    
+    #for descriptor in list_descriptors:
+    #    for groups in ctx.graph_client.paginate(
+    #        f"/{ctx.org_name}/_apis/graph/groups?scopeDescriptor={descriptor}&api-version=7.1-preview.1"
+    #    ):
+    #        for group in groups:
+    #            info_json(descriptor)
+
 
 def get_agent_pool_names(data):
     info_json(data["queue"])
 
-def get_pipelines_for_project(ctx : SourceContext,project_id: str):
+def get_pipelines_for_project(pipelines):
     pipeline_ids = []
+
+    for pipeline in pipelines:
+        pipeline_ids.append(str(pipeline["id"]))
     
-    for pipelines in ctx.client.paginate(
-            f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1"
-    ):
-        for pipeline in pipelines:
-            pipeline_ids.append(str(pipeline["id"]))
-    info(f"PIPELINE ID : {pipeline_ids}")
     return pipeline_ids
