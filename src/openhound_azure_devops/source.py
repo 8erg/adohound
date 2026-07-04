@@ -211,7 +211,7 @@ def get_var_groups(ctx: SourceContext):
                 "created_on": var_group["createdOn"],
                 "modified_on" : var_group["modifiedOn"],
                 "variable_type": var_group["type"],
-                #"variables" : var_group["variables"]
+                "variables" : []
             }
 
 
