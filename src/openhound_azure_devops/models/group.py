@@ -17,6 +17,7 @@ class ADOGroupProperties(ADONodeProperties):
         display_name: The display name of the group.
         description: The group description.
     """
+    org_name: str
     description: str | None = None
 
 
@@ -35,29 +36,15 @@ class ADOGroup(BaseAsset):
     id: str
     display_name: str
     description: str | None = None
-    org_id: str
+    org_name: str
     member_of_group_ids: list[str] = []
-    managed_group_ids: list[str] = []
-    assign_group_project_ids: list[dict[str, str]] = []
-    managed_user_ids: list[str] = []
-    assign_user_project_ids: list[dict[str, str]] = []
-    accessible_project_ids: list[str] = []
-    assign_team_ids: list[dict[str, str]] = []
-    permission_pipeline_ids: list[str] = []
-    accessible_variable_group_ids: list[str] = []
-    permission_agent_pool_ids: list[str] = []
-    permission_env_ids: list[str] = []
-    permission_artifact_ids: list[str] = []
-    managed_extension_ids: list[str] = []
-    managed_team_ids: list[str] = []
-    permission_service_connection_ids: list[str] = []
-    permission_repo_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
         properties = ADOGroupProperties(
             node_id=self.id,
             name=self.display_name,
+            org_name=self.org_name,
             displayname=self.display_name,
             description=self.description,
             environmentid=self._extras["environmentid"],

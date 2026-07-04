@@ -17,6 +17,7 @@ class ADOUserProperties(ADONodeProperties):
         mail: The email address of the user.
         principal_name: The user principal name.
     """
+    org_name: str
 
 @app.asset(
     node=NodeDef(
@@ -32,8 +33,8 @@ class ADOUserProperties(ADONodeProperties):
 )
 class ADOUser(BaseAsset):
     id: str
+    org_name: str
     display_name: str
-    org_id: str
     member_of_group_ids: list[str] = []
     project_ids: list[str] = []
 
@@ -42,6 +43,7 @@ class ADOUser(BaseAsset):
         properties = ADOUserProperties(
             node_id=self.id,
             name=self.display_name,
+            org_name=self.org_name,
             displayname=self.display_name,
             environmentid=self._extras["environmentid"],
         )

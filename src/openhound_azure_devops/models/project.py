@@ -19,6 +19,7 @@ class ADOProjectProperties(ADONodeProperties):
         visibility: The project visibility (public or private).
     """
     name: str
+    org_name: str
     description: str | None = None
     visibility: str | None = None
 
@@ -31,7 +32,8 @@ class ADOProjectProperties(ADONodeProperties):
         properties=ADOProjectProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_PIPELINE, kind=ek.CONTAINS, description="Project run with pipeline"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_PIPELINE, kind=ek.CONTAINS, description="Project contains pipeline"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_VARIABLEGROUP, kind=ek.CONTAINS, description="Project contains variable group"),
     ],
 )
 class ADOProject(BaseAsset):
@@ -39,8 +41,9 @@ class ADOProject(BaseAsset):
     name: str
     description: str 
     visibility: str
-    org_id: str
+    org_name: str
     pipeline_ids: list[str] = []
+    var_groups_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -48,6 +51,7 @@ class ADOProject(BaseAsset):
             node_id=self.id,
             displayname=self.name,
             name=self.name,
+            org_name=self.org_name,
             description=self.description,
             visibility=self.visibility,
             environmentid=self._extras["environmentid"],
@@ -61,4 +65,10 @@ class ADOProject(BaseAsset):
                 kind=ek.CONTAINS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=pid, match_by="id"),
+            )
+        for vid in self.var_groups_ids:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CONTAINS,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=vid, match_by="id"),
             )
