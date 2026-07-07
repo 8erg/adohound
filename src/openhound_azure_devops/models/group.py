@@ -16,6 +16,7 @@ class ADOGroupProperties(ADONodeProperties):
     Attributes:
         display_name: The display name of the group.
         description: The group description.
+        is_aad: Whether the group is backed by Entra ID (Azure AD).
     """
     org_name: str
     description: str | None = None

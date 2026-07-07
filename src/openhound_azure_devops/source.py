@@ -22,7 +22,9 @@ from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.pat import ADOPat
-from openhound_azure_devops.utils.manage_relations import *
+from openhound_azure_devops.utils.manage_user_relations import *
+from openhound_azure_devops.utils.manage_group_relations import *
+from openhound_azure_devops.utils.manage_project_relations import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
 
@@ -113,6 +115,7 @@ def get_users(ctx: SourceContext):
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
             "org_name": ctx.org_name,
+            "linked_to_entraid" : is_user_from_entra(user),
             "pat_ids" : [],
             "member_of_group_ids": get_group_ids_for_user(user),
             "project_ids": get_projects_accessible_by_user(ctx,origin_id)
@@ -137,16 +140,17 @@ def get_pats(ctx: SourceContext):
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
+        info(group["descriptor"])
         get_group_identities(ctx,group["principalName"],"expandedDown")
         #get_projects_accessible_by_group(ctx)
-        
+    
     for group in ctx.groups:
         yield {
             "id": group["originId"],
             "display_name": group["principalName"],
             "description": group["description"],
             "org_name": ctx.org_name,
-            "member_of_group_ids": get_group_ids_for_group(group),
+            "member_of_group_ids": get_group_ids_for_group(group)
         }
 
 
@@ -210,8 +214,7 @@ def get_var_groups(ctx: SourceContext):
                 "description": var_group["description"],
                 "created_on": var_group["createdOn"],
                 "modified_on" : var_group["modifiedOn"],
-                "variable_type": var_group["type"],
-                "variables" : []
+                "variable_type": var_group["type"]
             }
 
 
