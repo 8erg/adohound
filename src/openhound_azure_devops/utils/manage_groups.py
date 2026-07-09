@@ -7,6 +7,14 @@ from debugging import info_json,info
 
 group_identities = []
 
+
+def fetch_groups(ctx: SourceContext):
+    for groups in ctx.graph_client.paginate(
+       f"/{ctx.org_name}/_apis/graph/groups?api-version=7.1-preview.1"
+    ):
+       for group in groups:
+           ctx.groups.append(group)
+
 def is_group_from_entra(group):
     return True if group["descriptor"].startswith("aadgp") else False
 

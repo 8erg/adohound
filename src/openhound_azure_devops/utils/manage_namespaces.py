@@ -1,0 +1,14 @@
+
+
+def fetch_security_namespaces(ctx: SourceContext):
+    for namespaces in ctx.client.paginate(
+        f"/{ctx.org_name}/_apis/securitynamespaces?api-version=7.1",
+        data_selector="value"
+    ):
+        for ns in namespaces:
+            ctx.namespaces.append(ns)
+
+def get_security_namespace(ctx: SourceContext, name: str):
+    for ns in ctx.namespaces:
+        if ns["name"] == name:
+            return ns

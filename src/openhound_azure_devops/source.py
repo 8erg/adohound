@@ -22,10 +22,12 @@ from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.pat import ADOPat
-from openhound_azure_devops.utils.manage_user_relations import *
-from openhound_azure_devops.utils.manage_group_relations import *
-from openhound_azure_devops.utils.manage_project_relations import *
-from openhound_azure_devops.utils.manage_security import *
+from openhound_azure_devops.utils.manage_users import *
+from openhound_azure_devops.utils.manage_groups import *
+from openhound_azure_devops.utils.manage_projects import *
+from openhound_azure_devops.utils.manage_namespaces import *
+from openhound_azure_devops.utils.manage_pipelines import *
+from openhound_azure_devops.utils.manage_variable_groups import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
 
@@ -51,48 +53,13 @@ class SourceContext:
 
 
 def fetch(ctx: SourceContext):
-    for users in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/graph/users?api-version=7.1-preview.1"
-    ):
-        for user in users:
-            ctx.users.append(user)
-    
-    for groups in ctx.graph_client.paginate(
-       f"/{ctx.org_name}/_apis/graph/groups?api-version=7.1-preview.1"
-    ):
-       for group in groups:
-           ctx.groups.append(group)
-
-    for projects in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/projects?api-version=7.1"
-    ):
-        for project in projects:
-            ctx.projects.append(project)
-
-    for project in ctx.projects:
-        project_id = project["id"]    
-        
-        for pipelines in ctx.client.paginate(
-            f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1"
-        ):
-            for pipeline in pipelines:
-                pipeline["id"] = generate_node_id(pipeline["id"],pipeline["createdDate"])
-                ctx.pipelines.setdefault(project_id, []).append(pipeline)
-
-
-    for project in ctx.projects:
-        project_id = project["id"]    
-        
-        for var_groups in ctx.client.paginate(
-            f"{ctx.org_name}/{project_id}/_apis/distributedtask/variablegroups?api-version=7.1",
-            data="value"
-        ):
-            for var_group in var_groups:
-                var_group["id"] = generate_node_id(var_group["id"],var_group["createdOn"])
-                ctx.var_groups.setdefault(project_id, []).append(var_group)
-
-    get_security_namespaces_list(ctx)
-    get_project_permissions(ctx)       
+    fetch_users(ctx)    
+    fetch_groups(ctx)
+    fetch_projects(ctx)
+    fetch_pipelines(ctx)
+    fetch_variable_groups(ctx)
+    fetch_security_namespaces(ctx)
+    fetch_project_permissions(ctx)       
 
 
 
@@ -267,6 +234,8 @@ def source(
     )
     
     fetch(ctx)
+    info_json(ctx.users_project_permissions)
+    info_json(ctx.groups_project_permissions)
     
     return (
         #get_organizations(ctx),
