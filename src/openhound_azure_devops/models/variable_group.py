@@ -28,7 +28,7 @@ class ADOVariableGroupProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.ADO_VARIABLEGROUP,
         description="Azure DevOps variable group",
-        icon="archive",
+        icon="box-archive",
         properties=ADOVariableGroupProperties,
     ),
 )

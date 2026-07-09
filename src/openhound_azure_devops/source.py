@@ -53,6 +53,7 @@ class SourceContext:
 
 
 def fetch(ctx: SourceContext):
+    fetch_service_principals(ctx)
     fetch_users(ctx)    
     fetch_groups(ctx)
     fetch_projects(ctx)

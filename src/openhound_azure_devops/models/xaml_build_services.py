@@ -21,7 +21,7 @@ class XamlBuildServicesProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.XAML_BUILD_SERVICES,
         description="Azure DevOps XAML build services",
-        icon="tool",
+        icon="wrench",
         properties=XamlBuildServicesProperties,
     ),
 )

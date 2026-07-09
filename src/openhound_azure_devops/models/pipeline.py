@@ -30,7 +30,7 @@ class ADOPipelineProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.ADO_PIPELINE,
         description="Azure DevOps pipeline",
-        icon="zap",
+        icon="bolt",
         properties=ADOPipelineProperties,
     ),
     edges=[

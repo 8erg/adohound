@@ -22,6 +22,13 @@ def fetch_users(ctx: SourceContext):
         for user in users:
             ctx.users.append(user)
 
+def fetch_service_principals(ctx: SourceContext):
+    for sps in ctx.graph_client.paginate(
+        f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1"
+    ):
+        for sp in sps:
+            info_json(sp)
+
 def get_user_identity_by_mail(ctx: SourceContext, mail:str,query:str):
     for identities in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={mail}&queryMembership={query}&api-version=7.1",

@@ -15,9 +15,13 @@ OpenGraph collector for Azure DevOps
     + [x] Preprocess
     + [x] Convert
 + [x] First Load in BloodHound
-+ [x] Fixing relationships + Testing
++ [x] Fixing relationships + Testing 
 + [ ] Finishing First Version of the collector
-    + [ ] Implement permission/edges with users/groups/project
+    + [x] Implement permission/edges with users/groups/project
+    + [ ] Implement permission/edges at org level
+    + [ ] check out pipelines fetching
+    + [ ] Add service principals fetch
+    + [x] Implement icon upload
     + [ ] Implement Hybrid edges with entra id and users/group
     + [ ] Fix node id, for consistency
 

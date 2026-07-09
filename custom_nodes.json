@@ -1,0 +1,151 @@
+{
+  "custom_types": {
+    "ADO_ORG": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "building",
+        "color": "#1565C0"
+      }
+    },
+    "ADO_PROJECT": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "folder",
+        "color": "#00897B"
+      }
+    },
+    "ADO_USER": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "user",
+        "color": "#2E7D32"
+      }
+    },
+    "ADO_GROUP": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "users",
+        "color": "#E65100"
+      }
+    },
+    "ADO_TEAM": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "users",
+        "color": "#BF360C"
+      }
+    },
+    "ADO_EXTERNALIDENTITY": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "user-check",
+        "color": "#558B2F"
+      }
+    },
+    "ADO_PIPELINE": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "bolt",
+        "color": "#F9A825"
+      }
+    },
+    "ADO_XAML_BUILD_SERVICES": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "wrench",
+        "color": "#BF360C"
+      }
+    },
+    "ADO_AGENTPOOL": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "hard-drive",
+        "color": "#455A64"
+      }
+    },
+    "ADO_AGENT": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "terminal",
+        "color": "#37474F"
+      }
+    },
+    "ADO_ENV": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "server",
+        "color": "#546E7A"
+      }
+    },
+    "ADO_RESOURCE": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "cpu",
+        "color": "#455A64"
+      }
+    },
+    "ADO_REPO": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "code-branch",
+        "color": "#00838F"
+      }
+    },
+    "ADO_ARTIFACT": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "box",
+        "color": "#6D4C41"
+      }
+    },
+    "ADO_FEED": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "database",
+        "color": "#6D4C41"
+      }
+    },
+    "ADO_VARIABLEGROUP": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "box-archive",
+        "color": "#4E342E"
+      }
+    },
+    "ADO_EXTENSION": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "puzzle",
+        "color": "#6A1B9A"
+      }
+    },
+    "ADO_SERVICECONNECTION": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "link",
+        "color": "#0277BD"
+      }
+    },
+    "ADO_SERVICE_HOOKS": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "webhook",
+        "color": "#283593"
+      }
+    },
+    "ADO_PAT": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "webhook",
+        "color": "#1A237E"
+      }
+    },
+    "ADO_DEPLOYMENTPOOL": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "server",
+        "color": "#546E7A"
+      }
+    }
+  }
+}

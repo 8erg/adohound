@@ -25,7 +25,7 @@ class ADOArtifactProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.ADO_ARTIFACT,
         description="Azure DevOps artifact or package",
-        icon="package",
+        icon="box",
         properties=ADOArtifactProperties,
     ),
     edges=[

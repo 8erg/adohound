@@ -25,7 +25,7 @@ class ADORepoProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.ADO_REPO,
         description="Azure DevOps repository",
-        icon="git-branch",
+        icon="code-branch",
         properties=ADORepoProperties,
     ),
 )
