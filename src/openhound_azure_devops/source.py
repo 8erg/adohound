@@ -128,7 +128,8 @@ def get_groups(ctx: SourceContext):
             "description": group["description"],
             "org_name": ctx.org_name,
             "security_descriptor": group["descriptor"],
-            "member_of_group_ids": get_group_ids_for_group(group)
+            "member_of_group_ids": get_group_ids_for_group(group),
+            "project_permissions" : ctx.groups_project_permissions.get(group["descriptor"],{})
         }
 
 

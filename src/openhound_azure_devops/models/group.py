@@ -7,6 +7,7 @@ from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProp
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
+from openhound_azure_devops.utils.util import map_permissions_to_edges
 
 
 @dataclass(kw_only=True)
@@ -32,6 +33,10 @@ class ADOGroupProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Group is member of group"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="Group can start a build in the project"),
     ],
 )
 class ADOGroup(BaseAsset):
@@ -41,6 +46,7 @@ class ADOGroup(BaseAsset):
     org_name: str
     member_of_group_ids: list[str] = []
     security_descriptor: str
+    project_permissions: dict = {}
 
     @property
     def as_node(self) -> ADONode:
@@ -63,3 +69,13 @@ class ADOGroup(BaseAsset):
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=gid, match_by="id"),
             )
+        for pid,perms in self.project_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )
