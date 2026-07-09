@@ -95,7 +95,8 @@ def get_users(ctx: SourceContext):
             "org_name": ctx.org_name,
             "pat_ids" : [],
             "member_of_group_ids": get_group_ids_for_user(user),
-            "project_ids": get_projects_accessible_by_user(ctx,origin_id)
+            "project_ids": get_projects_accessible_by_user(ctx,origin_id),
+            "project_permissions" : ctx.users_project_permissions.get(user["descriptor"],{})
         }
 
 
@@ -234,16 +235,14 @@ def source(
     )
     
     fetch(ctx)
-    info_json(ctx.users_project_permissions)
-    info_json(ctx.groups_project_permissions)
-    
+
     return (
-        #get_organizations(ctx),
-        #get_users(ctx),
+        get_organizations(ctx),
+        get_users(ctx),
+        get_groups(ctx),
         #get_pats(ctx),
-        #get_groups(ctx),
-        #get_projects(ctx),
-        #get_pipelines(ctx),
-        #get_var_groups(ctx)
+        get_projects(ctx),
+        get_pipelines(ctx),
+        get_var_groups(ctx)
         #get_agent_pools(ctx)
     )

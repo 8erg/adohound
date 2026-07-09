@@ -7,6 +7,7 @@ from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProp
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
+from openhound_azure_devops.utils.util import map_permissions_to_edges
 
 @dataclass(kw_only=True)
 class ADOUserProperties(ADONodeProperties):
@@ -28,8 +29,12 @@ class ADOUserProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_ACCESS, description="User can access project"),
-    ],
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="User can update visibility of the project"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="User can manage properties of the project"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="User can edit project information"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="User can administer a build in the project"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="User can start a build in the project"),
+    ],  
 )
 class ADOUser(BaseAsset):
     id: str
@@ -37,7 +42,7 @@ class ADOUser(BaseAsset):
     display_name: str
     member_of_group_ids: list[str] = []
     project_ids: list[str] = []
-    #project_permissions: {} = {}
+    project_permissions: dict = {}
 
     @property
     def as_node(self) -> ADONode:
@@ -58,9 +63,13 @@ class ADOUser(BaseAsset):
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=gid, match_by="id"),
             )
-        for pid in self.project_ids:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.CAN_ACCESS,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=pid, match_by="id"),
-            )
+        for pid,perms in self.project_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )

@@ -38,11 +38,11 @@ def filter_permissions(ctx: SourceContext, acl: dict, ns: {}, project_id: str):
         identity_type = identity["properties"]["SchemaClassName"]["$value"]
 
         if identity_type == "User":
-            ctx.users_project_permissions.setdefault(identity["id"],{})[project_id] = {
+            ctx.users_project_permissions.setdefault(identity["subjectDescriptor"],{})[project_id] = {
                 "effective_allows": effective_allows
             }
         else:
-            ctx.groups_project_permissions.setdefault(identity["id"],{})[project_id] = {
+            ctx.groups_project_permissions.setdefault(identity["subjectDescriptor"],{})[project_id] = {
                 "effective_allows": effective_allows
             }
 

@@ -1,5 +1,6 @@
 import uuid
-import hashlib
+
+from openhound_azure_devops.kinds.edges import CAN_EDIT_INFO, CAN_MANAGE_PROP, CAN_UPDATE_VISIBILITY
 
 def is_uuid(val):
     try:
@@ -21,10 +22,10 @@ def decode_permissions(allow_bits: int, actions: list[dict]) -> list[str]:
 
 def map_permissions_to_edges(permission: str):
     mapping = {
-        "Edit project-level information":  CAN_EDIT_INFO,
-        "Manage project properties":      CAN_MANAGE_PROP,
-        "Update project visibility":      CAN_UPDATE_VISIBILITY,
+        "Edit project-level information": CAN_EDIT_INFO,
+        "Manage project properties": CAN_MANAGE_PROP,
+        "Update project visibility": CAN_UPDATE_VISIBILITY,
     }
-    return mapping.get(permission)
+    return mapping.get(permission,"")
     
 
