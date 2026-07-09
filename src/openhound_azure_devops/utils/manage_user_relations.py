@@ -14,7 +14,7 @@ from debugging import info_json,info
 
 group_identities = []
 
-def get_user_identity(ctx: SourceContext, mail:str,query:str):
+def get_user_identity_by_mail(ctx: SourceContext, mail:str,query:str):
     for identities in ctx.graph_client.paginate(
         f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={mail}&queryMembership={query}&api-version=7.1",
         data_selector="value"
@@ -22,10 +22,15 @@ def get_user_identity(ctx: SourceContext, mail:str,query:str):
         for identity in identities:
             info_json(identity)
 
+def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str):
+    for identity in ctx.graph_client.paginate(
+        f"/{ctx.org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",
+        data_selector="value"
+    ):
+        return identity
+
 def is_user_from_entra(user):
-    return True if user["descriptor"].startswith("aad")
-
-
+    return True if user["descriptor"].startswith("aad") else False
 
 def get_group_ids_for_user(data):
     group_ids = []

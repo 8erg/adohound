@@ -25,6 +25,7 @@ from openhound_azure_devops.models.pat import ADOPat
 from openhound_azure_devops.utils.manage_user_relations import *
 from openhound_azure_devops.utils.manage_group_relations import *
 from openhound_azure_devops.utils.manage_project_relations import *
+from openhound_azure_devops.utils.manage_security import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
 
@@ -44,6 +45,9 @@ class SourceContext:
     projects: []
     pipelines: {}
     var_groups: {}
+    namespaces: []
+    users_project_permissions: {}
+    groups_project_permissions: {}
 
 
 def fetch(ctx: SourceContext):
@@ -72,7 +76,9 @@ def fetch(ctx: SourceContext):
             f"{ctx.org_name}/{project_id}/_apis/build/definitions?api-version=7.1"
         ):
             for pipeline in pipelines:
+                pipeline["id"] = generate_node_id(pipeline["id"],pipeline["createdDate"])
                 ctx.pipelines.setdefault(project_id, []).append(pipeline)
+
 
     for project in ctx.projects:
         project_id = project["id"]    
@@ -82,7 +88,12 @@ def fetch(ctx: SourceContext):
             data="value"
         ):
             for var_group in var_groups:
+                var_group["id"] = generate_node_id(var_group["id"],var_group["createdOn"])
                 ctx.var_groups.setdefault(project_id, []).append(var_group)
+
+    get_security_namespaces_list(ctx)
+    get_project_permissions(ctx)       
+
 
 
 
@@ -115,7 +126,6 @@ def get_users(ctx: SourceContext):
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
             "org_name": ctx.org_name,
-            "linked_to_entraid" : is_user_from_entra(user),
             "pat_ids" : [],
             "member_of_group_ids": get_group_ids_for_user(user),
             "project_ids": get_projects_accessible_by_user(ctx,origin_id)
@@ -129,8 +139,9 @@ def get_pats(ctx: SourceContext):
         f"/{ctx.org_name}/_apis/tokens/pats?api-version=7.2-preview.1"
     ):
         for pat in pats_page:
+            node_id = generate_node_id(authorizationId,displayName)
             yield {
-                "id": pat["authorizationId"],
+                "id": node_id,
                 "name": pat["displayName"],
                 "valideTo": pat["validTo"],
                 "targetAccounts" : pat["targetAccounts"]
@@ -140,9 +151,7 @@ def get_pats(ctx: SourceContext):
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
-        info(group["descriptor"])
         get_group_identities(ctx,group["principalName"],"expandedDown")
-        #get_projects_accessible_by_group(ctx)
     
     for group in ctx.groups:
         yield {
@@ -150,6 +159,7 @@ def get_groups(ctx: SourceContext):
             "display_name": group["principalName"],
             "description": group["description"],
             "org_name": ctx.org_name,
+            "security_descriptor": group["descriptor"],
             "member_of_group_ids": get_group_ids_for_group(group)
         }
 
@@ -158,10 +168,12 @@ def get_groups(ctx: SourceContext):
 def get_projects(ctx: SourceContext):
     for project in ctx.projects:
         project_id = project["id"]
+        project_name = project["name"]
+        node_id = generate_node_id(project_id,project_name)
         
         yield {
-            "id": project_id,
-            "name": project["name"],
+            "id": project["id"],
+            "name": project_name,
             "description": project["url"],
             "visibility": project["visibility"],
             "org_name": ctx.org_name,
@@ -175,7 +187,7 @@ def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
         for pipeline in pipeline_list:
             yield {
-                "id": str(pipeline["id"]),
+                "id": pipeline["id"],
                 "name": pipeline["name"],
                 "folder": pipeline.get("url"),
                 "org_name": ctx.org_name,
@@ -193,7 +205,7 @@ def get_agent_pools(ctx: SourceContext):
     ):
         for pool in pool_page:
             yield {
-                "id": str(pool["id"]),
+                "id": pool["id"],
                 "name": pool["name"],
                 "pool_type": pool["poolType"],
                 "isHosted" : pool["isHosted"],
@@ -208,12 +220,13 @@ def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
         for var_group in var_group_list:
             yield {
-                "id": str(var_group["id"]),
+                "id": var_group["id"],
                 "name": var_group["name"],
                 "org_name": ctx.org_name,
                 "description": var_group["description"],
                 "created_on": var_group["createdOn"],
                 "modified_on" : var_group["modifiedOn"],
+                #"variables" : var_group["variables"],
                 "variable_type": var_group["type"]
             }
 
@@ -247,16 +260,21 @@ def source(
         groups = [],
         projects = [],
         pipelines = {},
-        var_groups = {}
+        var_groups = {},
+        namespaces = [],
+        users_project_permissions = {},
+        groups_project_permissions = {}
     )
+    
     fetch(ctx)
+    
     return (
-        get_organizations(ctx),
-        get_users(ctx),
+        #get_organizations(ctx),
+        #get_users(ctx),
         #get_pats(ctx),
-        get_groups(ctx),
-        get_projects(ctx),
-        get_pipelines(ctx),
-        get_var_groups(ctx)
+        #get_groups(ctx),
+        #get_projects(ctx),
+        #get_pipelines(ctx),
+        #get_var_groups(ctx)
         #get_agent_pools(ctx)
     )

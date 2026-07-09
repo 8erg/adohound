@@ -20,6 +20,7 @@ class ADOGroupProperties(ADONodeProperties):
     """
     org_name: str
     description: str | None = None
+    security_descriptor: str
 
 
 @app.asset(
@@ -39,6 +40,7 @@ class ADOGroup(BaseAsset):
     description: str | None = None
     org_name: str
     member_of_group_ids: list[str] = []
+    security_descriptor: str
 
     @property
     def as_node(self) -> ADONode:
@@ -48,6 +50,7 @@ class ADOGroup(BaseAsset):
             org_name=self.org_name,
             displayname=self.display_name,
             description=self.description,
+            security_descriptor=self.security_descriptor,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_GROUP])

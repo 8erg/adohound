@@ -36,10 +36,11 @@ def get_group_ids_for_group(data):
     group_ids = []
     match_group_identity = next((identity for identity in group_identities if identity["id"] == data["originId"]),None)
     
-    for identity in group_identities:
-        if any(match_group_identity["descriptor"] in member for member in identity["members"]):
-            #info(f"{data["principalName"]} is a member of {identity["providerDisplayName"]}")
-            group_ids.append(identity["id"])
+    if match_group_identity != None:
+        for identity in group_identities:
+            if any(match_group_identity["descriptor"] in member for member in identity["members"]):
+                #info(f"{data["principalName"]} is a member of {identity["providerDisplayName"]}")
+                group_ids.append(identity["id"])
     
     return group_ids
 

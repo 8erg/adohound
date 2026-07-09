@@ -37,6 +37,7 @@ class ADOUser(BaseAsset):
     display_name: str
     member_of_group_ids: list[str] = []
     project_ids: list[str] = []
+    #project_permissions: {} = {}
 
     @property
     def as_node(self) -> ADONode:

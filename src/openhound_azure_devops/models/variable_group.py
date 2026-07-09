@@ -21,6 +21,7 @@ class ADOVariableGroupProperties(ADONodeProperties):
     created_on: str
     modified_on: str
     variable_type: str
+    #variables: list[str]
 
 
 @app.asset(
@@ -39,7 +40,7 @@ class ADOVariableGroup(BaseAsset):
     created_on: str
     modified_on: str
     variable_type: str
-    #variables: list[str] = []
+    #variables: str
 
     @property
     def as_node(self) -> ADONode:
@@ -57,5 +58,6 @@ class ADOVariableGroup(BaseAsset):
         )
         return ADONode(properties=properties, kinds=[nk.ADO_VARIABLEGROUP])
 
+    @property
     def edges(self):
         yield from ()
