@@ -8,6 +8,7 @@ from .variable_group import ADOVariableGroup
 __all__ = [
     "ADOOrg",
     "ADOUser",
+    "ADOTeam",
     "ADOGroup",
     "ADOProject",
     "ADOPipeline",

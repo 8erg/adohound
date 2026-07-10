@@ -19,6 +19,7 @@ from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
+from openhound_azure_devops.models.team import ADOTeam
 from openhound_azure_devops.utils.manage_users import *
 from openhound_azure_devops.utils.manage_groups import *
 from openhound_azure_devops.utils.manage_projects import *
@@ -26,6 +27,7 @@ from openhound_azure_devops.utils.manage_namespaces import *
 from openhound_azure_devops.utils.manage_pipelines import *
 from openhound_azure_devops.utils.manage_variable_groups import *
 from openhound_azure_devops.utils.manage_orgs import *
+from openhound_azure_devops.utils.manage_teams import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
 
@@ -44,6 +46,7 @@ class SourceContext:
     orgs: []
     users: []
     groups: []
+    teams: []
     projects: []
     pipelines: {}
     var_groups: {}
@@ -60,6 +63,7 @@ def fetch(ctx: SourceContext):
         ctx.org_id = org["AccountId"]
         fetch_users(ctx)
         fetch_groups(ctx)
+        fetch_teams(ctx)
         fetch_projects(ctx)
         fetch_pipelines(ctx)
         fetch_variable_groups(ctx)
@@ -116,6 +120,18 @@ def get_groups(ctx: SourceContext):
             "project_permissions" : ctx.groups_project_permissions.get(group["descriptor"],{})
         }
 
+@app.resource(name="teams", parallelized=True, columns=ADOTeam)
+def get_teams(ctx: SourceContext):
+    for team in ctx.teams:
+        yield {
+            "id": team["id"],
+            "url": team["url"],
+            "name": team["name"],
+            "org_id": team["org_id"],
+            "org_name": team["org_name"],
+            "project_id": team["projectId"],
+            "members":  get_team_members(ctx,team)
+        }
 
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
@@ -155,6 +171,7 @@ def get_agent_pools(ctx: SourceContext):
     for org in ctx.orgs:
         org_name = org["AccountName"]
         org_id = org["AccountId"]
+        
         for pool_page in ctx.client.paginate(
             f"{org_name}/_apis/distributedtask/pools?api-version=7.1",
             data_selector="value",
@@ -220,14 +237,15 @@ def source(
         org_name=org_name,
         org_id=BaseNode.guid("azure_devops", org_name),
         orgs=[],
-        users = [],
-        groups = [],
-        projects = [],
-        pipelines = {},
-        var_groups = {},
-        namespaces = [],
-        users_project_permissions = {},
-        groups_project_permissions = {}
+        users= [],
+        groups= [],
+        teams= [],
+        projects= [],
+        pipelines= {},
+        var_groups= {},
+        namespaces= [],
+        users_project_permissions= {},
+        groups_project_permissions= {}
     )
     
     fetch(ctx)
@@ -236,6 +254,7 @@ def source(
         get_organizations(ctx),
         get_users(ctx),
         get_groups(ctx),
+        get_teams(ctx),
         get_projects(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx)
