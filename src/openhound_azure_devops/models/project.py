@@ -19,7 +19,6 @@ class ADOProjectProperties(ADONodeProperties):
         visibility: The project visibility (public or private).
     """
     name: str
-    org_name: str
     description: str | None = None
     visibility: str | None = None
 
@@ -41,6 +40,7 @@ class ADOProject(BaseAsset):
     name: str
     description: str 
     visibility: str
+    org_id: str
     org_name: str
     pipeline_ids: list[str] = []
     var_groups_ids: list[str] = []
@@ -49,9 +49,10 @@ class ADOProject(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOProjectProperties(
             node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
             displayname=self.name,
             name=self.name,
-            org_name=self.org_name,
             description=self.description,
             visibility=self.visibility,
             environmentid=self._extras["environmentid"],

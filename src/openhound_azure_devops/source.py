@@ -17,17 +17,15 @@ from openhound_azure_devops.models.user import ADOUser
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
-from openhound_azure_devops.models.env import ADOEnv
 from openhound_azure_devops.models.agentpool import ADOAgentPool
-from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
-from openhound_azure_devops.models.pat import ADOPat
 from openhound_azure_devops.utils.manage_users import *
 from openhound_azure_devops.utils.manage_groups import *
 from openhound_azure_devops.utils.manage_projects import *
 from openhound_azure_devops.utils.manage_namespaces import *
 from openhound_azure_devops.utils.manage_pipelines import *
 from openhound_azure_devops.utils.manage_variable_groups import *
+from openhound_azure_devops.utils.manage_orgs import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
 
@@ -40,8 +38,10 @@ class SourceContext:
     client: RESTClient
     graph_client: RESTClient
     user_management_client : RESTClient
+    org_management_client : RESTClient
     org_name: str 
     org_id: str
+    orgs: []
     users: []
     groups: []
     projects: []
@@ -53,37 +53,34 @@ class SourceContext:
 
 
 def fetch(ctx: SourceContext):
-    fetch_service_principals(ctx)
-    fetch_users(ctx)    
-    fetch_groups(ctx)
-    fetch_projects(ctx)
-    fetch_pipelines(ctx)
-    fetch_variable_groups(ctx)
-    fetch_security_namespaces(ctx)
-    fetch_project_permissions(ctx)       
-
-
+    fetch_orgs(ctx)
+    
+    for org in ctx.orgs:
+        ctx.org_name = org["AccountName"]
+        ctx.org_id = org["AccountId"]
+        fetch_users(ctx)
+        fetch_groups(ctx)
+        fetch_projects(ctx)
+        fetch_pipelines(ctx)
+        fetch_variable_groups(ctx)
+        fetch_security_namespaces(ctx)
+        fetch_project_permissions(ctx)       
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
-    yield {
-        "id": ctx.org_id,
-        "name": ctx.org_name,
-        "description": "",
-        "user_ids": [],
-        "group_ids": [],
-        "project_ids": [],
-        "extension_ids": [],
-        "external_identity_ids": [],
-    }
+    for org in ctx.orgs:
+        yield {
+            "id": org["AccountId"],
+            "name": org["AccountName"]
+        }
 
 @app.resource(name="users", parallelized=True, columns=ADOUser)
 def get_users(ctx: SourceContext):
     group_identities = []
     
     for group in ctx.groups:
-        get_group_identities(ctx,group["principalName"],"expandedDown")
+        get_group_identities(ctx,group,"expandedDown")
 
     for user in ctx.users:
         origin_id = user["originId"]
@@ -91,43 +88,29 @@ def get_users(ctx: SourceContext):
 
         yield {
             "id": origin_id,
+            "org_id": user["org_id"],
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
-            "org_name": ctx.org_name,
+            "org_name": user["org_name"],
             "pat_ids" : [],
             "member_of_group_ids": get_group_ids_for_user(user),
-            "project_ids": get_projects_accessible_by_user(ctx,origin_id),
+            "project_ids": get_projects_accessible_by_user(ctx,user),
             "project_permissions" : ctx.users_project_permissions.get(user["descriptor"],{})
         }
-
-
-#TODO : Test later with an OAuth Token from EntraID
-@app.resource(name="pats", parallelized=True, columns=ADOPat)
-def get_pats(ctx: SourceContext):
-    for pats_page in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/tokens/pats?api-version=7.2-preview.1"
-    ):
-        for pat in pats_page:
-            node_id = generate_node_id(authorizationId,displayName)
-            yield {
-                "id": node_id,
-                "name": pat["displayName"],
-                "valideTo": pat["validTo"],
-                "targetAccounts" : pat["targetAccounts"]
-            }
 
 
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
-        get_group_identities(ctx,group["principalName"],"expandedDown")
+        get_group_identities(ctx,group,"expandedDown")
     
     for group in ctx.groups:
         yield {
             "id": group["originId"],
+            "org_id": group["org_id"],
             "display_name": group["principalName"],
             "description": group["description"],
-            "org_name": ctx.org_name,
+            "org_name": group["org_name"],
             "security_descriptor": group["descriptor"],
             "member_of_group_ids": get_group_ids_for_group(group),
             "project_permissions" : ctx.groups_project_permissions.get(group["descriptor"],{})
@@ -138,15 +121,14 @@ def get_groups(ctx: SourceContext):
 def get_projects(ctx: SourceContext):
     for project in ctx.projects:
         project_id = project["id"]
-        project_name = project["name"]
-        node_id = generate_node_id(project_id,project_name)
         
         yield {
             "id": project["id"],
-            "name": project_name,
+            "org_id": project["org_id"],
+            "name": project["name"],
             "description": project["url"],
             "visibility": project["visibility"],
-            "org_name": ctx.org_name,
+            "org_name": project["org_name"],
             "pipeline_ids": get_pipelines_for_project(ctx.pipelines.get(project_id,[])),
             "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[]))
         }
@@ -158,9 +140,10 @@ def get_pipelines(ctx: SourceContext):
         for pipeline in pipeline_list:
             yield {
                 "id": pipeline["id"],
+                "org_id": pipeline["org_id"],
                 "name": pipeline["name"],
                 "folder": pipeline.get("url"),
-                "org_name": ctx.org_name,
+                "org_name": pipeline["org_name"],
                 "pipeline_type": pipeline["type"],
                 "queueStatus": pipeline["queueStatus"],
                 "created_date": pipeline["createdDate"],
@@ -169,21 +152,25 @@ def get_pipelines(ctx: SourceContext):
 
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
 def get_agent_pools(ctx: SourceContext):
-    for pool_page in ctx.client.paginate(
-        f"{ctx.org_name}/_apis/distributedtask/pools?api-version=7.1",
-        data_selector="value",
-    ):
-        for pool in pool_page:
-            yield {
-                "id": pool["id"],
-                "name": pool["name"],
-                "pool_type": pool["poolType"],
-                "isHosted" : pool["isHosted"],
-                "isLegacy" : pool["isLegacy"],
-                "size": str(pool["size"]),
-                "org_id": ctx.org_id,
-                "agent_ids": [],
-            }
+    for org in ctx.orgs:
+        org_name = org["AccountName"]
+        org_id = org["AccountId"]
+        for pool_page in ctx.client.paginate(
+            f"{org_name}/_apis/distributedtask/pools?api-version=7.1",
+            data_selector="value",
+        ):
+            for pool in pool_page:
+                yield {
+                    "id": pool["id"],
+                    "org_id": org_id,
+                    "org_name": org_name,
+                    "name": pool["name"],
+                    "pool_type": pool["poolType"],
+                    "isHosted" : pool["isHosted"],
+                    "isLegacy" : pool["isLegacy"],
+                    "size": str(pool["size"]),
+                    "agent_ids": [],
+                }
 
 @app.resource(name="variable_groups", parallelized=True, columns=ADOVariableGroup)
 def get_var_groups(ctx: SourceContext):
@@ -191,8 +178,9 @@ def get_var_groups(ctx: SourceContext):
         for var_group in var_group_list:
             yield {
                 "id": var_group["id"],
+                "org_id": var_group["org_id"],
                 "name": var_group["name"],
-                "org_name": ctx.org_name,
+                "org_name": var_group["org_name"],
                 "description": var_group["description"],
                 "created_on": var_group["createdOn"],
                 "modified_on" : var_group["modifiedOn"],
@@ -209,6 +197,7 @@ def source(
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
     user_management_url = "https://vsaex.dev.azure.com/"
+    org_management_url = "https://app.vssps.visualstudio.com/"
     auth_header = f"Basic {base64.b64encode(f':{token}'.encode()).decode()}"
 
     ctx = SourceContext(
@@ -224,8 +213,13 @@ def source(
             base_url=user_management_url,
             headers={"Authorization": auth_header},
         ),
+        org_management_client=RESTClient(
+            base_url=org_management_url,
+            headers={"Authorization": auth_header},
+        ),
         org_name=org_name,
         org_id=BaseNode.guid("azure_devops", org_name),
+        orgs=[],
         users = [],
         groups = [],
         projects = [],
@@ -242,7 +236,6 @@ def source(
         get_organizations(ctx),
         get_users(ctx),
         get_groups(ctx),
-        #get_pats(ctx),
         get_projects(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx)

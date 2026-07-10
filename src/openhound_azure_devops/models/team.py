@@ -32,11 +32,14 @@ class ADOTeam(BaseAsset):
     name: str
     description: str 
     org_id: str
+    org_name: str
 
     @property
     def as_node(self) -> ADONode:
         properties = ADOTeamProperties(
             node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
             name=self.name,
             description=self.description,
             environmentid=self._extras["environmentid"],

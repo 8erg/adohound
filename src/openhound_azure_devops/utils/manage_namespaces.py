@@ -6,6 +6,8 @@ def fetch_security_namespaces(ctx: SourceContext):
         data_selector="value"
     ):
         for ns in namespaces:
+            ns["org_name"] = ctx.org_name
+            ns["org_id"] = ctx.org_id
             ctx.namespaces.append(ns)
 
 def get_security_namespace(ctx: SourceContext, name: str):

@@ -11,15 +11,19 @@ class ADONodeProperties(BaseProperties):
 
     Attributes:
         node_id: The Azure DevOps native unique identifier for the resource.
+        org_id: The parent organization GUID.
+        org_name: The parent organization name.
     """
+    org_id: str
     node_id: str
+    org_name: str
 
 
 @dataclass
 class ADONode(BaseNode):
     properties: ADONodeProperties
     kinds: list[str]
-    id: str = field(init=False)
+    id: str = field(init=False, default="")
 
     def __post_init__(self):
         self.id = self.properties.node_id

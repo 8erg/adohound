@@ -39,15 +39,24 @@ class ADOAgentPool(BaseAsset):
     id: str
     name: str
     pool_type: str | None = None
+    isHosted: str
+    isLegacy: str
+    size: str
     org_id: str
+    org_name: str
     agent_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
         properties = ADOAgentPoolProperties(
             node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
             name=self.name,
             pool_type=self.pool_type,
+            isHosted=self.isHosted,
+            isLegacy=self.isLegacy,
+            size=self.size,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_AGENTPOOL])

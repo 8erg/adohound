@@ -16,10 +16,10 @@ class ADOVariableGroupProperties(ADONodeProperties):
         description: The variable group description.
     """
     name: str
-    org_name: str
     description: str
     created_on: str
     modified_on: str
+    org_name: str
     variable_type: str
     #variables: list[str]
 
@@ -35,6 +35,7 @@ class ADOVariableGroupProperties(ADONodeProperties):
 class ADOVariableGroup(BaseAsset):
     id: str
     name: str
+    org_id: str
     org_name: str
     description: str
     created_on: str
@@ -46,14 +47,14 @@ class ADOVariableGroup(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOVariableGroupProperties(
             node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
             name=self.name,
             displayname=self.name,
-            org_name=self.org_name,
             description=self.description,
             created_on=self.created_on,
             modified_on=self.modified_on,
             variable_type=self.variable_type,
-            #variables=self.variables,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_VARIABLEGROUP])

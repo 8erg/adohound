@@ -22,7 +22,6 @@ def preproc(ctx: PreProcContext) -> dict[str, str]:
     return {
         "organizations": "organizations",
         "users": "users",
-        "pats": "pats",
         "groups": "groups",
         "projects": "projects",
         "pipelines": "pipelines",

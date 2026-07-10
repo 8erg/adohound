@@ -43,6 +43,7 @@ class ADOGroup(BaseAsset):
     id: str
     display_name: str
     description: str | None = None
+    org_id: str
     org_name: str
     member_of_group_ids: list[str] = []
     security_descriptor: str
@@ -52,8 +53,9 @@ class ADOGroup(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOGroupProperties(
             node_id=self.id,
-            name=self.display_name,
+            org_id=self.org_id,
             org_name=self.org_name,
+            name=self.display_name,
             displayname=self.display_name,
             description=self.description,
             security_descriptor=self.security_descriptor,

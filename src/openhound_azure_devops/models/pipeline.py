@@ -20,7 +20,6 @@ class ADOPipelineProperties(ADONodeProperties):
     """
     name: str
     folder: str = ""
-    org_name: str
     pipeline_type: str
     queueStatus: str = ""
     created_date: str
@@ -44,6 +43,7 @@ class ADOPipeline(BaseAsset):
     pipeline_type: str
     queueStatus: str = ""
     created_date: str
+    org_id: str
     org_name: str
     agent_pool_names: list[str] = []
 
@@ -51,9 +51,10 @@ class ADOPipeline(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOPipelineProperties(
             node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
             displayname=self.name,
             name=self.name,
-            org_name=self.org_name,
             folder=self.folder,
             pipeline_type=self.pipeline_type,
             queueStatus=self.queueStatus,

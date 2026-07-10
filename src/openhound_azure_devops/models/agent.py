@@ -35,11 +35,14 @@ class ADOAgent(BaseAsset):
     version: str | None = None
     status: str | None = None
     org_id: str
+    org_name: str
 
     @property
     def as_node(self) -> ADONode:
         properties = ADOAgentProperties(
             node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
             name=self.name,
             version=self.version,
             status=self.status,
