@@ -54,22 +54,3 @@ def get_group_ids_for_group(data):
     
     return group_ids
 
-
-def get_projects_accessible_by_group(ctx: SourceContext):
-    list_descriptors = []
-    project_ids = []
-    
-    for project in ctx.projects:
-        for descriptors in ctx.graph_client.paginate(
-            f"/{project["org_name"]}/_apis/graph/descriptors/{project["id"]}?api-version=7.1-preview.1"
-        ):
-            for descriptor in descriptors:
-                list_descriptors.append(descriptor)
-                info_json(descriptor)
-    
-    #for descriptor in list_descriptors:
-    #    for groups in ctx.graph_client.paginate(
-    #        f"/{ctx.org_name}/_apis/graph/groups?scopeDescriptor={descriptor}&api-version=7.1-preview.1"
-    #    ):
-    #        for group in groups:
-    #            info_json(descriptor)

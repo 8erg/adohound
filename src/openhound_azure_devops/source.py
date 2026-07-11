@@ -109,28 +109,36 @@ def get_groups(ctx: SourceContext):
         get_group_identities(ctx,group,"expandedDown")
     
     for group in ctx.groups:
+        descriptor = group["descriptor"]
+        
+        if is_team(ctx.teams,group):
+            continue
+            
         yield {
             "id": group["originId"],
             "org_id": group["org_id"],
             "display_name": group["principalName"],
             "description": group["description"],
             "org_name": group["org_name"],
-            "security_descriptor": group["descriptor"],
+            "security_descriptor": descriptor,
             "member_of_group_ids": get_group_ids_for_group(group),
-            "project_permissions" : ctx.groups_project_permissions.get(group["descriptor"],{})
+            "project_permissions" : ctx.groups_project_permissions.get(descriptor,{})
         }
 
 @app.resource(name="teams", parallelized=True, columns=ADOTeam)
 def get_teams(ctx: SourceContext):
     for team in ctx.teams:
+        set_descriptor(ctx,team)
         yield {
             "id": team["id"],
             "url": team["url"],
             "name": team["name"],
+            "descriptor": team["descriptor"],
             "org_id": team["org_id"],
             "org_name": team["org_name"],
             "project_id": team["projectId"],
-            "members":  get_team_members(ctx,team)
+            "project_permissions" : ctx.groups_project_permissions.get(team["descriptor"],{})
+            #"members":  get_team_members(ctx,team)
         }
 
 @app.resource(name="projects", parallelized=True, columns=ADOProject)

@@ -18,13 +18,14 @@ OpenGraph collector for Azure DevOps
 + [x] Fixing relationships + Testing 
 + [ ] Finishing First Version of the collector
     + [x] Implement permission/edges with users/groups/project
-    + [x] Implemant Team/users member_of edge
     + [x] check out pipelines fetching
     + [x] Implement icon upload
-    + [ ] Implement team/project permissions edges
+    + [x] Implemant Team/users member_of edge
+    + [x] Implement team/project permissions edges
+    + [ ] Separte group, groupRule and Team
     + [ ] Implement permission/edges at org level
-    + [ ] Fix node id, for consistency
     + [ ] Implement Hybrid edges with entra id and users/group
+    + [ ] Fix node id, for consistency
     + [ ] Add service principals fetch
 
 
