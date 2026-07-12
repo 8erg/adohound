@@ -30,10 +30,10 @@ class ADOTeamProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_TEAM, kind=ek.MEMBER_OF, description="User is member of this team"),
-        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
-        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_TEAM, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
-        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_TEAM, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
-        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_TEAM, kind=ek.CAN_START_BUILD, description="Group can start a build in the project"),
+        EdgeDef(start=nk.ADO_TEAM, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
+        EdgeDef(start=nk.ADO_TEAM, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
+        EdgeDef(start=nk.ADO_TEAM, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
+        EdgeDef(start=nk.ADO_TEAM, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="Group can start a build in the project"),
     ]
 )
 class ADOTeam(BaseAsset):

@@ -14,8 +14,8 @@ def is_team(teams:[],group: dict):
     team_ids = {team["id"] for team in teams}
     return True if group["originId"] in team_ids else False
 
-def set_descriptor(ctx: SourceContext, team: dict):
-    for group in ctx.groups:
+def set_descriptor_for_team(groups: [], team: dict):
+    for group in groups:
         if group["originId"] == team["id"]:
             team["descriptor"] = group["descriptor"]
 

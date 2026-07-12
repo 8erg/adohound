@@ -20,8 +20,12 @@ class ADOGroupProperties(ADONodeProperties):
         is_aad: Whether the group is backed by Entra ID (Azure AD).
     """
     org_name: str
+    domain: str
+    group_type: str
     description: str | None = None
     security_descriptor: str
+    identity_descriptor: str
+    special_type: str
 
 
 @app.asset(
@@ -33,6 +37,7 @@ class ADOGroupProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Group is member of group"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
@@ -44,8 +49,13 @@ class ADOGroup(BaseAsset):
     display_name: str
     description: str | None = None
     org_id: str
+    domain: str
     org_name: str
-    member_of_group_ids: list[str] = []
+    group_type: str
+    special_type: str
+    identity_descriptor: str
+    group_members_ids: list[str] = []
+    user_members_ids: list[str] = []
     security_descriptor: str
     project_permissions: dict = {}
 
@@ -55,9 +65,13 @@ class ADOGroup(BaseAsset):
             node_id=self.id,
             org_id=self.org_id,
             org_name=self.org_name,
+            domain=self.domain,
             name=self.display_name,
+            group_type=self.group_type,
             displayname=self.display_name,
             description=self.description,
+            special_type=self.special_type,
+            identity_descriptor=self.identity_descriptor,
             security_descriptor=self.security_descriptor,
             environmentid=self._extras["environmentid"],
         )
@@ -65,11 +79,17 @@ class ADOGroup(BaseAsset):
 
     @property
     def edges(self):
-        for gid in self.member_of_group_ids:
+        for gid in self.group_members_ids:
             yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.MEMBER_OF,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=gid, match_by="id"),
+                start=EdgePath(value=gid, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
+        for uid in self.user_members_ids:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.MEMBER_OF,
+                start=EdgePath(value=uid, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
             )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):

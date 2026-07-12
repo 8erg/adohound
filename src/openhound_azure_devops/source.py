@@ -25,6 +25,7 @@ from openhound_azure_devops.utils.manage_groups import *
 from openhound_azure_devops.utils.manage_projects import *
 from openhound_azure_devops.utils.manage_namespaces import *
 from openhound_azure_devops.utils.manage_pipelines import *
+from openhound_azure_devops.utils.manage_group_rules import *
 from openhound_azure_devops.utils.manage_variable_groups import *
 from openhound_azure_devops.utils.manage_orgs import *
 from openhound_azure_devops.utils.manage_teams import *
@@ -46,13 +47,13 @@ class SourceContext:
     orgs: []
     users: []
     groups: []
+    group_rules: []
     teams: []
     projects: []
     pipelines: {}
     var_groups: {}
     namespaces: []
-    users_project_permissions: {}
-    groups_project_permissions: {}
+    project_permissions: {}
 
 
 def fetch(ctx: SourceContext):
@@ -63,6 +64,7 @@ def fetch(ctx: SourceContext):
         ctx.org_id = org["AccountId"]
         fetch_users(ctx)
         fetch_groups(ctx)
+        fetch_group_rules(ctx)
         fetch_teams(ctx)
         fetch_projects(ctx)
         fetch_pipelines(ctx)
@@ -81,65 +83,87 @@ def get_organizations(ctx: SourceContext):
 
 @app.resource(name="users", parallelized=True, columns=ADOUser)
 def get_users(ctx: SourceContext):
-    group_identities = []
-    
-    for group in ctx.groups:
-        get_group_identities(ctx,group,"expandedDown")
-
     for user in ctx.users:
         origin_id = user["originId"]
         principal_name = user["principalName"]
-
+        identity = user["identity"]
+        
         yield {
             "id": origin_id,
             "org_id": user["org_id"],
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
+            "identity_descriptor" : identity["descriptor"],
+            "security_descriptor": user["descriptor"],
             "org_name": user["org_name"],
-            "pat_ids" : [],
-            "member_of_group_ids": get_group_ids_for_user(user),
-            "project_ids": get_projects_accessible_by_user(ctx,user),
-            "project_permissions" : ctx.users_project_permissions.get(user["descriptor"],{})
+            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{})
         }
 
 
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
-        get_group_identities(ctx,group,"expandedDown")
-    
-    for group in ctx.groups:
         descriptor = group["descriptor"]
-        
+
         if is_team(ctx.teams,group):
-            continue
+            group["type"] = "TEAM"
+        elif is_group_rule(ctx.group_rules,group):
+            group["type"] = "GROUP_RULE"
+        else:
+            group["type"] = "NORMAL"
+
+        identity = group["identity"]
+        properties = identity["properties"]
             
         yield {
             "id": group["originId"],
             "org_id": group["org_id"],
+            "domain": properties["Domain"]["$value"],
+            "group_type": group["type"],
+            "special_type": properties["SpecialType"]["$value"],
             "display_name": group["principalName"],
             "description": group["description"],
             "org_name": group["org_name"],
+            "identity_descriptor" : identity["descriptor"],
             "security_descriptor": descriptor,
-            "member_of_group_ids": get_group_ids_for_group(group),
-            "project_permissions" : ctx.groups_project_permissions.get(descriptor,{})
+            "user_members_ids": get_user_members_ids(ctx,identity),
+            "group_members_ids": get_group_members_ids(ctx,identity),
+            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{})
         }
 
-@app.resource(name="teams", parallelized=True, columns=ADOTeam)
-def get_teams(ctx: SourceContext):
-    for team in ctx.teams:
-        set_descriptor(ctx,team)
-        yield {
-            "id": team["id"],
-            "url": team["url"],
-            "name": team["name"],
-            "descriptor": team["descriptor"],
-            "org_id": team["org_id"],
-            "org_name": team["org_name"],
-            "project_id": team["projectId"],
-            "project_permissions" : ctx.groups_project_permissions.get(team["descriptor"],{})
-            #"members":  get_team_members(ctx,team)
-        }
+#@app.resource(name="teams", parallelized=True, columns=ADOTeam)
+#def get_teams(ctx: SourceContext):
+#    for team in ctx.teams:
+#        set_descriptor_for_team(ctx.groups,team)
+#        yield {
+#            "id": team["id"],
+#            "url": team["url"],
+#            "name": team["name"],
+#            "descriptor": team["descriptor"],
+#            "org_id": team["org_id"],
+#            "org_name": team["org_name"],
+#            "project_id": team["projectId"],
+#            #"member_of_group_ids": get_group_ids_for_group(team),
+#            "project_permissions" : ctx.groups_project_permissions.get(team["descriptor"],{})
+#            #"members":  get_team_members(ctx,team)
+#        }
+
+
+#@app.resource(name="group_rules", parallelized=True, columns=ADOGroupRule)
+#def get_group_rules(ctx: SourceContext):
+#    for group_rule in ctx.group_rules:
+#        set_descriptor_for_group_rule(ctx.groups,group_rule)
+#        yield {
+#            "id": group_rule["group"]["originId"],
+#            "descriptor": group_rule["descriptor"],
+#            "name": group_rule["group"]["principalName"],
+#            "org_id": group_rule["org_id"],
+#            "org_name": group_rule["org_name"],
+#           # "member_of_group_ids": get_group_ids_for_group(group_rule),
+#            "license": group_rule["licenseRule"]["licenseDisplayName"],
+#            "project_permissions" : ctx.groups_project_permissions.get(group_rule["descriptor"],{})
+#            #"members":  get_team_members(ctx,team)
+#        }
 
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
@@ -252,8 +276,8 @@ def source(
         pipelines= {},
         var_groups= {},
         namespaces= [],
-        users_project_permissions= {},
-        groups_project_permissions= {}
+        group_rules=[],
+        project_permissions= {}
     )
     
     fetch(ctx)
@@ -262,7 +286,8 @@ def source(
         get_organizations(ctx),
         get_users(ctx),
         get_groups(ctx),
-        get_teams(ctx),
+        #get_group_rules(ctx),
+        #get_teams(ctx),
         get_projects(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx)

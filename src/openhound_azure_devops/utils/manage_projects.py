@@ -30,23 +30,12 @@ def get_var_groups_for_project(var_groups):
     return var_groups_ids
 
 
-def filter_permissions(ctx: SourceContext, acl: dict, ns: {}, project_id: str, org_name: str):
-    users_project_permissions = {}
-    groups_project_permissions = {}
-
+def convert_permissions(ctx: SourceContext, acl: dict, ns: {}, project_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        identity = get_user_identity_by_descriptor(ctx,descriptor,org_name)[0]
-        identity_type = identity["properties"]["SchemaClassName"]["$value"]
-
-        if identity_type == "User":
-            ctx.users_project_permissions.setdefault(identity["subjectDescriptor"],{})[project_id] = {
-                "effective_allows": effective_allows
-            }
-        else:
-            ctx.groups_project_permissions.setdefault(identity["subjectDescriptor"],{})[project_id] = {
-                "effective_allows": effective_allows
-            }
+        ctx.project_permissions.setdefault(descriptor,{})[project_id] = {
+            "effective_allows": effective_allows
+        }
 
 
 def fetch_project_permissions(ctx: SourceContext):
@@ -63,4 +52,4 @@ def fetch_project_permissions(ctx: SourceContext):
             f"?token={token}&includeExtendedInfo=true&api-version=7.1"
         ):
             for acl in acls:
-                filter_permissions(ctx, acl,project_ns, project_id, org_name)
+                convert_permissions(ctx, acl,project_ns, project_id, org_name)

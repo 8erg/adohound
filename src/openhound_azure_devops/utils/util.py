@@ -1,6 +1,6 @@
 import uuid
 
-from openhound_azure_devops.kinds.edges import CAN_EDIT_INFO, CAN_MANAGE_PROP, CAN_UPDATE_VISIBILITY
+from openhound_azure_devops.kinds.edges import *
 
 def is_uuid(val):
     try:
@@ -25,6 +25,9 @@ def map_permissions_to_edges(permission: str):
         "Edit project-level information": CAN_EDIT_INFO,
         "Manage project properties": CAN_MANAGE_PROP,
         "Update project visibility": CAN_UPDATE_VISIBILITY,
+        "Administer a build" : CAN_ADMINISTER_BUILD,
+        "Start a build" : CAN_START_BUILD,
+        "View project-level information" : CAN_VIEW_PROJECT_INFO
     }
     return mapping.get(permission,"")
     

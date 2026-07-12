@@ -22,6 +22,8 @@ def fetch_users(ctx: SourceContext):
         for user in users:
             user["org_name"] = ctx.org_name
             user["org_id"] = ctx.org_id
+
+            get_user_identity(ctx,user,"expanded")
             ctx.users.append(user)
 
 #TODO move this its own file + need to create a sp in entraid
@@ -32,13 +34,13 @@ def fetch_service_principals(ctx: SourceContext):
         for sp in sps:
             info_json(sp)
 
-def get_user_identity_by_mail(ctx: SourceContext,query:str, user: dict):
+def get_user_identity(ctx: SourceContext, user: dict, query:str):
     for identities in ctx.graph_client.paginate(
-        f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["mailAddress"]}&queryMembership={query}&api-version=7.1",
+        f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1",
         data_selector="value"
     ):
         for identity in identities:
-            info_json(identity)
+            user["identity"] = identity
 
 def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name:str):
     for identity in ctx.graph_client.paginate(
@@ -49,33 +51,6 @@ def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name
 
 def is_user_from_entra(user):
     return True if user["descriptor"].startswith("aad") else False
-
-def get_group_ids_for_user(data):
-    group_ids = []
-
-    for identity in group_identities:
-        principalName = data["principalName"]
-        
-        if any(principalName in member for member in identity["members"]):
-            #info(f"{principalName} is a member of {identity["providerDisplayName"]}")
-            group_ids.append(identity["id"])
-    
-    return group_ids
-
-def get_projects_accessible_by_user(ctx: SourceContext, user: dict):
-    project_ids = []
-
-    for entitlements in ctx.user_management_client.paginate(
-        f"/{user["org_name"]}/_apis/userentitlements?select=Projects&api-version=7.1-preview.3"
-    ):
-        for entitlement in entitlements:
-            if user["originId"] == entitlement["user"]["originId"]: 
-                for project in entitlement["projectEntitlements"]:
-                    project_ids.append(project["projectRef"]["id"])
-    
-    return project_ids
-
-
 
 def get_agent_pool_names(data):
     info_json(data["queue"])

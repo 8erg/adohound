@@ -15,42 +15,42 @@ def fetch_groups(ctx: SourceContext):
         for group in groups:
             group["org_name"] = ctx.org_name
             group["org_id"] = ctx.org_id
+
+            get_group_identity(ctx,group,"expanded")
             ctx.groups.append(group)
+
 
 def is_group_from_entra(group):
     return True if group["descriptor"].startswith("aadgp") else False
 
 
-def get_group_identities(ctx: SourceContext, group:dict,query:str):
+def get_group_identity(ctx: SourceContext, group:dict,query:str):
     for identities in ctx.graph_client.paginate(
         f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1",
         data_selector="value"
     ):
         for identity in identities:
-            group_identities.append(identity)
+            group["identity"] = identity
 
 
-def get_group_ids_for_user(data):
-    group_ids = []
+def get_user_members_ids(ctx: SourceContext, identity):
+    user_members_ids = []
 
-    for identity in group_identities:
-        principalName = data["principalName"]
-        
-        if any(principalName in member for member in identity["members"]):
-            #info(f"{principalName} is a member of {identity["providerDisplayName"]}")
-            group_ids.append(identity["id"])
+    for member in identity["members"]:
+        for user in ctx.users:
+            if member == user["identity"]["descriptor"]:
+                user_members_ids.append(user["originId"])
     
-    return group_ids
+    return user_members_ids
 
-def get_group_ids_for_group(data):
-    group_ids = []
-    match_group_identity = next((identity for identity in group_identities if identity["id"] == data["originId"]),None)
+
+def get_group_members_ids(ctx:SourceContext, identity):
+    group_members_ids = []
+
+    for member in identity["members"]:
+        for group in ctx.groups:
+            if member == group["identity"]["descriptor"]:
+                group_members_ids.append(group["originId"])
     
-    if match_group_identity != None:
-        for identity in group_identities:
-            if any(match_group_identity["descriptor"] in member for member in identity["members"]):
-                #info(f"{data["principalName"]} is a member of {identity["providerDisplayName"]}")
-                group_ids.append(identity["id"])
-    
-    return group_ids
+    return group_members_ids
 

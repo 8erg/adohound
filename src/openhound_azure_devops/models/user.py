@@ -18,6 +18,8 @@ class ADOUserProperties(ADONodeProperties):
         mail: The email address of the user.
         principal_name: The user principal name.
     """
+    identity_descriptor: str
+    security_descriptor: str
 
 @app.asset(
     node=NodeDef(
@@ -27,7 +29,6 @@ class ADOUserProperties(ADONodeProperties):
         properties=ADOUserProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="User can update visibility of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="User can manage properties of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="User can edit project information"),
@@ -40,8 +41,8 @@ class ADOUser(BaseAsset):
     org_id: str
     org_name: str
     display_name: str
-    member_of_group_ids: list[str] = []
-    project_ids: list[str] = []
+    identity_descriptor: str
+    security_descriptor: str
     project_permissions: dict = {}
 
     @property
@@ -51,6 +52,8 @@ class ADOUser(BaseAsset):
             org_id=self.org_id,
             org_name=self.org_name,
             name=self.display_name,
+            security_descriptor=self.security_descriptor,
+            identity_descriptor=self.identity_descriptor,
             displayname=self.display_name,
             environmentid=self._extras["environmentid"],
         )
@@ -58,12 +61,6 @@ class ADOUser(BaseAsset):
 
     @property
     def edges(self):
-        for gid in self.member_of_group_ids:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.MEMBER_OF,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=gid, match_by="id"),
-            )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
