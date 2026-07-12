@@ -27,7 +27,11 @@ def map_permissions_to_edges(permission: str):
         "Update project visibility": CAN_UPDATE_VISIBILITY,
         "Administer a build" : CAN_ADMINISTER_BUILD,
         "Start a build" : CAN_START_BUILD,
-        "View project-level information" : CAN_VIEW_PROJECT_INFO
+        "View project-level information" : CAN_VIEW_PROJECT_INFO,
+        "View identity information" : CAN_VIEW_IDENTITY_INFO,
+        "Edit identity information" : CAN_EDIT_IDENTITY_INFO,
+        "Manage group membership" : CAN_MANAGE_GROUP_MEMBERSHIP,
+        "Create identity scopes" : CAN_CREATE_IDENTITY_SCOPES
     }
     return mapping.get(permission,"")
     

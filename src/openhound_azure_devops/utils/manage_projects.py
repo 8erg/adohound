@@ -1,4 +1,3 @@
-from manage_users import get_user_identity_by_descriptor
 from manage_namespaces import get_security_namespace
 from debugging import info_json,info
 from util import decode_permissions
@@ -43,7 +42,6 @@ def fetch_project_permissions(ctx: SourceContext):
 
     for project in ctx.projects:
         project_id = project["id"]
-        project_name = project["name"]
         org_name = project["org_name"]
         token = f"$PROJECT:vstfs:///Classification/TeamProject/{project_id}"
 
@@ -53,3 +51,4 @@ def fetch_project_permissions(ctx: SourceContext):
         ):
             for acl in acls:
                 convert_permissions(ctx, acl,project_ns, project_id, org_name)
+

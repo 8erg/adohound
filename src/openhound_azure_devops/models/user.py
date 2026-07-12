@@ -34,6 +34,10 @@ class ADOUserProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="User can edit project information"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="User can administer a build in the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="User can start a build in the project"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_VIEW_IDENTITY_INFO, description="User can view group identity info"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_EDIT_IDENTITY_INFO, description="User can edit group identity"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_MANAGE_GROUP_MEMBERSHIP, description="User can manage group membership"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_CREATE_IDENTITY_SCOPES, description="User can create identity scope"),
     ],  
 )
 class ADOUser(BaseAsset):
@@ -44,6 +48,7 @@ class ADOUser(BaseAsset):
     identity_descriptor: str
     security_descriptor: str
     project_permissions: dict = {}
+    group_permissions: dict = {}
 
     @property
     def as_node(self) -> ADONode:
@@ -62,6 +67,17 @@ class ADOUser(BaseAsset):
     @property
     def edges(self):
         for pid,perms in self.project_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )
+
+        for pid,perms in self.group_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
                 if edge:

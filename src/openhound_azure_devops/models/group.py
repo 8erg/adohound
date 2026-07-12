@@ -42,6 +42,10 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="Group can start a build in the project"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_VIEW_IDENTITY_INFO, description="User can view group identity info"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_EDIT_IDENTITY_INFO, description="User can edit group identity"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_MANAGE_GROUP_MEMBERSHIP, description="User can manage group membership"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_CREATE_IDENTITY_SCOPES, description="User can create identity scope"),
     ],
 )
 class ADOGroup(BaseAsset):
@@ -58,6 +62,7 @@ class ADOGroup(BaseAsset):
     user_members_ids: list[str] = []
     security_descriptor: str
     project_permissions: dict = {}
+    group_permissions: dict = {}
 
     @property
     def as_node(self) -> ADONode:
@@ -92,6 +97,16 @@ class ADOGroup(BaseAsset):
                 end=EdgePath(value=self.as_node.id, match_by="id"),
             )
         for pid,perms in self.project_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )
+        for pid,perms in self.group_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
                 if edge:

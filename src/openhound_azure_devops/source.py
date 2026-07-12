@@ -54,6 +54,7 @@ class SourceContext:
     var_groups: {}
     namespaces: []
     project_permissions: {}
+    group_permissions: {}
 
 
 def fetch(ctx: SourceContext):
@@ -70,7 +71,8 @@ def fetch(ctx: SourceContext):
         fetch_pipelines(ctx)
         fetch_variable_groups(ctx)
         fetch_security_namespaces(ctx)
-        fetch_project_permissions(ctx)       
+        fetch_project_permissions(ctx)     
+        fetch_group_permissions(ctx)
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -96,6 +98,7 @@ def get_users(ctx: SourceContext):
             "identity_descriptor" : identity["descriptor"],
             "security_descriptor": user["descriptor"],
             "org_name": user["org_name"],
+            "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
             "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{})
         }
 
@@ -128,6 +131,7 @@ def get_groups(ctx: SourceContext):
             "security_descriptor": descriptor,
             "user_members_ids": get_user_members_ids(ctx,identity),
             "group_members_ids": get_group_members_ids(ctx,identity),
+            "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
             "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{})
         }
 
@@ -277,7 +281,8 @@ def source(
         var_groups= {},
         namespaces= [],
         group_rules=[],
-        project_permissions= {}
+        project_permissions= {},
+        group_permissions= {}
     )
     
     fetch(ctx)
@@ -291,5 +296,5 @@ def source(
         get_projects(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx)
-        #get_agent_pools(ctx)
+        ##get_agent_pools(ctx)
     )

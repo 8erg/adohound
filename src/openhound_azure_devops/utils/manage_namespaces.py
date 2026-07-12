@@ -1,4 +1,4 @@
-
+from debugging import info_json,info
 
 def fetch_security_namespaces(ctx: SourceContext):
     for namespaces in ctx.client.paginate(

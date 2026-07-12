@@ -1,8 +1,8 @@
 import os
 import sys
+from manage_namespaces import get_security_namespace
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
+from util import decode_permissions
 from debugging import info_json,info
 
 group_identities = []
@@ -53,4 +53,27 @@ def get_group_members_ids(ctx:SourceContext, identity):
                 group_members_ids.append(group["originId"])
     
     return group_members_ids
+
+
+def convert_permissions(ctx: SourceContext, acl: dict, ns: {}, group_id: str, org_name: str):
+    for descriptor, ace in acl.get("acesDictionary", {}).items():
+        effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
+        ctx.group_permissions.setdefault(descriptor,{})[group_id] = {
+            "effective_allows": effective_allows
+        }
+
+def fetch_group_permissions(ctx: SourceContext):
+    identity_ns = get_security_namespace(ctx,"Identity")
+
+    for group in ctx.groups:
+        group_id = group["originId"]
+        org_name = group["org_name"]
+
+        for acls in ctx.client.paginate(
+            f"{org_name}/_apis/accesscontrollists/{identity_ns["namespaceId"]}"
+            f"?descriptor={group["identity"]["descriptor"]}"
+            f"&includeExtendedInfo=true"
+        ):
+            for acl in acls:
+                convert_permissions(ctx, acl,identity_ns, group_id, org_name)
 
