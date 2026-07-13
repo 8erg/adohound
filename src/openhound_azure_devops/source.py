@@ -90,12 +90,11 @@ def get_organizations(ctx: SourceContext):
 @app.resource(name="users", parallelized=True, columns=ADOUser)
 def get_users(ctx: SourceContext):
     for user in ctx.users:
-        origin_id = user["originId"]
         principal_name = user["principalName"]
         identity = user["identity"]
         
         yield {
-            "id": origin_id,
+            "id": user["node_id"],
             "org_id": user["org_id"],
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
@@ -125,7 +124,7 @@ def get_groups(ctx: SourceContext):
         properties = identity["properties"]
             
         yield {
-            "id": group["originId"],
+            "id": group["node_id"],
             "org_id": group["org_id"],
             "domain": properties["Domain"]["$value"],
             "group_type": group["type"],
@@ -180,10 +179,10 @@ def get_groups(ctx: SourceContext):
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
     for project in ctx.projects:
-        project_id = project["id"]
+        project_id = project["node_id"]
         
         yield {
-            "id": project["id"],
+            "id": project["node_id"],
             "org_id": project["org_id"],
             "name": project["name"],
             "description": project["url"],
@@ -238,7 +237,7 @@ def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
         for var_group in var_group_list:
             yield {
-                "id": var_group["id"],
+                "id": var_group["node_id"],
                 "org_id": var_group["org_id"],
                 "name": var_group["name"],
                 "org_name": var_group["org_name"],

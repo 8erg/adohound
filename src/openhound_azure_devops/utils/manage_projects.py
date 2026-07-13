@@ -1,6 +1,6 @@
 from manage_namespaces import get_security_namespace
 from debugging import info_json,info
-from util import decode_permissions
+from util import decode_permissions, generate_node_id
 
 
 def fetch_projects(ctx: SourceContext):
@@ -10,13 +10,14 @@ def fetch_projects(ctx: SourceContext):
         for project in projects:
             project["org_name"] = ctx.org_name
             project["org_id"] = ctx.org_id
+            project["node_id"] = generate_node_id(project["id"], ctx.org_id + "PROJECT")
             ctx.projects.append(project)
 
 def get_pipelines_for_project(pipelines):
     pipeline_ids = []
 
     for pipeline in pipelines:
-        pipeline_ids.append(str(pipeline["id"]))
+        pipeline_ids.append(pipeline["node_id"])
     
     return pipeline_ids
 
@@ -24,7 +25,7 @@ def get_var_groups_for_project(var_groups):
     var_groups_ids = []
 
     for var_group in var_groups:
-        var_groups_ids.append(str(var_group["id"]))
+        var_groups_ids.append(var_group["node_id"])
     
     return var_groups_ids
 
@@ -41,14 +42,13 @@ def fetch_project_permissions(ctx: SourceContext):
     project_ns = get_security_namespace(ctx,"Project")
 
     for project in ctx.projects:
-        project_id = project["id"]
         org_name = project["org_name"]
-        token = f"$PROJECT:vstfs:///Classification/TeamProject/{project_id}"
+        token = f"$PROJECT:vstfs:///Classification/TeamProject/{project["id"]}"
 
         for acls in ctx.client.paginate(
             f"{org_name}/_apis/accesscontrollists/{project_ns["namespaceId"]}"
             f"?token={token}&includeExtendedInfo=true&api-version=7.1"
         ):
             for acl in acls:
-                convert_permissions(ctx, acl,project_ns, project_id, org_name)
+                convert_permissions(ctx, acl,project_ns, project["node_id"], org_name)
 

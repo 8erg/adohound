@@ -4,6 +4,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from debugging import info_json,info
+from util import generate_node_id
 
 #none 	        Query will not return any membership data 
 #direct 	    Query will return only direct membership data 
@@ -22,6 +23,7 @@ def fetch_users(ctx: SourceContext):
         for user in users:
             user["org_name"] = ctx.org_name
             user["org_id"] = ctx.org_id
+            user["node_id"] = generate_node_id(user["originId"], ctx.org_id + "USER")
 
             get_user_identity(ctx,user,"expanded")
             ctx.users.append(user)

@@ -2,7 +2,7 @@ import os
 import sys
 from manage_namespaces import get_security_namespace
 
-from util import decode_permissions
+from util import decode_permissions, generate_node_id
 from debugging import info_json,info
 
 
@@ -13,6 +13,7 @@ def fetch_groups(ctx: SourceContext):
         for group in groups:
             group["org_name"] = ctx.org_name
             group["org_id"] = ctx.org_id
+            group["node_id"] = generate_node_id(group["originId"],ctx.org_id + "GROUP")
 
             get_group_identity(ctx,group,"expanded")
             ctx.groups.append(group)
@@ -37,7 +38,7 @@ def get_user_members_ids(ctx: SourceContext, identity):
     for member in identity["members"]:
         for user in ctx.users:
             if member == user["identity"]["descriptor"]:
-                user_members_ids.append(user["originId"])
+                user_members_ids.append(user["node_id"])
     
     return user_members_ids
 
@@ -48,7 +49,7 @@ def get_group_members_ids(ctx:SourceContext, identity):
     for member in identity["members"]:
         for group in ctx.groups:
             if member == group["identity"]["descriptor"]:
-                group_members_ids.append(group["originId"])
+                group_members_ids.append(group["node_id"])
     
     return group_members_ids
 
@@ -64,7 +65,6 @@ def fetch_group_permissions(ctx: SourceContext):
     identity_ns = get_security_namespace(ctx,"Identity")
 
     for group in ctx.groups:
-        group_id = group["originId"]
         org_name = group["org_name"]
 
         for acls in ctx.client.paginate(
@@ -73,5 +73,5 @@ def fetch_group_permissions(ctx: SourceContext):
             f"&includeExtendedInfo=true"
         ):
             for acl in acls:
-                convert_permissions(ctx, acl,identity_ns, group_id, org_name)
+                convert_permissions(ctx, acl,identity_ns, group["node_id"], org_name)
 
