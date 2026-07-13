@@ -1,4 +1,4 @@
-# azdohound
+# adohound
 OpenGraph collector for Azure DevOps
 
 ## Todo
@@ -25,9 +25,9 @@ OpenGraph collector for Azure DevOps
     + [x] Separte group, groupRule and Team
     + [x] Implement permissions user on group & group on group
     + [x] Implement permissions user/group on pipeline
+    + [x] Fix node id, for consistency
+    + [x] Fix pipeline contains relation with project
     + [ ] Implement permission/edges at org level
-    + [ ] Fix pipeline contains relation with project
-    + [ ] Fix node id, for consistency
     + [ ] Implement Hybrid edges with entra id and users/group
     + [ ] create a script that clears everything (output, graph, lookup.db)
     + [ ] Add service principals fetch

@@ -34,7 +34,12 @@ def fetch_service_principals(ctx: SourceContext):
         f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1"
     ):
         for sp in sps:
-            info_json(sp)
+            sp["org_name"] = ctx.org_name
+            sp["org_id"] = ctx.org_id
+            sp["node_id"] = generate_node_id(sp["originId"],ctx.org_id + "SP")
+            
+            get_user_identity(ctx,sp,"expanded")
+            ctx.users.append(sp)
 
 def get_user_identity(ctx: SourceContext, user: dict, query:str):
     for identities in ctx.graph_client.paginate(

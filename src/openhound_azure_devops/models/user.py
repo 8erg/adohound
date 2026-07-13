@@ -18,6 +18,7 @@ class ADOUserProperties(ADONodeProperties):
         mail: The email address of the user.
         principal_name: The user principal name.
     """
+    subject_kind: str
     identity_descriptor: str
     security_descriptor: str
 
@@ -57,6 +58,7 @@ class ADOUser(BaseAsset):
     org_id: str
     org_name: str
     display_name: str
+    subject_kind: str
     identity_descriptor: str
     security_descriptor: str
     org_permissions: dict = {}
@@ -71,6 +73,7 @@ class ADOUser(BaseAsset):
             org_id=self.org_id,
             org_name=self.org_name,
             name=self.display_name,
+            subject_kind=self.subject_kind,
             security_descriptor=self.security_descriptor,
             identity_descriptor=self.identity_descriptor,
             displayname=self.display_name,

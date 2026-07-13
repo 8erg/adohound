@@ -66,6 +66,7 @@ def fetch(ctx: SourceContext):
         ctx.org_name = org["AccountName"]
         ctx.org_id = org["AccountId"]
         fetch_users(ctx)
+        fetch_service_principals(ctx)
         fetch_groups(ctx)
         fetch_group_rules(ctx)
         fetch_teams(ctx)
@@ -96,6 +97,7 @@ def get_users(ctx: SourceContext):
         yield {
             "id": user["node_id"],
             "org_id": user["org_id"],
+            "subject_kind" : user["subjectKind"],
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
             "identity_descriptor" : identity["descriptor"],
@@ -122,7 +124,7 @@ def get_groups(ctx: SourceContext):
 
         identity = group["identity"]
         properties = identity["properties"]
-            
+
         yield {
             "id": group["node_id"],
             "org_id": group["org_id"],
