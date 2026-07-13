@@ -31,7 +31,17 @@ def map_permissions_to_edges(permission: str):
         "View identity information" : CAN_VIEW_IDENTITY_INFO,
         "Edit identity information" : CAN_EDIT_IDENTITY_INFO,
         "Manage group membership" : CAN_MANAGE_GROUP_MEMBERSHIP,
-        "Create identity scopes" : CAN_CREATE_IDENTITY_SCOPES
+        "Create identity scopes" : CAN_CREATE_IDENTITY_SCOPES,
+        "View collection-level information" : CAN_VIEW_COLLECTION_INFO,
+        "Edit collection-level information" : CAN_EDIT_COLLECTION_INFO,
+        "Create new projects" : CAN_CREATE_PROJECTS,
+        "Alter trace settings" : CAN_ALTER_TRACE,
+        "Manage enterprise policies" : CAN_MANAGE_ENTERPRISE_POLICIES,
+        "Manage process template" : CAN_MANAGE_PROCESS_TEMPLATE,
+        "Queue Builds" : CAN_QUEUE_BUILDS,
+        "Edit build pipeline" : CAN_EDIT_BUILD_DEFINITION,
+        "Administer build permissions" : CAN_ADMINISTER_BUILD_PERMISSIONS,
+        "Override check-in validation by build" : CAN_BYPASS_BUILD_POLICY
     }
     return mapping.get(permission,"")
     

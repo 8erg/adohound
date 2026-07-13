@@ -29,15 +29,27 @@ class ADOUserProperties(ADONodeProperties):
         properties=ADOUserProperties,
     ),
     edges=[
+ #       EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.BELONG_TO, description="User belong to this"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="User can update visibility of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="User can manage properties of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="User can edit project information"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="User can administer a build in the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="User can start a build in the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_VIEW_IDENTITY_INFO, description="User can view group identity info"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.CAN_VIEW_COLLECTION_INFO, description="User can view collections of org"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.CAN_EDIT_COLLECTION_INFO, description="User can edit collection of org"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.CAN_CREATE_PROJECTS, description="User can create projects in the org"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.CAN_ALTER_TRACE, description="User can alter trace setting in the org"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.CAN_MANAGE_ENTERPRISE_POLICIES, description="User can manage enterprise policies in th org"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.CAN_MANAGE_PROCESS_TEMPLATE, description="User can manage process template in the org"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_VIEW_IDENTITY_INFO, description="User can view group identity info"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_EDIT_IDENTITY_INFO, description="User can edit group identity"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_MANAGE_GROUP_MEMBERSHIP, description="User can manage group membership"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.CAN_CREATE_IDENTITY_SCOPES, description="User can create identity scope"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PIPELINE, kind=ek.CAN_EDIT_BUILD_DEFINITION, description="User can edit pipeline"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PIPELINE, kind=ek.CAN_ADMINISTER_BUILD_PERMISSIONS, description="User can administer pipeline permissions"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PIPELINE, kind=ek.CAN_QUEUE_BUILDS, description="User can queue pipelines"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PIPELINE, kind=ek.CAN_BYPASS_BUILD_POLICY, description="User can bypass pipeline policies"),
     ],  
 )
 class ADOUser(BaseAsset):
@@ -47,8 +59,10 @@ class ADOUser(BaseAsset):
     display_name: str
     identity_descriptor: str
     security_descriptor: str
+    org_permissions: dict = {}
     project_permissions: dict = {}
     group_permissions: dict = {}
+    pipeline_permissions: dict = {}
 
     @property
     def as_node(self) -> ADONode:
@@ -78,6 +92,27 @@ class ADOUser(BaseAsset):
                     )
 
         for pid,perms in self.group_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )
+        for oid,perms in self.org_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=oid,match_by="id")
+                    )
+
+        for pid,perms in self.pipeline_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
                 if edge:

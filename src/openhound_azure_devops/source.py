@@ -55,6 +55,8 @@ class SourceContext:
     namespaces: []
     project_permissions: {}
     group_permissions: {}
+    org_permissions: {}
+    pipeline_permissions: {}
 
 
 def fetch(ctx: SourceContext):
@@ -71,8 +73,10 @@ def fetch(ctx: SourceContext):
         fetch_pipelines(ctx)
         fetch_variable_groups(ctx)
         fetch_security_namespaces(ctx)
+        fetch_org_permissions(ctx)
         fetch_project_permissions(ctx)     
         fetch_group_permissions(ctx)
+        fetch_pipeline_permissions(ctx)
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -98,8 +102,10 @@ def get_users(ctx: SourceContext):
             "identity_descriptor" : identity["descriptor"],
             "security_descriptor": user["descriptor"],
             "org_name": user["org_name"],
+            "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
             "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
-            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{})
+            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
         }
 
 
@@ -131,8 +137,10 @@ def get_groups(ctx: SourceContext):
             "security_descriptor": descriptor,
             "user_members_ids": get_user_members_ids(ctx,identity),
             "group_members_ids": get_group_members_ids(ctx,identity),
+            "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
             "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
-            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{})
+            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
         }
 
 #@app.resource(name="teams", parallelized=True, columns=ADOTeam)
@@ -191,7 +199,7 @@ def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
         for pipeline in pipeline_list:
             yield {
-                "id": pipeline["id"],
+                "id": pipeline["node_id"],
                 "org_id": pipeline["org_id"],
                 "name": pipeline["name"],
                 "folder": pipeline.get("url"),
@@ -282,7 +290,9 @@ def source(
         namespaces= [],
         group_rules=[],
         project_permissions= {},
-        group_permissions= {}
+        group_permissions= {},
+        org_permissions= {},
+        pipeline_permissions={}
     )
     
     fetch(ctx)

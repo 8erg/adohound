@@ -5,8 +5,6 @@ from manage_namespaces import get_security_namespace
 from util import decode_permissions
 from debugging import info_json,info
 
-group_identities = []
-
 
 def fetch_groups(ctx: SourceContext):
     for groups in ctx.graph_client.paginate(
