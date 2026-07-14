@@ -19,6 +19,7 @@ from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
+from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.team import ADOTeam
 from openhound_azure_devops.utils.manage_users import *
 from openhound_azure_devops.utils.manage_groups import *
@@ -46,6 +47,7 @@ class SourceContext:
     org_id: str
     orgs: []
     users: []
+    sps: []
     groups: []
     group_rules: []
     teams: []
@@ -57,6 +59,7 @@ class SourceContext:
     group_permissions: {}
     org_permissions: {}
     pipeline_permissions: {}
+    service_connections: {}
 
 
 def fetch(ctx: SourceContext):
@@ -111,6 +114,30 @@ def get_users(ctx: SourceContext):
         }
 
 
+@app.resource(name="service_principals", parallelized=True, columns=ADOServicePrincipal)
+def get_sps(ctx: SourceContext):
+    for sp in ctx.sps:
+        principal_name = sp["principalName"]
+        identity = sp["identity"]
+        
+        yield {
+            "id": sp["node_id"],
+            "org_id": sp["org_id"],
+            "app_id": sp["applicationId"],
+            "subject_kind" : sp["subjectKind"],
+            "principal_name" : sp["principalName"],
+            "display_name": sp["displayName"],
+            "identity_descriptor" : identity["descriptor"],
+            "security_descriptor": sp["descriptor"],
+            "org_name": sp["org_name"],
+            "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
+            "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
+            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
+        }
+
+
+
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
@@ -137,6 +164,7 @@ def get_groups(ctx: SourceContext):
             "org_name": group["org_name"],
             "identity_descriptor" : identity["descriptor"],
             "security_descriptor": descriptor,
+            "sp_members_ids": get_sps_members_ids(ctx,identity),
             "user_members_ids": get_user_members_ids(ctx,identity),
             "group_members_ids": get_group_members_ids(ctx,identity),
             "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
@@ -144,40 +172,6 @@ def get_groups(ctx: SourceContext):
             "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
         }
-
-#@app.resource(name="teams", parallelized=True, columns=ADOTeam)
-#def get_teams(ctx: SourceContext):
-#    for team in ctx.teams:
-#        set_descriptor_for_team(ctx.groups,team)
-#        yield {
-#            "id": team["id"],
-#            "url": team["url"],
-#            "name": team["name"],
-#            "descriptor": team["descriptor"],
-#            "org_id": team["org_id"],
-#            "org_name": team["org_name"],
-#            "project_id": team["projectId"],
-#            #"member_of_group_ids": get_group_ids_for_group(team),
-#            "project_permissions" : ctx.groups_project_permissions.get(team["descriptor"],{})
-#            #"members":  get_team_members(ctx,team)
-#        }
-
-
-#@app.resource(name="group_rules", parallelized=True, columns=ADOGroupRule)
-#def get_group_rules(ctx: SourceContext):
-#    for group_rule in ctx.group_rules:
-#        set_descriptor_for_group_rule(ctx.groups,group_rule)
-#        yield {
-#            "id": group_rule["group"]["originId"],
-#            "descriptor": group_rule["descriptor"],
-#            "name": group_rule["group"]["principalName"],
-#            "org_id": group_rule["org_id"],
-#            "org_name": group_rule["org_name"],
-#           # "member_of_group_ids": get_group_ids_for_group(group_rule),
-#            "license": group_rule["licenseRule"]["licenseDisplayName"],
-#            "project_permissions" : ctx.groups_project_permissions.get(group_rule["descriptor"],{})
-#            #"members":  get_team_members(ctx,team)
-#        }
 
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
@@ -284,6 +278,7 @@ def source(
         org_id=BaseNode.guid("azure_devops", org_name),
         orgs=[],
         users= [],
+        sps=[],
         groups= [],
         teams= [],
         projects= [],
@@ -294,7 +289,8 @@ def source(
         project_permissions= {},
         group_permissions= {},
         org_permissions= {},
-        pipeline_permissions={}
+        pipeline_permissions={},
+        service_connections={}
     )
     
     fetch(ctx)
@@ -302,6 +298,7 @@ def source(
     return (
         get_organizations(ctx),
         get_users(ctx),
+        get_sps(ctx),
         get_groups(ctx),
         #get_group_rules(ctx),
         #get_teams(ctx),

@@ -39,6 +39,8 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_GROUP, kind=ek.CONTAINS, description="ORG contains group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Group is member of group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Service Principal is member of group"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.AZ_GROUP, kind=ek.LINKED_TO, description="Group is linked to EntraID"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
@@ -71,6 +73,7 @@ class ADOGroup(BaseAsset):
     identity_descriptor: str
     group_members_ids: list[str] = []
     user_members_ids: list[str] = []
+    sp_members_ids: list[str] = []
     security_descriptor: str
     org_permissions: dict = {}
     project_permissions: dict = {}
@@ -99,6 +102,15 @@ class ADOGroup(BaseAsset):
     def edges(self):
         yield Edge(
             properties=ADOEdgeProperties(),
+            kind=ek.LINKED_TO,
+            start=EdgePath(value=self.as_node.id, match_by="id"),
+            end=ConditionalEdgePath(
+                kind=nk.AZ_GROUP,
+                property_matchers=[PropertyMatch(key="userprincipalname", value=self.display_name)]
+            )
+        )
+        yield Edge(
+            properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
             start=EdgePath(value=self.org_id, match_by="id"),
             end=EdgePath(value=self.as_node.id,match_by="id")
@@ -107,6 +119,12 @@ class ADOGroup(BaseAsset):
             yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.MEMBER_OF,
                 start=EdgePath(value=gid, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
+        for sid in self.sp_members_ids:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.MEMBER_OF,
+                start=EdgePath(value=sid, match_by="id"),
                 end=EdgePath(value=self.as_node.id, match_by="id"),
             )
         for uid in self.user_members_ids:

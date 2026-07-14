@@ -126,6 +126,13 @@
         "color": "#0277BD"
       }
     },
+    "ADO_SERVICEPRINCIPAL": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "key",
+        "color": "#1B5E20"
+      }
+    },
     "ADO_SERVICE_HOOKS": {
       "icon": {
         "type": "font-awesome",

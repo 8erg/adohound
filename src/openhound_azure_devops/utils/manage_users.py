@@ -39,7 +39,7 @@ def fetch_service_principals(ctx: SourceContext):
             sp["node_id"] = generate_node_id(sp["originId"],ctx.org_id + "SP")
             
             get_user_identity(ctx,sp,"expanded")
-            ctx.users.append(sp)
+            ctx.sps.append(sp)
 
 def get_user_identity(ctx: SourceContext, user: dict, query:str):
     for identities in ctx.graph_client.paginate(
@@ -55,9 +55,3 @@ def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name
         data_selector="value"
     ):
         return identity
-
-def is_user_from_entra(user):
-    return True if user["descriptor"].startswith("aad") else False
-
-def get_agent_pool_names(data):
-    info_json(data["queue"])

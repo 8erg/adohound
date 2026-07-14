@@ -23,16 +23,16 @@ class ADOServiceConnectionProperties(ADONodeProperties):
 
 @app.asset(
     node=NodeDef(
-        kind=nk.ADO_PROJECT,
-        description="Azure DevOps project",
+        kind=nk.ADO_SERVICE_CONNECTION,
+        description="Azure DevOps Service Connection",
         icon="folder",
-        properties=ADOProjectProperties,
+        properties=ADOServiceConnectionProperties,
     ),
     edges=[
         EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_Service_Connection, kind=ek.CONTAINS, description="Project contains service connection")
     ],
 )
-class ADOProject(BaseAsset):
+class ADOServiceConnection(BaseAsset):
     id: str
     name: str
     description: str 

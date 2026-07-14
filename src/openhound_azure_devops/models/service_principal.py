@@ -1,0 +1,149 @@
+from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
+from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
+
+from dataclasses import dataclass
+
+from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
+from openhound_azure_devops.kinds import edges as ek
+from openhound_azure_devops.kinds import nodes as nk
+from openhound_azure_devops.main import app
+from openhound_azure_devops.utils.util import map_permissions_to_edges
+
+@dataclass(kw_only=True)
+class ADOServicePrincipalProperties(ADONodeProperties):
+    """Properties for an Azure DevOps user node.
+
+    Attributes:
+        display_name: The display name of the user.
+        mail: The email address of the user.
+        principal_name: The user principal name.
+    """
+    app_id: str
+    subject_kind: str
+    principal_name: str
+    identity_descriptor: str
+    security_descriptor: str
+
+@app.asset(
+    node=NodeDef(
+        kind=nk.ADO_SERVICE_PRINCIPAL,
+        description="Azure DevOps service principal",
+        icon="user",
+        properties=ADOServicePrincipalProperties,
+    ),
+    edges=[
+        EdgeDef(start=nk.ADO_ORG, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CONTAINS, description="ORG contains user"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to EntraID"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="Service principal can update visibility of the project"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Service principal can manage properties of the project"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Service principal can edit project information"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Service principal can administer a build in the project"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_START_BUILD, description="Service principal can start a build in the project"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.CAN_VIEW_IDENTITY_INFO, description="Service principal can view group identity info"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_ORG, kind=ek.CAN_VIEW_COLLECTION_INFO, description="Service principal can view collections of org"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_ORG, kind=ek.CAN_EDIT_COLLECTION_INFO, description="Service principal can edit collection of org"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_ORG, kind=ek.CAN_CREATE_PROJECTS, description="Service principal can create projects in the org"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_ORG, kind=ek.CAN_ALTER_TRACE, description="Service principal can alter trace setting in the org"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_ORG, kind=ek.CAN_MANAGE_ENTERPRISE_POLICIES, description="Service principal can manage enterprise policies in th org"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_ORG, kind=ek.CAN_MANAGE_PROCESS_TEMPLATE, description="Service principal can manage process template in the org"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.CAN_VIEW_IDENTITY_INFO, description="Service principal can view group identity info"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.CAN_EDIT_IDENTITY_INFO, description="Service principal can edit group identity"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.CAN_MANAGE_GROUP_MEMBERSHIP, description="Service principal can manage group membership"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.CAN_CREATE_IDENTITY_SCOPES, description="Service principal can create identity scope"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PIPELINE, kind=ek.CAN_EDIT_BUILD_DEFINITION, description="Service principal can edit pipeline"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PIPELINE, kind=ek.CAN_ADMINISTER_BUILD_PERMISSIONS, description="Service principal can administer pipeline permissions"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PIPELINE, kind=ek.CAN_QUEUE_BUILDS, description="Service principal can queue pipelines"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PIPELINE, kind=ek.CAN_BYPASS_BUILD_POLICY, description="Service principal can bypass pipeline policies"),
+    ],  
+)
+class ADOServicePrincipal(BaseAsset):
+    id: str
+    org_id: str
+    app_id: str
+    org_name: str
+    display_name: str
+    subject_kind: str
+    principal_name: str
+    identity_descriptor: str
+    security_descriptor: str
+    org_permissions: dict = {}
+    project_permissions: dict = {}
+    group_permissions: dict = {}
+    pipeline_permissions: dict = {}
+
+    @property
+    def as_node(self) -> ADONode:
+        properties = ADOServicePrincipalProperties(
+            node_id=self.id,
+            org_id=self.org_id,
+            org_name=self.org_name,
+            name=self.display_name,
+            app_id=self.app_id,
+            subject_kind=self.subject_kind,
+            security_descriptor=self.security_descriptor,
+            identity_descriptor=self.identity_descriptor,
+            principal_name=self.principal_name,
+            displayname=self.display_name,
+            environmentid=self._extras["environmentid"],
+        )
+        return ADONode(properties=properties, kinds=[nk.ADO_SERVICE_PRINCIPAL])
+
+    @property
+    def edges(self):
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.CONTAINS,
+            start=EdgePath(value=self.org_id, match_by="id"),
+            end=EdgePath(value=self.as_node.id,match_by="id")
+        )
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.LINKED_TO,
+            start=EdgePath(value=self.as_node.id, match_by="id"),
+            end=ConditionalEdgePath(
+                kind=nk.AZ_SERVICE_PRINCIPAL,
+                property_matchers=[PropertyMatch(key="userprincipalname", value=self.display_name)]
+            )
+        )
+        for pid,perms in self.project_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )
+
+        for pid,perms in self.group_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )
+        for oid,perms in self.org_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=oid,match_by="id")
+                    )
+
+        for pid,perms in self.pipeline_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=pid,match_by="id")
+                    )

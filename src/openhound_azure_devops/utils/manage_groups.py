@@ -42,6 +42,16 @@ def get_user_members_ids(ctx: SourceContext, identity):
     
     return user_members_ids
 
+def get_sps_members_ids(ctx: SourceContext, identity):
+    sp_members_ids = []
+
+    for member in identity["members"]:
+        for sp in ctx.sps:
+            if member == sp["identity"]["descriptor"]:
+                sp_members_ids.append(sp["node_id"])
+    
+    return sp_members_ids
+
 
 def get_group_members_ids(ctx:SourceContext, identity):
     group_members_ids = []
