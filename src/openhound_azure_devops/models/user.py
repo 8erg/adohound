@@ -30,7 +30,7 @@ class ADOUserProperties(ADONodeProperties):
         properties=ADOUserProperties,
     ),
     edges=[
- #       EdgeDef(start=nk.ADO_USER, end=nk.ADO_ORG, kind=ek.BELONG_TO, description="User belong to this"),
+        EdgeDef(start=nk.ADO_USER, end=nk.AZ_USER, kind=ek.LINKED_TO, description="User is linked to EntraID account"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="User can update visibility of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="User can manage properties of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="User can edit project information"),
@@ -59,6 +59,7 @@ class ADOUser(BaseAsset):
     org_name: str
     display_name: str
     subject_kind: str
+    principal_name: str
     identity_descriptor: str
     security_descriptor: str
     org_permissions: dict = {}
@@ -83,6 +84,15 @@ class ADOUser(BaseAsset):
 
     @property
     def edges(self):
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.LINKED_TO,
+            start=EdgePath(value=self.as_node.id, match_by="id"),
+            end=ConditionalEdgePath(
+                kind=nk.AZ_USER,
+                property_matchers=[PropertyMatch(key="userprincipalname", value=self.display_name)]
+            )
+        )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)

@@ -27,10 +27,10 @@ OpenGraph collector for Azure DevOps
     + [x] Implement permissions user/group on pipeline
     + [x] Fix node id, for consistency
     + [x] Fix pipeline contains relation with project
+    + [x] Add service principals fetch
+    + [x] Implement Hybrid edges with entra id and users/group
     + [ ] Implement permission/edges at org level
-    + [ ] Implement Hybrid edges with entra id and users/group
     + [ ] create a script that clears everything (output, graph, lookup.db)
-    + [ ] Add service principals fetch
 
 
 ## Refactoring

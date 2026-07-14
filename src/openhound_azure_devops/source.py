@@ -98,6 +98,7 @@ def get_users(ctx: SourceContext):
             "id": user["node_id"],
             "org_id": user["org_id"],
             "subject_kind" : user["subjectKind"],
+            "principal_name" : user["principalName"],
             "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
             "mail": user["mailAddress"],
             "identity_descriptor" : identity["descriptor"],
