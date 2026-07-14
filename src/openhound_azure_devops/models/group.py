@@ -36,6 +36,7 @@ class ADOGroupProperties(ADONodeProperties):
         properties=ADOGroupProperties,
     ),
     edges=[
+        EdgeDef(start=nk.ADO_ORG, end=nk.ADO_GROUP, kind=ek.CONTAINS, description="ORG contains group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Group is member of group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
@@ -96,6 +97,12 @@ class ADOGroup(BaseAsset):
 
     @property
     def edges(self):
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.CONTAINS,
+            start=EdgePath(value=self.as_node.org_id, match_by="id"),
+            end=EdgePath(value=self.as_node.id,match_by="id")
+        )
         for gid in self.group_members_ids:
             yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.MEMBER_OF,

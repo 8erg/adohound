@@ -30,6 +30,7 @@ class ADOUserProperties(ADONodeProperties):
         properties=ADOUserProperties,
     ),
     edges=[
+        EdgeDef(start=nk.ADO_ORG, end=nk.AZ_USER, kind=ek.CONTAINS, description="ORG contains user"),
         EdgeDef(start=nk.ADO_USER, end=nk.AZ_USER, kind=ek.LINKED_TO, description="User is linked to EntraID account"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="User can update visibility of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="User can manage properties of the project"),
@@ -84,6 +85,12 @@ class ADOUser(BaseAsset):
 
     @property
     def edges(self):
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.CONTAINS,
+            start=EdgePath(value=self.as_node.org_id, match_by="id"),
+            end=EdgePath(value=self.as_node.id,match_by="id")
+        )
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.LINKED_TO,

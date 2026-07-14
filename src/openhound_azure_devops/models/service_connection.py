@@ -29,7 +29,7 @@ class ADOServiceConnectionProperties(ADONodeProperties):
         properties=ADOProjectProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADOServiceConnection, kind=ek.CONTAINS, description="Project contains service connection")
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_Service_Connection, kind=ek.CONTAINS, description="Project contains service connection")
     ],
 )
 class ADOProject(BaseAsset):
