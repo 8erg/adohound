@@ -24,6 +24,53 @@ pip install .
   The collector uses the PAT to discover and enumerate all organizations
   accessible to the user, not just the one provided.
 
+## Configuration
+
+Create a `.dlt/` directory at the project root with two files:
+
+### `.dlt/config.toml`
+
+```toml
+[runtime]
+log_level = "INFO"
+log_rotate_when = "midnight"
+log_interval = 1
+
+[extract]
+workers = 4
+
+[sources.source.azure_devops.extract]
+workers = 2
+
+[normalize]
+workers = 4
+
+[load]
+delete_completed_jobs = true
+truncate_staging_dataset = true
+workers = 2
+```
+
+### `.dlt/secrets.toml`
+
+```toml
+[sources.source.azure_devops]
+token = "<your-azure-devops-pat>"
+```
+
+The full layout:
+
+```
+adohound/
+├── .dlt/
+│   ├── config.toml
+│   └── secrets.toml
+├── src/
+│   └── ...
+├── pyproject.toml
+└── README.md
+```
+
 ## Usage
 
 ```bash
