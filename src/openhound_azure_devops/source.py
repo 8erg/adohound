@@ -20,6 +20,7 @@ from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.agentpool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
+from openhound_azure_devops.models.service_connection import ADOServiceConnection
 from openhound_azure_devops.models.team import ADOTeam
 from openhound_azure_devops.utils.manage_users import *
 from openhound_azure_devops.utils.manage_groups import *
@@ -30,6 +31,7 @@ from openhound_azure_devops.utils.manage_group_rules import *
 from openhound_azure_devops.utils.manage_variable_groups import *
 from openhound_azure_devops.utils.manage_orgs import *
 from openhound_azure_devops.utils.manage_teams import *
+from openhound_azure_devops.utils.manage_service_connections import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
 
@@ -43,11 +45,10 @@ class SourceContext:
     graph_client: RESTClient
     user_management_client : RESTClient
     org_management_client : RESTClient
-    org_name: str 
-    org_id: str
     orgs: []
     users: []
     sps: []
+    scs: []
     groups: []
     group_rules: []
     teams: []
@@ -59,7 +60,6 @@ class SourceContext:
     group_permissions: {}
     org_permissions: {}
     pipeline_permissions: {}
-    service_connections: {}
 
 
 def fetch(ctx: SourceContext):
@@ -76,6 +76,7 @@ def fetch(ctx: SourceContext):
         fetch_projects(ctx)
         fetch_pipelines(ctx)
         fetch_variable_groups(ctx)
+        fetch_service_connections(ctx)
         fetch_security_namespaces(ctx)
         fetch_org_permissions(ctx)
         fetch_project_permissions(ctx)     
@@ -245,11 +246,26 @@ def get_var_groups(ctx: SourceContext):
                 "variable_type": var_group["type"]
             }
 
+@app.resource(name="service_connections", parallelized=True, columns=ADOServiceConnection)
+def get_service_connections(ctx: SourceContext):
+    for sc in ctx.scs:
+        info_json(sc)
+        yield {
+            "id": sc["node_id"],
+            "org_id": sc["org_id"],
+            "name": sc["name"],
+            "org_name": sc["org_name"],
+            "sc_type": sc["type"],
+            "auth_scheme": sc["authorization"]["scheme"],
+            "creation_date" : sc["creationDate"],
+            "is_disabled" : str(sc["isDisabled"]),
+            "project_id" : get_project_node_id(ctx.projects,sc["serviceEndpointProjectReferences"][0]["projectReference"]["id"]),
+        }
+
 
 @app.source(name="azure_devops", max_table_nesting=0)
 def source(
-    org_name: str = dlt.config.value,
-    token: str = dlt.secrets.value,
+    token: str = dlt.secrets.value
 ):
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
@@ -274,11 +290,10 @@ def source(
             base_url=org_management_url,
             headers={"Authorization": auth_header},
         ),
-        org_name=org_name,
-        org_id=BaseNode.guid("azure_devops", org_name),
         orgs=[],
         users= [],
         sps=[],
+        scs=[],
         groups= [],
         teams= [],
         projects= [],
@@ -290,7 +305,6 @@ def source(
         group_permissions= {},
         org_permissions= {},
         pipeline_permissions={},
-        service_connections={}
     )
     
     fetch(ctx)
@@ -300,10 +314,9 @@ def source(
         get_users(ctx),
         get_sps(ctx),
         get_groups(ctx),
-        #get_group_rules(ctx),
-        #get_teams(ctx),
         get_projects(ctx),
         get_pipelines(ctx),
-        get_var_groups(ctx)
+        get_var_groups(ctx),
+        get_service_connections(ctx)
         ##get_agent_pools(ctx)
     )

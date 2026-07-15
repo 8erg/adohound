@@ -13,6 +13,11 @@ def fetch_projects(ctx: SourceContext):
             project["node_id"] = generate_node_id(project["id"], ctx.org_id + "PROJECT")
             ctx.projects.append(project)
 
+def get_project_node_id(projects: [], id: str):
+    for project in projects:
+        if project["id"] == id:
+            return project["node_id"]
+
 def get_pipelines_for_project(pipelines):
     pipeline_ids = []
 

@@ -18,8 +18,10 @@ class ADOServiceConnectionProperties(ADONodeProperties):
         description: The project description.
         visibility: The project visibility (public or private).
     """
-    visibility: str | None = None
-
+    sc_type: str
+    creation_date: str
+    is_disabled: str
+    auth_scheme: str
 
 @app.asset(
     node=NodeDef(
@@ -29,44 +31,53 @@ class ADOServiceConnectionProperties(ADONodeProperties):
         properties=ADOServiceConnectionProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_Service_Connection, kind=ek.CONTAINS, description="Project contains service connection")
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CONTAINS, description="Project contains service connection")
+        EdgeDef(start=nk.ADO_SERVICE_CONNECTION, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service Connection is linked to an azure service principal")
     ],
 )
 class ADOServiceConnection(BaseAsset):
     id: str
     name: str
-    description: str 
-    visibility: str
     org_id: str
+    sc_type: str
     org_name: str
-    pipeline_ids: list[str] = []
-    var_groups_ids: list[str] = []
+    creation_date: str
+    is_disabled: str
+    project_id: str = ""
+    sp_id: str = ""
+    auth_scheme: str
 
     @property
     def as_node(self) -> ADONode:
-        properties = ADOProjectProperties(
+        properties = ADOServiceConnectionProperties(
             node_id=self.id,
             org_id=self.org_id,
             org_name=self.org_name,
             displayname=self.name,
             name=self.name,
-            description=self.description,
-            visibility=self.visibility,
+            sc_type=self.sc_type,
+            auth_scheme=self.auth_scheme,
+            creation_date=self.creation_date,
+            is_disabled=self.is_disabled,
             environmentid=self._extras["environmentid"],
         )
-        return ADONode(properties=properties, kinds=[nk.ADO_PROJECT])
+        return ADONode(properties=properties, kinds=[nk.ADO_SERVICE_CONNECTION])
 
     @property
     def edges(self):
-        for pid in self.pipeline_ids:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.CONTAINS,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=pid, match_by="id"),
-            )
-        for vid in self.var_groups_ids:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.CONTAINS,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=vid, match_by="id"),
-            )
+
+        #if sp_id:
+        #    yield Edge(
+        #        properties=ADOEdgeProperties(),
+        #        kind=ek.LINKED_TO,
+        #        start=EdgePath(value=self.as_node.id, match_by="id"),
+        #        end=ConditionalEdgePath(
+        #            kind=nk.AZ_SERVICE_PRINCIPAL,
+        #            property_matchers=[PropertyMatch(key="id", value=self.sp_id)]
+        #        )
+        #    )
+        yield Edge(properties=ADOEdgeProperties(), 
+            kind=ek.CONTAINS,
+            start=EdgePath(value=self.project_id, match_by="id"),
+            end=EdgePath(value=self.as_node.id, match_by="id"),
+        )

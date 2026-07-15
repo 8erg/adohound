@@ -119,14 +119,14 @@
         "color": "#6A1B9A"
       }
     },
-    "ADO_SERVICECONNECTION": {
+    "ADO_SERVICEC_CONNECTION": {
       "icon": {
         "type": "font-awesome",
         "name": "link",
         "color": "#0277BD"
       }
     },
-    "ADO_SERVICEPRINCIPAL": {
+    "ADO_SERVICE_PRINCIPAL": {
       "icon": {
         "type": "font-awesome",
         "name": "key",
