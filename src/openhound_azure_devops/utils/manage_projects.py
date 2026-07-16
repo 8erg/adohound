@@ -5,7 +5,7 @@ from util import decode_permissions, generate_node_id
 
 def fetch_projects(ctx: SourceContext):
     for projects in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/projects?api-version=7.1"
+        f"/{ctx.org_name}/_apis/projects"
     ):
         for project in projects:
             project["org_name"] = ctx.org_name
@@ -52,7 +52,7 @@ def fetch_project_permissions(ctx: SourceContext):
 
         for acls in ctx.client.paginate(
             f"{org_name}/_apis/accesscontrollists/{project_ns["namespaceId"]}"
-            f"?token={token}&includeExtendedInfo=true&api-version=7.1"
+            f"?token={token}&includeExtendedInfo=true"
         ):
             for acl in acls:
                 convert_permissions(ctx, acl,project_ns, project["node_id"], org_name)

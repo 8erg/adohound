@@ -3,7 +3,7 @@ from util import generate_node_id
 def fetch_variable_groups(ctx: SourceContext):
     for project in ctx.projects:
         for var_groups in ctx.client.paginate(
-            f"{ctx.org_name}/{project["id"]}/_apis/distributedtask/variablegroups?api-version=7.1",
+            f"{ctx.org_name}/{project["id"]}/_apis/distributedtask/variablegroups",
             data="value"
         ):
             for var_group in var_groups:

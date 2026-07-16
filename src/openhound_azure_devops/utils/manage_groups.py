@@ -8,7 +8,7 @@ from debugging import info_json,info
 
 def fetch_groups(ctx: SourceContext):
     for groups in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/graph/groups?api-version=7.1-preview.1"
+        f"/{ctx.org_name}/_apis/graph/groups"
     ):
         for group in groups:
             group["org_name"] = ctx.org_name

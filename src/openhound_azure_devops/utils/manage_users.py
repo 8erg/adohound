@@ -18,7 +18,7 @@ group_identities = []
 
 def fetch_users(ctx: SourceContext):
     for users in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/graph/users?api-version=7.1-preview.1"
+        f"/{ctx.org_name}/_apis/graph/users"
     ):
         for user in users:
             user["org_name"] = ctx.org_name

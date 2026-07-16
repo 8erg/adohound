@@ -35,25 +35,11 @@
         "color": "#BF360C"
       }
     },
-    "ADO_EXTERNALIDENTITY": {
-      "icon": {
-        "type": "font-awesome",
-        "name": "user-check",
-        "color": "#558B2F"
-      }
-    },
     "ADO_PIPELINE": {
       "icon": {
         "type": "font-awesome",
         "name": "bolt",
         "color": "#F9A825"
-      }
-    },
-    "ADO_XAML_BUILD_SERVICES": {
-      "icon": {
-        "type": "font-awesome",
-        "name": "wrench",
-        "color": "#BF360C"
       }
     },
     "ADO_AGENTPOOL": {
@@ -75,13 +61,6 @@
         "type": "font-awesome",
         "name": "server",
         "color": "#546E7A"
-      }
-    },
-    "ADO_RESOURCE": {
-      "icon": {
-        "type": "font-awesome",
-        "name": "cpu",
-        "color": "#455A64"
       }
     },
     "ADO_REPO": {
@@ -119,7 +98,7 @@
         "color": "#6A1B9A"
       }
     },
-    "ADO_SERVICEC_CONNECTION": {
+    "ADO_SERVICE_CONNECTION": {
       "icon": {
         "type": "font-awesome",
         "name": "link",

@@ -6,7 +6,7 @@ from debugging import info_json,info
 def fetch_pipelines(ctx: SourceContext):
     for project in ctx.projects:
         for pipelines in ctx.client.paginate(
-            f"{ctx.org_name}/{project["id"]}/_apis/build/definitions?api-version=7.1"
+            f"{ctx.org_name}/{project["id"]}/_apis/build/definitions"
         ):
             for pipeline in pipelines:
                 pipeline["node_id"] = generate_node_id(pipeline["id"], ctx.org_name + "PIPELINE")

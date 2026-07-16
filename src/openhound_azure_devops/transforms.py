@@ -19,8 +19,6 @@ def create_lookup_tables(con: duckdb.DuckDBPyConnection, schema: str = "azure_de
         SELECT id, id AS node_id FROM {schema}.variable_groups
         UNION ALL
         SELECT id, id AS node_id FROM {schema}.service_connections
-        UNION ALL
-        SELECT id, id AS node_id FROM {schema}.agent_pools
     """)
 
 

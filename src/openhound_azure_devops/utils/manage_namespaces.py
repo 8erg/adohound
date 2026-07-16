@@ -2,7 +2,7 @@ from debugging import info_json,info
 
 def fetch_security_namespaces(ctx: SourceContext):
     for namespaces in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/securitynamespaces?api-version=7.1",
+        f"/{ctx.org_name}/_apis/securitynamespaces",
         data_selector="value"
     ):
         for ns in namespaces:

@@ -21,7 +21,7 @@ def is_group_from_entra(group):
 
 def get_group_identity(ctx: SourceContext, group:dict,query:str):
     for identities in ctx.graph_client.paginate(
-        f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1",
+        f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}",
         data_selector="value"
     ):
         for identity in identities:
