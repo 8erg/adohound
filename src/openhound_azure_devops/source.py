@@ -31,6 +31,7 @@ from openhound_azure_devops.utils.manage_group_rules import *
 from openhound_azure_devops.utils.manage_variable_groups import *
 from openhound_azure_devops.utils.manage_orgs import *
 from openhound_azure_devops.utils.manage_teams import *
+from openhound_azure_devops.utils.manage_agent_pools import *
 from openhound_azure_devops.utils.manage_service_connections import *
 from openhound_azure_devops.utils.debugging import info_json
 from openhound_azure_devops.utils.util import *
@@ -56,6 +57,7 @@ class SourceContext:
     pipelines: {}
     var_groups: {}
     namespaces: []
+    agent_pools: []
     project_permissions: {}
     group_permissions: {}
     org_permissions: {}
@@ -76,6 +78,7 @@ def fetch(ctx: SourceContext):
         fetch_teams(ctx)
         fetch_projects(ctx)
         fetch_pipelines(ctx)
+        #fetch_agent_pools(ctx)
         fetch_variable_groups(ctx)
         fetch_service_connections(ctx)
         fetch_security_namespaces(ctx)
@@ -197,6 +200,7 @@ def get_projects(ctx: SourceContext):
 def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
         for pipeline in pipeline_list:
+            info_json(pipeline)
             yield {
                 "id": pipeline["node_id"],
                 "org_id": pipeline["org_id"],
@@ -211,26 +215,19 @@ def get_pipelines(ctx: SourceContext):
 
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
 def get_agent_pools(ctx: SourceContext):
-    for org in ctx.orgs:
-        org_name = org["AccountName"]
-        org_id = org["AccountId"]
-        
-        for pool_page in ctx.client.paginate(
-            f"{org_name}/_apis/distributedtask/pools?api-version=7.1",
-            data_selector="value",
-        ):
-            for pool in pool_page:
-                yield {
-                    "id": pool["id"],
-                    "org_id": org_id,
-                    "org_name": org_name,
-                    "name": pool["name"],
-                    "pool_type": pool["poolType"],
-                    "isHosted" : pool["isHosted"],
-                    "isLegacy" : pool["isLegacy"],
-                    "size": str(pool["size"]),
-                    "agent_ids": [],
-                }
+    for agent_pool in ctx.agent_pools:
+        info_json(agent_pool)
+        yield {
+            "id": agent_pool["id"],
+            "org_id": org_id,
+            "org_name": org_name,
+            "name": agent_pool["name"],
+            "pool_type": agent_pool["poolType"],
+            "isHosted" : agent_pool["isHosted"],
+            "isLegacy" : agent_pool["isLegacy"],
+            "size": str(agent_pool["size"]),
+            "agent_ids": [],
+        }
 
 @app.resource(name="variable_groups", parallelized=True, columns=ADOVariableGroup)
 def get_var_groups(ctx: SourceContext):
@@ -302,6 +299,7 @@ def source(
         var_groups= {},
         namespaces= [],
         group_rules=[],
+        agent_pools=[],
         project_permissions= {},
         group_permissions= {},
         org_permissions= {},
@@ -318,6 +316,6 @@ def source(
         get_projects(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
-        get_service_connections(ctx)
-        ##get_agent_pools(ctx)
+        get_service_connections(ctx),
+        #get_agent_pools(ctx)
     )

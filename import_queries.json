@@ -1,0 +1,102 @@
+[
+  {
+    "name": "user_member_of_group",
+    "query": "MATCH p=(u:ADO_USER)-[r:ADO_MemberOf]->(g:ADO_GROUP) RETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_can_access_pipeline",
+    "query": "MATCH p=(u:ADO_USER)-[]->(g:ADO_PROJECT)-[:ADO_Contains]->(p1:ADO_PIPELINE) RETURN p",
+    "description": ""
+  },
+  {
+    "name": "specific_user_member_of",
+    "query": "MATCH p=(u:ADO_USER)-[r:ADO_MemberOf]->(g:ADO_GROUP) \nWHERE u.displayname = '8erg@spookyghost.town'\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_can_manage_prop_of_proj",
+    "query": "MATCH p=(u:ADO_USER)-[r:ADO_Can_Manage_Prop]->(g:ADO_PROJECT) RETURN p",
+    "description": ""
+  },
+  {
+    "name": "group_member_of_group",
+    "query": "MATCH p=(u:ADO_GROUP)-[r:ADO_MemberOf]->(g:ADO_GROUP) RETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_member_of_group_perm_proj",
+    "query": "MATCH p=(u:ADO_USER)-[:ADO_MemberOf]->(g:ADO_GROUP)-[pro:ADO_Can_Manage_Prop]->(pr:ADO_PROJECT) \nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_member_group_any_perm_on_proj",
+    "query": "MATCH p=(u:ADO_USER)-[:ADO_MemberOf]->(g:ADO_GROUP)-[]->(pr:ADO_PROJECT) \nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_with_any_perm_on_proj",
+    "query": "MATCH p=(u:ADO_USER)-[]->(pr:ADO_PROJECT) \nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_can_access_var_group",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_View_Project_Info]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_VARIABLEGROUP) RETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_memberof_group_access_project_pipeline",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Manage_Prop]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE) RETURN p",
+    "description": ""
+  },
+  {
+    "name": "az_group_member_of",
+    "query": "MATCH p=(u:ADO_GROUP)-[r:ADO_MemberOf]->(g:ADO_GROUP) \nWHERE u.displayname = '8erg developers'\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "az_group_member_of_any_perm_proj",
+    "query": "MATCH p=(u:ADO_GROUP)-[r:ADO_MemberOf]->(g:ADO_GROUP)-[]->(:ADO_PROJECT)\nWHERE u.displayname = '8erg developers'\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_manage_gp_membership_of_group",
+    "query": "MATCH p=(u:ADO_USER)-[r:ADO_Can_Manage_Group_Membership]->(g:ADO_GROUP) RETURN p\nLIMIT 3",
+    "description": ""
+  },
+  {
+    "name": "user_any_perm_pipeline",
+    "query": "MATCH p=(u:ADO_USER)-[]->(pr:ADO_PIPELINE) \nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "user_perm_group_perm_pipeline",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_Can_Manage_Group_Membership]-(:ADO_GROUP)-[:ADO_Can_Edit_Definition]->(:ADO_PIPELINE) \nRETURN p\n",
+    "description": ""
+  },
+  {
+    "name": "hybrid_edge_az1",
+    "query": "MATCH p=(:AZUser)<-[:ADO_LinkedTo]-(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE)\nRETURN p\nLIMIT 2",
+    "description": ""
+  },
+  {
+    "name": "org_contains_user_perm_pipeline",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(:ADO_USER)-[]-(:ADO_PIPELINE)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "az_group_linked_to",
+    "query": "MATCH p=(:ADO_GROUP)-[:ADO_LinkedTo]-(:AZGroup)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "hybrid_edge_az2_group",
+    "query": "MATCH p=(:AZGroup)<-[:ADO_LinkedTo]-(:ADO_GROUP)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE)\nRETURN p\nLIMIT 2",
+    "description": ""
+  },
+  {
+    "name": "hybrid_edege_sp",
+    "query": "MATCH p=(:AZServicePrincipal)<-[:ADO_LinkedTo]-(:ADO_SERVICE_PRINCIPAL)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)-[]->(:ADO_PIPELINE)\nRETURN p\n",
+    "description": ""
+  }
+]

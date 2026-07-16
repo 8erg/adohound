@@ -85,6 +85,18 @@ openhound convert azure_devops ./<output_dir>/azure_devops ./<conversion_dir>
 ```
 
 
+## Export queries
+
+`curl -X GET "http://<bloodhound-url/api/v2/saved-queries?scope=owned" -H "Authorization: Bearer <JWT_TOKEN>" -o saved_queries.json`
+
+## Import queries
+
+```
+jq -c '.[]' import_queries.json | while read q; do curl -X POST "https://<bloodhound-url>/api/v2/saved-queries" -H "Authorization: Bearer <JWT_TOKEN>" -H "Content-Type: application/json" -d "$q"; done
+```
+
+
+
 
 
 
