@@ -31,7 +31,7 @@ class ADOServiceConnectionProperties(ADONodeProperties):
         properties=ADOServiceConnectionProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CONTAINS, description="Project contains service connection")
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CONTAINS, description="Project contains service connection"),
         EdgeDef(start=nk.ADO_SERVICE_CONNECTION, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service Connection is linked to an azure service principal")
     ],
 )

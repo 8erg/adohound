@@ -22,6 +22,7 @@ class ADOGroupProperties(ADONodeProperties):
     org_name: str
     domain: str
     group_type: str
+    principal_name: str
     description: str | None = None
     security_descriptor: str
     identity_descriptor: str
@@ -70,6 +71,7 @@ class ADOGroup(BaseAsset):
     org_name: str
     group_type: str
     special_type: str
+    principal_name: str
     identity_descriptor: str
     group_members_ids: list[str] = []
     user_members_ids: list[str] = []
@@ -90,6 +92,7 @@ class ADOGroup(BaseAsset):
             name=self.display_name,
             group_type=self.group_type,
             displayname=self.display_name,
+            principal_name=self.principal_name,
             description=self.description,
             special_type=self.special_type,
             identity_descriptor=self.identity_descriptor,
@@ -106,7 +109,7 @@ class ADOGroup(BaseAsset):
             start=EdgePath(value=self.as_node.id, match_by="id"),
             end=ConditionalEdgePath(
                 kind=nk.AZ_GROUP,
-                property_matchers=[PropertyMatch(key="userprincipalname", value=self.display_name)]
+                property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
             )
         )
         yield Edge(

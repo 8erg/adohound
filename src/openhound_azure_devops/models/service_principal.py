@@ -102,7 +102,7 @@ class ADOServicePrincipal(BaseAsset):
             start=EdgePath(value=self.as_node.id, match_by="id"),
             end=ConditionalEdgePath(
                 kind=nk.AZ_SERVICE_PRINCIPAL,
-                property_matchers=[PropertyMatch(key="userprincipalname", value=self.display_name)]
+                property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
             )
         )
         for pid,perms in self.project_permissions.items():

@@ -68,6 +68,7 @@ def fetch(ctx: SourceContext):
     for org in ctx.orgs:
         ctx.org_name = org["AccountName"]
         ctx.org_id = org["AccountId"]
+        
         fetch_users(ctx)
         fetch_service_principals(ctx)
         fetch_groups(ctx)
@@ -160,7 +161,8 @@ def get_groups(ctx: SourceContext):
             "domain": properties["Domain"]["$value"],
             "group_type": group["type"],
             "special_type": properties["SpecialType"]["$value"],
-            "display_name": group["principalName"],
+            "principal_name" : group["principalName"],
+            "display_name": group["displayName"],
             "description": group["description"],
             "org_name": group["org_name"],
             "identity_descriptor" : identity["descriptor"],
@@ -249,7 +251,6 @@ def get_var_groups(ctx: SourceContext):
 @app.resource(name="service_connections", parallelized=True, columns=ADOServiceConnection)
 def get_service_connections(ctx: SourceContext):
     for sc in ctx.scs:
-        info_json(sc)
         yield {
             "id": sc["node_id"],
             "org_id": sc["org_id"],
