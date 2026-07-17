@@ -16,7 +16,6 @@ def fetch_service_connections(ctx: SourceContext):
             ):
                 for sc in service_connections:
                     sc["org_name"] = ctx.org_name
-                    sc["org_id"] = ctx.org_id
                     sc["node_id"] = generate_node_id(sc["id"], ctx.org_id + "SC")
 
                     ctx.scs.append(sc)

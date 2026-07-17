@@ -38,7 +38,6 @@ class ADOServiceConnectionProperties(ADONodeProperties):
 class ADOServiceConnection(BaseAsset):
     id: str
     name: str
-    org_id: str
     sc_type: str
     org_name: str
     creation_date: str
@@ -51,8 +50,6 @@ class ADOServiceConnection(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOServiceConnectionProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             displayname=self.name,
             name=self.name,
             sc_type=self.sc_type,

@@ -54,8 +54,6 @@ class ADOGroupRule(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOGroupProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             name=self.display_name,
             displayname=self.display_name,
             description=self.description,

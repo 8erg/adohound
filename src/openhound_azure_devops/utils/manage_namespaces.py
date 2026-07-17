@@ -11,7 +11,6 @@ def fetch_security_namespaces(ctx: SourceContext):
         ):
             for ns in namespaces:
                 ns["org_name"] = ctx.org_name
-                ns["org_id"] = ctx.org_id
                 ctx.namespaces.append(ns)
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'

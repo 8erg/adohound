@@ -19,7 +19,6 @@ class ADOGroupProperties(ADONodeProperties):
         description: The group description.
         is_aad: Whether the group is backed by Entra ID (Azure AD).
     """
-    org_name: str
     domain: str
     group_type: str
     principal_name: str
@@ -86,8 +85,6 @@ class ADOGroup(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOGroupProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             domain=self.domain,
             name=self.display_name,
             group_type=self.group_type,

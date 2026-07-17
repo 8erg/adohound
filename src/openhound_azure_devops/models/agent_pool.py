@@ -49,8 +49,6 @@ class ADOAgentPool(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOAgentPoolProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             name=self.name,
             displayname=self.name,
             pool_type=self.pool_type,

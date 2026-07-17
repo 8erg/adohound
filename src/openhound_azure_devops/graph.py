@@ -14,9 +14,7 @@ class ADONodeProperties(BaseProperties):
         org_id: The parent organization GUID.
         org_name: The parent organization name.
     """
-    org_id: str
     node_id: str
-    org_name: str
 
 
 @dataclass

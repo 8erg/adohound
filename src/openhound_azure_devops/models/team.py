@@ -52,9 +52,7 @@ class ADOTeam(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOTeamProperties(
             node_id=self.id,
-            org_id=self.org_id,
             url=self.url,
-            org_name=self.org_name,
             displayname=self.name,
             descriptor=self.descriptor,
             name=self.name,

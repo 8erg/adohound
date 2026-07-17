@@ -20,7 +20,6 @@ def fetch_groups(ctx: SourceContext):
         ):
             for group in groups:
                 group["org_name"] = ctx.org_name
-                group["org_id"] = ctx.org_id
                 group["node_id"] = generate_node_id(group["originId"],ctx.org_id + "GROUP")
 
                 get_group_identity(ctx,group,"expanded")
@@ -28,10 +27,6 @@ def fetch_groups(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_groups {ctx.org_name}: HTTP {status}")
-
-
-def is_group_from_entra(group):
-    return True if group["descriptor"].startswith("aadgp") else False
 
 
 def get_group_identity(ctx: SourceContext, group:dict,query:str):

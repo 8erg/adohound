@@ -64,12 +64,12 @@ class SourceContext:
     pipeline_permissions: dict
 
 
-def fetch(ctx: SourceContext):
-    fetch_orgs(ctx)
+def fetch(ctx: SourceContext, org_name: str):
+    fetch_orgs(ctx, org_name)
     
     for org in ctx.orgs:
         ctx.org_name = org["AccountName"]
-        ctx.org_id = org["AccountId"]
+        ctx.org_id = org["node_id"]
         
         fetch_users(ctx)
         fetch_service_principals(ctx)
@@ -93,7 +93,8 @@ def fetch(ctx: SourceContext):
 def get_organizations(ctx: SourceContext):
     for org in ctx.orgs:
         yield {
-            "id": org["AccountId"],
+            "id": org["node_id"],
+            "account_id" : org["AccountId"],
             "name": org["AccountName"]
         }
 
@@ -203,7 +204,6 @@ def get_pipelines(ctx: SourceContext):
         for pipeline in pipeline_list:
             yield {
                 "id": pipeline["node_id"],
-                "org_id": pipeline["org_id"],
                 "name": pipeline["name"],
                 "folder": pipeline.get("url"),
                 "org_name": pipeline["org_name"],
@@ -219,7 +219,6 @@ def get_agent_pools(ctx: SourceContext):
         info_json(agent_pool)
         yield {
             "id": agent_pool["node_id"],
-            "org_id": agent_pool["org_id"],
             "org_name": agent_pool["org_name"],
             "name": agent_pool["name"],
             "pool_type": agent_pool["poolType"],
@@ -235,7 +234,6 @@ def get_var_groups(ctx: SourceContext):
         for var_group in var_group_list:
             yield {
                 "id": var_group["node_id"],
-                "org_id": var_group["org_id"],
                 "name": var_group["name"],
                 "org_name": var_group["org_name"],
                 "description": var_group["description"],
@@ -250,7 +248,6 @@ def get_service_connections(ctx: SourceContext):
     for sc in ctx.scs:
         yield {
             "id": sc["node_id"],
-            "org_id": sc["org_id"],
             "name": sc["name"],
             "org_name": sc["org_name"],
             "sc_type": sc["type"],
@@ -263,7 +260,8 @@ def get_service_connections(ctx: SourceContext):
 
 @app.source(name="azure_devops", max_table_nesting=0)
 def source(
-    token: str = dlt.secrets.value
+    token: str = dlt.secrets.value,
+    org_name: str = dlt.secrets.value
 ):
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
@@ -306,7 +304,7 @@ def source(
         pipeline_permissions={},
     )
     
-    fetch(ctx)
+    fetch(ctx, org_name)
 
     return (
         get_organizations(ctx),

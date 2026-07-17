@@ -50,8 +50,6 @@ class ADOProject(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOProjectProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             displayname=self.name,
             name=self.name,
             description=self.description,

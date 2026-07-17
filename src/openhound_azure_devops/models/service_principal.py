@@ -75,8 +75,6 @@ class ADOServicePrincipal(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOServicePrincipalProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             name=self.display_name,
             app_id=self.app_id,
             subject_kind=self.subject_kind,

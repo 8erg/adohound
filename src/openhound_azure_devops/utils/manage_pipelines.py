@@ -17,7 +17,6 @@ def fetch_pipelines(ctx: SourceContext):
                 for pipeline in pipelines:
                     pipeline["node_id"] = generate_node_id(pipeline["id"], ctx.org_name + "PIPELINE")
                     pipeline["org_name"] = ctx.org_name
-                    pipeline["org_id"] = ctx.org_id
                     ctx.pipelines.setdefault(project["node_id"], []).append(pipeline)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'

@@ -17,7 +17,7 @@ class ADOOrgProperties(ADONodeProperties):
         name: The organization name.
         description: The organization description.
     """
-
+    account_id: str
 
 @app.asset(
     node=NodeDef(
@@ -31,14 +31,14 @@ class ADOOrgProperties(ADONodeProperties):
 class ADOOrg(BaseAsset):
     id: str
     name: str
+    account_id: str
 
     @property
     def as_node(self) -> ADONode:
         properties = ADOOrgProperties(
             node_id=self.id,
             name=self.name,
-            org_id=self.id,
-            org_name=self.name,
+            account_id=self.account_id,
             displayname=self.name,
             environmentid=self._extras["environmentid"],
         )

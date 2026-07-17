@@ -17,7 +17,6 @@ def fetch_agent_pools(ctx: SourceContext):
         ):
             for ap in agent_pools:
                 ap["org_name"] = ctx.org_name
-                ap["org_id"] = ctx.org_id
                 ap["node_id"] = generate_node_id(ap["id"],ctx.org_id + "AP")
                 ctx.agent_pools.append(ap)
     except Exception as e:
