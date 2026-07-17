@@ -39,11 +39,16 @@ def fetch_pipeline_permissions(ctx: SourceContext):
         for pipeline in pipelines:
             org_name = pipeline["org_name"]
             
-            for acls in ctx.client.paginate(
-                f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-                f"?token={project_id}/{pipeline["id"]}"
-                f"&includeExtendedInfo=true",
-                paginator=PAGINATOR
-            ):
-                for acl in acls:
-                    convert_permissions(ctx, acl,ns, pipeline["node_id"], org_name)
+            try:
+                for acls in ctx.client.paginate(
+                    f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
+                    f"?token={project_id}/{pipeline["id"]}"
+                    f"&includeExtendedInfo=true",
+                    paginator=PAGINATOR
+                ):
+                    for acl in acls:
+                        convert_permissions(ctx, acl,ns, pipeline["node_id"], org_name)
+            except Exception as e:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_pipeline_permissions {org_name}/{pipeline['name']}: HTTP {status}")
+                continue

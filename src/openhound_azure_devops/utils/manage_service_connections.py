@@ -40,12 +40,17 @@ def fetch_sc_permissions(ctx: SourceContext):
     for sc in ctx.scs:
         org_name = sc["org_name"]
         
-        for acls in ctx.client.paginate(
-            f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-            f"?token={sc["serviceEndpointProjectReferences"][0]["projectReference"]["id"]}/{sc["id"]}"
-            f"&includeExtendedInfo=true",
-            paginator=PAGINATOR
-        ):
-            for acl in acls:
-                info_json(acl)
-                convert_permissions(ctx, acl,ns, sc["node_id"], org_name)
+        try:
+            for acls in ctx.client.paginate(
+                f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
+                f"?token={sc["serviceEndpointProjectReferences"][0]["projectReference"]["id"]}/{sc["id"]}"
+                f"&includeExtendedInfo=true",
+                paginator=PAGINATOR
+            ):
+                for acl in acls:
+                    info_json(acl)
+                    convert_permissions(ctx, acl,ns, sc["node_id"], org_name)
+        except Exception as e:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_sc_permissions {org_name}/{sc['name']}: HTTP {status}")
+            continue

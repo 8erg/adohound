@@ -22,7 +22,7 @@ pip install .
   `https://dev.azure.com/{ORG}/_usersSettings/tokens`
 - The **organization name** (e.g. `myorg` in `dev.azure.com/myorg`).
   The collector uses the PAT to discover and enumerate all organizations
-  accessible to the user, not just the one provided.
+  accessible to the user, not just the one provided. So mak sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization` 
 
 ## Configuration
 
@@ -93,13 +93,10 @@ jq -c '.[]' import_queries.json | while read q; do curl -X POST "https://<bloodh
 
 ## To test out the collector
 
-+ You can generate users wit `az cli`
++ You can generate users,groups,etc... with `az cli`
 + add an extension in order to dump them directly in azure devops : `az extension add --name azure-devops`
 
-### TODO
 
-+ HANDLE PAGINATION
-+ HANDLE RAISE 
 
 
 

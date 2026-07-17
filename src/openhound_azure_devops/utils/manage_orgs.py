@@ -6,13 +6,16 @@ from continuation_token_paginator import ContinuationTokenPaginator
 PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_orgs(ctx: SourceContext):
-
-    for orgs in ctx.org_management_client.paginate(
-        f"/_apis/accounts",
-        paginator=PAGINATOR
-    ):
-        for org in orgs:
-            ctx.orgs.append(org)
+    try:
+        for orgs in ctx.org_management_client.paginate(
+            f"/_apis/accounts",
+            paginator=PAGINATOR
+        ):
+            for org in orgs:
+                ctx.orgs.append(org)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_orgs: HTTP {status}")
 
 
 def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, org_id: str, org_name: str):
@@ -29,11 +32,16 @@ def fetch_org_permissions(ctx: SourceContext):
         org_id = org["AccountId"]
         org_name = org["AccountName"]
 
-        for acls in ctx.client.paginate(
-            f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-            f"?includeExtendedInfo=true",
-            paginator=PAGINATOR
-        ):
-            for acl in acls:
-                convert_permissions(ctx, acl,ns, org_id, org_name)
+        try:
+            for acls in ctx.client.paginate(
+                f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
+                f"?includeExtendedInfo=true",
+                paginator=PAGINATOR
+            ):
+                for acl in acls:
+                    convert_permissions(ctx, acl,ns, org_id, org_name)
+        except Exception as e:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_org_permissions {org_name}: HTTP {status}")
+            continue
 

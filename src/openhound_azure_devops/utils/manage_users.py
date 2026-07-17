@@ -54,16 +54,24 @@ def fetch_service_principals(ctx: SourceContext):
 
 
 def get_user_identity(ctx: SourceContext, user: dict, query:str):
-    for identities in ctx.graph_client.paginate(
-        f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1",
-        data_selector="value"
-    ):
-        for identity in identities:
-            user["identity"] = identity
+    try:
+        for identities in ctx.graph_client.paginate(
+            f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1",
+            data_selector="value"
+        ):
+            for identity in identities:
+                user["identity"] = identity
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"get_user_identity {user['org_name']}/{user['principalName']}: HTTP {status}")
 
 def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name:str):
-    for identity in ctx.graph_client.paginate(
-        f"/{org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",
-        data_selector="value"
-    ):
-        return identity
+    try:
+        for identity in ctx.graph_client.paginate(
+            f"/{org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",
+            data_selector="value"
+        ):
+            return identity
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"get_user_identity_by_descriptor {org_name}: HTTP {status}")

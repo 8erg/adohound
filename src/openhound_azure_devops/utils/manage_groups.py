@@ -35,12 +35,16 @@ def is_group_from_entra(group):
 
 
 def get_group_identity(ctx: SourceContext, group:dict,query:str):
-    for identities in ctx.graph_client.paginate(
-        f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1",
-        data_selector="value"
-    ):
-        for identity in identities:
-            group["identity"] = identity
+    try:
+        for identities in ctx.graph_client.paginate(
+            f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1",
+            data_selector="value"
+        ):
+            for identity in identities:
+                group["identity"] = identity
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"get_group_identity {group['org_name']}/{group['principalName']}: HTTP {status}")
 
 
 def get_user_members_ids(ctx: SourceContext, identity: dict):
@@ -88,12 +92,17 @@ def fetch_group_permissions(ctx: SourceContext):
     for group in ctx.groups:
         org_name = group["org_name"]
 
-        for acls in ctx.client.paginate(
-            f"{org_name}/_apis/accesscontrollists/{identity_ns["namespaceId"]}"
-            f"?descriptor={group["identity"]["descriptor"]}"
-            f"&includeExtendedInfo=true",
-            paginator=PAGINATOR
-        ):
-            for acl in acls:
-                convert_permissions(ctx, acl,identity_ns, group["node_id"], org_name)
+        try:
+            for acls in ctx.client.paginate(
+                f"{org_name}/_apis/accesscontrollists/{identity_ns["namespaceId"]}"
+                f"?descriptor={group["identity"]["descriptor"]}"
+                f"&includeExtendedInfo=true",
+                paginator=PAGINATOR
+            ):
+                for acl in acls:
+                    convert_permissions(ctx, acl,identity_ns, group["node_id"], org_name)
+        except Exception as e:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_group_permissions {org_name}/{group['principalName']}: HTTP {status}")
+            continue
 
