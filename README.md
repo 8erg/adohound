@@ -22,7 +22,7 @@ pip install .
   `https://dev.azure.com/{ORG}/_usersSettings/tokens`
 - The **organization name** (e.g. `myorg` in `dev.azure.com/myorg`).
   The collector uses the PAT to discover and enumerate all organizations
-  accessible to the user, not just the one provided. So mak sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization` 
+  accessible to the user, not just the one provided. So mak sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization`, but you can also add org_name in `.dlt/secrets.toml`
 
 ## Configuration
 
