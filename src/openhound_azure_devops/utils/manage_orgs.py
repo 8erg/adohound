@@ -33,6 +33,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, org_id: str, or
             "effective_allows": effective_allows
         }
 
+
 def fetch_org_permissions(ctx: SourceContext):
     ns = get_security_namespace(ctx,"Collection")
 

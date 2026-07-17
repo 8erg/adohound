@@ -31,6 +31,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: st
             "effective_allows": effective_allows
         }
 
+
 def fetch_pipeline_permissions(ctx: SourceContext):
     ns = get_security_namespace(ctx,"Build")
 

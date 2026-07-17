@@ -11,13 +11,6 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADOProjectProperties(ADONodeProperties):
-    """Properties for an Azure DevOps project node.
-
-    Attributes:
-        name: The project name.
-        description: The project description.
-        visibility: The project visibility (public or private).
-    """
     name: str
     description: str | None = None
     visibility: str | None = None

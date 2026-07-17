@@ -65,6 +65,7 @@ def get_user_identity(ctx: SourceContext, user: dict, query:str):
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"get_user_identity {user['org_name']}/{user['principalName']}: HTTP {status}")
 
+
 def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name:str):
     try:
         for identity in ctx.graph_client.paginate(

@@ -12,14 +12,6 @@ from openhound_azure_devops.utils.util import map_permissions_to_edges
 
 @dataclass(kw_only=True)
 class ADOGroupRuleProperties(ADONodeProperties):
-    """Properties for an Azure DevOps group rule node.
-
-    Attributes:
-        display_name: The display name of the group.
-        description: The group description.
-        is_aad: Whether the group is backed by Entra ID (Azure AD).
-    """
-    org_name: str
     license: str
     description: str | None = None
     security_descriptor: str

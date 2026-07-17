@@ -19,6 +19,7 @@ def fetch_groups(ctx: SourceContext):
             data_selector="value",
         ):
             for group in groups:
+                group["org_id"] = ctx.org_id
                 group["org_name"] = ctx.org_name
                 group["node_id"] = generate_node_id(group["originId"],ctx.org_id + "GROUP")
 
@@ -52,6 +53,7 @@ def get_user_members_ids(ctx: SourceContext, identity: dict):
     
     return user_members_ids
 
+
 def get_sps_members_ids(ctx: SourceContext, identity: dict):
     sp_members_ids = []
 
@@ -80,6 +82,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, group_id: str, 
         ctx.group_permissions.setdefault(descriptor,{})[group_id] = {
             "effective_allows": effective_allows
         }
+
 
 def fetch_group_permissions(ctx: SourceContext):
     identity_ns = get_security_namespace(ctx,"Identity")

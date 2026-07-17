@@ -11,13 +11,6 @@ from openhound_azure_devops.utils.util import map_permissions_to_edges
 
 @dataclass(kw_only=True)
 class ADOUserProperties(ADONodeProperties):
-    """Properties for an Azure DevOps user node.
-
-    Attributes:
-        display_name: The display name of the user.
-        mail: The email address of the user.
-        principal_name: The user principal name.
-    """
     subject_kind: str
     identity_descriptor: str
     security_descriptor: str

@@ -10,8 +10,6 @@ def fetch_teams(ctx: SourceContext):
             paginator=PAGINATOR
         ):
             for team in teams:
-                team["org_id"] = ctx.org_id
-                team["org_name"] = ctx.org_name
                 ctx.teams.append(team)
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
@@ -22,10 +20,12 @@ def is_team(teams:list, group: dict):
     team_ids = {team["id"] for team in teams}
     return True if group["originId"] in team_ids else False
 
+
 def set_descriptor_for_team(groups: [], team: dict):
     for group in groups:
         if group["originId"] == team["id"]:
             team["descriptor"] = group["descriptor"]
+
 
 def get_team_members(ctx: SourceContext, team: dict):
     team_members = []

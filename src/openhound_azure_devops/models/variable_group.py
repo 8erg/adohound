@@ -9,17 +9,10 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADOVariableGroupProperties(ADONodeProperties):
-    """Properties for an Azure DevOps variable group / library node.
-
-    Attributes:
-        name: The variable group name.
-        description: The variable group description.
-    """
     name: str
     description: str
     created_on: str
     modified_on: str
-    org_name: str
     variable_type: str
     #variables: list[str]
 
@@ -46,8 +39,6 @@ class ADOVariableGroup(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOVariableGroupProperties(
             node_id=self.id,
-            org_id=self.org_id,
-            org_name=self.org_name,
             name=self.name,
             displayname=self.name,
             description=self.description,

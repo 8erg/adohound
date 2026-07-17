@@ -98,6 +98,7 @@ def get_organizations(ctx: SourceContext):
             "name": org["AccountName"]
         }
 
+
 @app.resource(name="users", parallelized=True, columns=ADOUser)
 def get_users(ctx: SourceContext):
     for user in ctx.users:
@@ -144,7 +145,6 @@ def get_sps(ctx: SourceContext):
         }
 
 
-
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
@@ -181,6 +181,7 @@ def get_groups(ctx: SourceContext):
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
         }
 
+
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
     for project in ctx.projects:
@@ -213,6 +214,7 @@ def get_pipelines(ctx: SourceContext):
                 "agent_pool_names": []
             }
 
+
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
 def get_agent_pools(ctx: SourceContext):
     for agent_pool in ctx.agent_pools:
@@ -228,6 +230,7 @@ def get_agent_pools(ctx: SourceContext):
             "agent_ids": [],
         }
 
+
 @app.resource(name="variable_groups", parallelized=True, columns=ADOVariableGroup)
 def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
@@ -242,6 +245,7 @@ def get_var_groups(ctx: SourceContext):
                 #"variables" : var_group["variables"],
                 "variable_type": var_group["type"]
             }
+
 
 @app.resource(name="service_connections", parallelized=True, columns=ADOServiceConnection)
 def get_service_connections(ctx: SourceContext):

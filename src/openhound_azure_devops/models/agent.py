@@ -9,17 +9,9 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADOAgentProperties(ADONodeProperties):
-    """Properties for an Azure DevOps agent node.
-
-    Attributes:
-        name: The agent name.
-        version: The agent version.
-        status: The agent status (e.g., online, offline).
-    """
     name: str
     version: str | None = None
     status: str | None = None
-
 
 @app.asset(
     node=NodeDef(

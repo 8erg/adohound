@@ -20,10 +20,12 @@ def fetch_projects(ctx: SourceContext):
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_projects {ctx.org_name}: HTTP {status}")
 
+
 def get_project_node_id(projects: list, id: str):
     for project in projects:
         if project["id"] == id:
             return project["node_id"]
+
 
 def get_pipelines_for_project(pipelines: list):
     pipeline_ids = []
@@ -32,6 +34,7 @@ def get_pipelines_for_project(pipelines: list):
         pipeline_ids.append(pipeline["node_id"])
     
     return pipeline_ids
+
 
 def get_var_groups_for_project(var_groups: list):
     var_groups_ids = []

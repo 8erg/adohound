@@ -11,8 +11,6 @@ def fetch_group_rules(ctx: SourceContext):
             data_selector="value",
         ):
             for group_rule in group_rules:
-                group_rule["org_name"] = ctx.org_name
-                group_rule["org_id"] = ctx.org_id
                 ctx.group_rules.append(group_rule)
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
@@ -22,6 +20,7 @@ def fetch_group_rules(ctx: SourceContext):
 def is_group_rule(group_rules:[],group: dict):
     group_rules_ids = {group_rule["group"]["originId"] for group_rule in group_rules}
     return True if group["originId"] in group_rules_ids else False
+
 
 def set_descriptor_for_group_rule(groups: [], group_rule: dict):
     for group in groups:

@@ -11,12 +11,6 @@ from openhound_azure_devops.utils.util import map_permissions_to_edges
 
 @dataclass(kw_only=True)
 class ADOTeamProperties(ADONodeProperties):
-    """Properties for an Azure DevOps team node.
-
-    Attributes:
-        name: The team name.
-        description: The team description.
-    """
     url: str 
     name: str
     descriptor: str

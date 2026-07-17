@@ -11,17 +11,10 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADOAgentPoolProperties(ADONodeProperties):
-    """Properties for an Azure DevOps agent pool node.
-
-    Attributes:
-        name: The agent pool name.
-        pool_type: The type of agent pool (e.g., hosted, private).
-    """
     pool_type: str | None = None
     isHosted: str
     isLegacy: str
     size: str
-
 
 @app.asset(
     node=NodeDef(

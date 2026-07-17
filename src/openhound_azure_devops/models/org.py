@@ -11,12 +11,6 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADOOrgProperties(ADONodeProperties):
-    """Properties for an Azure DevOps organization node.
-
-    Attributes:
-        name: The organization name.
-        description: The organization description.
-    """
     account_id: str
 
 @app.asset(

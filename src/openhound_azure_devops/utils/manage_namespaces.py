@@ -16,6 +16,7 @@ def fetch_security_namespaces(ctx: SourceContext):
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_security_namespaces {ctx.org_name}: HTTP {status}")
 
+
 def get_security_namespace(ctx: SourceContext, name: str):
     for ns in ctx.namespaces:
         if ns["name"] == name:

@@ -11,13 +11,6 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADOPipelineProperties(ADONodeProperties):
-    """Properties for an Azure DevOps pipeline node.
-
-    Attributes:
-        name: The pipeline name.
-        folder: The pipeline folder path.
-        project_id: The project this pipeline belongs to.
-    """
     name: str
     folder: str = ""
     pipeline_type: str

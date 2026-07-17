@@ -4,7 +4,6 @@ from continuation_token_paginator import ContinuationTokenPaginator
 PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_variable_groups(ctx: SourceContext):
-
     for project in ctx.projects:
         try:
             for var_groups in ctx.client.paginate(
