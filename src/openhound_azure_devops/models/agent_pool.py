@@ -17,7 +17,6 @@ class ADOAgentPoolProperties(ADONodeProperties):
         name: The agent pool name.
         pool_type: The type of agent pool (e.g., hosted, private).
     """
-    name: str
     pool_type: str | None = None
     isHosted: str
     isLegacy: str
@@ -53,6 +52,7 @@ class ADOAgentPool(BaseAsset):
             org_id=self.org_id,
             org_name=self.org_name,
             name=self.name,
+            displayname=self.name,
             pool_type=self.pool_type,
             isHosted=self.isHosted,
             isLegacy=self.isLegacy,

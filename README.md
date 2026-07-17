@@ -91,6 +91,16 @@ openhound convert azure_devops ./<output_dir>/azure_devops ./<conversion_dir>
 jq -c '.[]' import_queries.json | while read q; do curl -X POST "https://<bloodhound-url>/api/v2/saved-queries" -H "Authorization: Bearer <JWT_TOKEN>" -H "Content-Type: application/json" -d "$q"; done
 ```
 
+## To test out the collector
+
++ You can generate users wit `az cli`
++ add an extension in order to dump them directly in azure devops : `az extension add --name azure-devops`
+
+### TODO
+
++ HANDLE PAGINATION
++ HANDLE RAISE 
+
 
 
 

@@ -1,13 +1,22 @@
 from debugging import info_json,info
+from continuation_token_paginator import ContinuationTokenPaginator
+
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_group_rules(ctx: SourceContext):
-    for group_rules in ctx.user_management_client.paginate(
-        f"/{ctx.org_name}/_apis/groupentitlements"
-    ):
-        for group_rule in group_rules:
-            group_rule["org_name"] = ctx.org_name
-            group_rule["org_id"] = ctx.org_id
-            ctx.group_rules.append(group_rule)
+    try:
+        for group_rules in ctx.user_management_client.paginate(
+            f"/{ctx.org_name}/_apis/groupentitlements",
+            paginator=PAGINATOR,
+            data_selector="value",
+        ):
+            for group_rule in group_rules:
+                group_rule["org_name"] = ctx.org_name
+                group_rule["org_id"] = ctx.org_id
+                ctx.group_rules.append(group_rule)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_group_rules {ctx.org_name}: HTTP {status}")
 
 
 def is_group_rule(group_rules:[],group: dict):

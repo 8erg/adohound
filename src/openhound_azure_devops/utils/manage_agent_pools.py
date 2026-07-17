@@ -4,80 +4,24 @@ from manage_namespaces import get_security_namespace
 
 from util import decode_permissions, generate_node_id
 from debugging import info_json,info
+from continuation_token_paginator import ContinuationTokenPaginator
 
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_agent_pools(ctx: SourceContext):
-    for agent_pools in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/distributedtask/pools",
-        data_selector="value",
-    ):
-        for agent_pool in agent_pools:
-            info_json(agent_pool)
-
-
-def is_group_from_entra(group):
-    return True if group["descriptor"].startswith("aadgp") else False
-
-
-def get_group_identity(ctx: SourceContext, group:dict,query:str):
-    for identities in ctx.graph_client.paginate(
-        f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}",
-        data_selector="value"
-    ):
-        for identity in identities:
-            group["identity"] = identity
-
-
-def get_user_members_ids(ctx: SourceContext, identity):
-    user_members_ids = []
-
-    for member in identity["members"]:
-        for user in ctx.users:
-            if member == user["identity"]["descriptor"]:
-                user_members_ids.append(user["node_id"])
-    
-    return user_members_ids
-
-def get_sps_members_ids(ctx: SourceContext, identity):
-    sp_members_ids = []
-
-    for member in identity["members"]:
-        for sp in ctx.sps:
-            if member == sp["identity"]["descriptor"]:
-                sp_members_ids.append(sp["node_id"])
-    
-    return sp_members_ids
-
-
-def get_group_members_ids(ctx:SourceContext, identity):
-    group_members_ids = []
-
-    for member in identity["members"]:
-        for group in ctx.groups:
-            if member == group["identity"]["descriptor"]:
-                group_members_ids.append(group["node_id"])
-    
-    return group_members_ids
-
-
-def convert_permissions(ctx: SourceContext, acl: dict, ns: {}, group_id: str, org_name: str):
-    for descriptor, ace in acl.get("acesDictionary", {}).items():
-        effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        ctx.group_permissions.setdefault(descriptor,{})[group_id] = {
-            "effective_allows": effective_allows
-        }
-
-def fetch_group_permissions(ctx: SourceContext):
-    identity_ns = get_security_namespace(ctx,"Identity")
-
-    for group in ctx.groups:
-        org_name = group["org_name"]
-
-        for acls in ctx.client.paginate(
-            f"{org_name}/_apis/accesscontrollists/{identity_ns["namespaceId"]}"
-            f"?descriptor={group["identity"]["descriptor"]}"
-            f"&includeExtendedInfo=true"
+    try:
+        for agent_pools in ctx.client.paginate(
+            f"/{ctx.org_name}/_apis/distributedtask/pools",
+            paginator=PAGINATOR,
+            data_selector="value",
         ):
-            for acl in acls:
-                convert_permissions(ctx, acl,identity_ns, group["node_id"], org_name)
+            for ap in agent_pools:
+                ap["org_name"] = ctx.org_name
+                ap["org_id"] = ctx.org_id
+                ap["node_id"] = generate_node_id(ap["id"],ctx.org_id + "AP")
+                ctx.agent_pools.append(ap)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
+
 

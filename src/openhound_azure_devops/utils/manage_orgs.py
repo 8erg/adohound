@@ -1,16 +1,21 @@
 from debugging import info_json, info
 from util import decode_permissions
 from manage_namespaces import get_security_namespace
+from continuation_token_paginator import ContinuationTokenPaginator
+
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_orgs(ctx: SourceContext):
+
     for orgs in ctx.org_management_client.paginate(
-        f"/_apis/accounts"
+        f"/_apis/accounts",
+        paginator=PAGINATOR
     ):
         for org in orgs:
             ctx.orgs.append(org)
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: {}, org_id: str, org_name: str):
+def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, org_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.org_permissions.setdefault(descriptor,{})[org_id] = {
@@ -26,7 +31,8 @@ def fetch_org_permissions(ctx: SourceContext):
 
         for acls in ctx.client.paginate(
             f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-            f"?includeExtendedInfo=true"
+            f"?includeExtendedInfo=true",
+            paginator=PAGINATOR
         ):
             for acl in acls:
                 convert_permissions(ctx, acl,ns, org_id, org_name)

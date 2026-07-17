@@ -1,9 +1,13 @@
 from debugging import info_json,info
+from continuation_token_paginator import ContinuationTokenPaginator
+
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_security_namespaces(ctx: SourceContext):
+
     for namespaces in ctx.client.paginate(
         f"/{ctx.org_name}/_apis/securitynamespaces",
-        data_selector="value"
+        paginator=PAGINATOR
     ):
         for ns in namespaces:
             ns["org_name"] = ctx.org_name

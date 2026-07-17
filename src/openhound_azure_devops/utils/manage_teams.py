@@ -1,16 +1,24 @@
 from debugging import info_json,info
+from continuation_token_paginator import ContinuationTokenPaginator
+
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_teams(ctx: SourceContext):
-    for teams in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/teams?$expand=identity"
-    ):
-        for team in teams:
-            team["org_id"] = ctx.org_id
-            team["org_name"] = ctx.org_name
-            ctx.teams.append(team)
+    try:
+        for teams in ctx.client.paginate(
+            f"/{ctx.org_name}/_apis/teams?$expand=identity",
+            paginator=PAGINATOR
+        ):
+            for team in teams:
+                team["org_id"] = ctx.org_id
+                team["org_name"] = ctx.org_name
+                ctx.teams.append(team)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_teams {ctx.org_name}: HTTP {status}")
 
 
-def is_team(teams:[],group: dict):
+def is_team(teams:list, group: dict):
     team_ids = {team["id"] for team in teams}
     return True if group["originId"] in team_ids else False
 
@@ -23,7 +31,8 @@ def get_team_members(ctx: SourceContext, team: dict):
     team_members = []
     
     for members in ctx.client.paginate(
-        f"/{ctx.org_name}/_apis/projects/{team["projectId"]}/teams/{team["id"]}/members?api-version=7.1"
+        f"/{ctx.org_name}/_apis/projects/{team["projectId"]}/teams/{team["id"]}/members?api-version=7.1",
+        paginator=PAGINATOR
     ):
 
         for member in members:

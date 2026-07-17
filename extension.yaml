@@ -1,4 +1,4 @@
-name: "azure_devops"
+name: "adohound"
 version: 0.1.0
 description: "OpenHound collector for Azure DevOps"
 authors:

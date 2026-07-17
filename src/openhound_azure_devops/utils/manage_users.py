@@ -5,6 +5,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from debugging import info_json,info
 from util import generate_node_id
+from continuation_token_paginator import ContinuationTokenPaginator
 
 #none 	        Query will not return any membership data 
 #direct 	    Query will return only direct membership data 
@@ -13,33 +14,44 @@ from util import generate_node_id
 #expandedDown 	Query will return expanded down membership data (children only)
 
 
-group_identities = []
-
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_users(ctx: SourceContext):
-    for users in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/graph/users"
-    ):
-        for user in users:
-            user["org_name"] = ctx.org_name
-            user["org_id"] = ctx.org_id
-            user["node_id"] = generate_node_id(user["originId"], ctx.org_id + "USER")
+    try:
+        for users in ctx.graph_client.paginate(
+            f"/{ctx.org_name}/_apis/graph/users",
+            paginator=PAGINATOR,
+            data_selector="value",
+        ):
+            for user in users:
+                user["org_name"] = ctx.org_name
+                user["org_id"] = ctx.org_id
+                user["node_id"] = generate_node_id(user["originId"], ctx.org_id + "USER")
 
-            get_user_identity(ctx,user,"expanded")
-            ctx.users.append(user)
+                get_user_identity(ctx,user,"expanded")
+                ctx.users.append(user)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_users {ctx.org_name}: HTTP {status}")
 
-#TODO move this its own file + need to create a sp in entraid
+
 def fetch_service_principals(ctx: SourceContext):
-    for sps in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1"
-    ):
-        for sp in sps:
-            sp["org_name"] = ctx.org_name
-            sp["org_id"] = ctx.org_id
-            sp["node_id"] = generate_node_id(sp["originId"],ctx.org_id + "SP")
-            
-            get_user_identity(ctx,sp,"expanded")
-            ctx.sps.append(sp)
+    try:
+        for sps in ctx.graph_client.paginate(
+            f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1",
+            paginator=PAGINATOR
+        ):
+            for sp in sps:
+                sp["org_name"] = ctx.org_name
+                sp["org_id"] = ctx.org_id
+                sp["node_id"] = generate_node_id(sp["originId"],ctx.org_id + "SP")
+                
+                get_user_identity(ctx,sp,"expanded")
+                ctx.sps.append(sp)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
+
 
 def get_user_identity(ctx: SourceContext, user: dict, query:str):
     for identities in ctx.graph_client.paginate(

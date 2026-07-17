@@ -4,19 +4,30 @@ from manage_namespaces import get_security_namespace
 
 from util import decode_permissions, generate_node_id
 from debugging import info_json,info
+from continuation_token_paginator import ContinuationTokenPaginator
 
+
+PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_groups(ctx: SourceContext):
-    for groups in ctx.graph_client.paginate(
-        f"/{ctx.org_name}/_apis/graph/groups"
-    ):
-        for group in groups:
-            group["org_name"] = ctx.org_name
-            group["org_id"] = ctx.org_id
-            group["node_id"] = generate_node_id(group["originId"],ctx.org_id + "GROUP")
+    paginator = ContinuationTokenPaginator()
+    
+    try:
+        for groups in ctx.graph_client.paginate(
+            f"/{ctx.org_name}/_apis/graph/groups",
+            paginator=PAGINATOR,
+            data_selector="value",
+        ):
+            for group in groups:
+                group["org_name"] = ctx.org_name
+                group["org_id"] = ctx.org_id
+                group["node_id"] = generate_node_id(group["originId"],ctx.org_id + "GROUP")
 
-            get_group_identity(ctx,group,"expanded")
-            ctx.groups.append(group)
+                get_group_identity(ctx,group,"expanded")
+                ctx.groups.append(group)
+    except Exception as e:
+        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        info(f"fetch_groups {ctx.org_name}: HTTP {status}")
 
 
 def is_group_from_entra(group):
@@ -32,7 +43,7 @@ def get_group_identity(ctx: SourceContext, group:dict,query:str):
             group["identity"] = identity
 
 
-def get_user_members_ids(ctx: SourceContext, identity):
+def get_user_members_ids(ctx: SourceContext, identity: dict):
     user_members_ids = []
 
     for member in identity["members"]:
@@ -42,7 +53,7 @@ def get_user_members_ids(ctx: SourceContext, identity):
     
     return user_members_ids
 
-def get_sps_members_ids(ctx: SourceContext, identity):
+def get_sps_members_ids(ctx: SourceContext, identity: dict):
     sp_members_ids = []
 
     for member in identity["members"]:
@@ -53,7 +64,7 @@ def get_sps_members_ids(ctx: SourceContext, identity):
     return sp_members_ids
 
 
-def get_group_members_ids(ctx:SourceContext, identity):
+def get_group_members_ids(ctx:SourceContext, identity: dict):
     group_members_ids = []
 
     for member in identity["members"]:
@@ -64,7 +75,7 @@ def get_group_members_ids(ctx:SourceContext, identity):
     return group_members_ids
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: {}, group_id: str, org_name: str):
+def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, group_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.group_permissions.setdefault(descriptor,{})[group_id] = {
@@ -80,7 +91,8 @@ def fetch_group_permissions(ctx: SourceContext):
         for acls in ctx.client.paginate(
             f"{org_name}/_apis/accesscontrollists/{identity_ns["namespaceId"]}"
             f"?descriptor={group["identity"]["descriptor"]}"
-            f"&includeExtendedInfo=true"
+            f"&includeExtendedInfo=true",
+            paginator=PAGINATOR
         ):
             for acl in acls:
                 convert_permissions(ctx, acl,identity_ns, group["node_id"], org_name)

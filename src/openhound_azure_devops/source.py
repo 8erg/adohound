@@ -17,7 +17,7 @@ from openhound_azure_devops.models.user import ADOUser
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
-from openhound_azure_devops.models.agentpool import ADOAgentPool
+from openhound_azure_devops.models.agent_pool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
@@ -46,22 +46,22 @@ class SourceContext:
     graph_client: RESTClient
     user_management_client : RESTClient
     org_management_client : RESTClient
-    orgs: []
-    users: []
-    sps: []
-    scs: []
-    groups: []
-    group_rules: []
-    teams: []
-    projects: []
-    pipelines: {}
-    var_groups: {}
-    namespaces: []
-    agent_pools: []
-    project_permissions: {}
-    group_permissions: {}
-    org_permissions: {}
-    pipeline_permissions: {}
+    orgs: list
+    users: list
+    sps: list
+    scs: list
+    groups: list
+    group_rules: list
+    teams: list
+    projects: list
+    pipelines: dict
+    var_groups: dict
+    namespaces: list
+    #agent_pools: list
+    project_permissions: dict
+    group_permissions: dict
+    org_permissions: dict
+    pipeline_permissions: dict
 
 
 def fetch(ctx: SourceContext):
@@ -86,6 +86,7 @@ def fetch(ctx: SourceContext):
         fetch_project_permissions(ctx)     
         fetch_group_permissions(ctx)
         fetch_pipeline_permissions(ctx)
+        #fetch_sc_permissions(ctx)
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -200,7 +201,6 @@ def get_projects(ctx: SourceContext):
 def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
         for pipeline in pipeline_list:
-            info_json(pipeline)
             yield {
                 "id": pipeline["node_id"],
                 "org_id": pipeline["org_id"],
@@ -218,9 +218,9 @@ def get_agent_pools(ctx: SourceContext):
     for agent_pool in ctx.agent_pools:
         info_json(agent_pool)
         yield {
-            "id": agent_pool["id"],
-            "org_id": org_id,
-            "org_name": org_name,
+            "id": agent_pool["node_id"],
+            "org_id": agent_pool["org_id"],
+            "org_name": agent_pool["org_name"],
             "name": agent_pool["name"],
             "pool_type": agent_pool["poolType"],
             "isHosted" : agent_pool["isHosted"],
@@ -299,7 +299,7 @@ def source(
         var_groups= {},
         namespaces= [],
         group_rules=[],
-        agent_pools=[],
+        #agent_pools=[],
         project_permissions= {},
         group_permissions= {},
         org_permissions= {},
