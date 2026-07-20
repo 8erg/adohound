@@ -41,6 +41,8 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, org_id: str, or
 def fetch_org_permissions(ctx: SourceContext):
     ns = get_security_namespace(ctx,"Collection")
 
+    info("[+] Fetching orgs permissions...")
+
     for org in ctx.orgs:
         org_id = org["AccountId"]
         org_name = org["AccountName"]

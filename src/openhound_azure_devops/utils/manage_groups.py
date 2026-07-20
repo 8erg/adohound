@@ -88,6 +88,8 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, group_id: str, 
 def fetch_group_permissions(ctx: SourceContext):
     identity_ns = get_security_namespace(ctx,"Identity")
 
+    info("[+] Fetching groups permissions...")
+
     for group in ctx.groups:
         org_name = group["org_name"]
 

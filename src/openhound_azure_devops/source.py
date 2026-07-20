@@ -62,6 +62,7 @@ class SourceContext:
     group_permissions: dict
     org_permissions: dict
     pipeline_permissions: dict
+    vg_permissions: dict
 
 
 def fetch(ctx: SourceContext, org_name: str):
@@ -71,21 +72,22 @@ def fetch(ctx: SourceContext, org_name: str):
         ctx.org_name = org["AccountName"]
         ctx.org_id = org["node_id"]
         
-        fetch_users(ctx)
-        fetch_service_principals(ctx)
-        fetch_groups(ctx)
-        fetch_group_rules(ctx)
-        fetch_teams(ctx)
+        #fetch_users(ctx)
+        #fetch_service_principals(ctx)
+        #fetch_groups(ctx)
+        #fetch_group_rules(ctx)
+        #fetch_teams(ctx)
         fetch_projects(ctx)
-        fetch_pipelines(ctx)
+        #fetch_pipelines(ctx)
         #fetch_agent_pools(ctx)
         fetch_variable_groups(ctx)
-        fetch_service_connections(ctx)
+        #fetch_service_connections(ctx)
         fetch_security_namespaces(ctx)
-        fetch_org_permissions(ctx)
-        fetch_project_permissions(ctx)     
-        fetch_group_permissions(ctx)
-        fetch_pipeline_permissions(ctx)
+        #fetch_org_permissions(ctx)
+        #fetch_project_permissions(ctx)     
+        #fetch_group_permissions(ctx)
+        #fetch_pipeline_permissions(ctx)
+        fetch_vg_permissions(ctx)
         #fetch_sc_permissions(ctx)
 
 
@@ -306,18 +308,19 @@ def source(
         group_permissions= {},
         org_permissions= {},
         pipeline_permissions={},
+        vg_permissions={}
     )
     
     fetch(ctx, org_name)
 
     return (
-        get_organizations(ctx),
-        get_users(ctx),
-        get_sps(ctx),
-        get_groups(ctx),
+        #get_organizations(ctx),
+        #get_users(ctx),
+        #get_sps(ctx),
+        #get_groups(ctx),
         get_projects(ctx),
-        get_pipelines(ctx),
+        #get_pipelines(ctx),
         get_var_groups(ctx),
-        get_service_connections(ctx),
+        #get_service_connections(ctx),
         #get_agent_pools(ctx)
     )

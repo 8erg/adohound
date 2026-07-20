@@ -60,6 +60,8 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, project_id: str
 def fetch_project_permissions(ctx: SourceContext):
     project_ns = get_security_namespace(ctx,"Project")
 
+    info("[+] Fetching project permissions...")
+
     for project in ctx.projects:
         org_name = project["org_name"]
         token = f"$PROJECT:vstfs:///Classification/TeamProject/{project["id"]}"

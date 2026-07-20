@@ -37,6 +37,8 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: st
 def fetch_pipeline_permissions(ctx: SourceContext):
     ns = get_security_namespace(ctx,"Build")
 
+    info("[+] Fetching pipelines permissions...")
+
     for project_id,pipelines in ctx.pipelines.items():
         for pipeline in pipelines:
             org_name = pipeline["org_name"]

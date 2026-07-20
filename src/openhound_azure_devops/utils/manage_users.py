@@ -37,6 +37,8 @@ def fetch_users(ctx: SourceContext):
 
 
 def fetch_service_principals(ctx: SourceContext):
+    info("[+] Fetching users permissions...")
+
     try:
         for sps in ctx.graph_client.paginate(
             f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1",
