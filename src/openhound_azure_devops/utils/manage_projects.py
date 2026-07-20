@@ -3,13 +3,16 @@ from debugging import info_json,info
 from util import decode_permissions, generate_node_id
 from continuation_token_paginator import ContinuationTokenPaginator
 
-PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_projects(ctx: SourceContext):
+    paginator = ContinuationTokenPaginator()
+    
+    info("[+] Fetching projects...")
+    
     try:
         for projects in ctx.client.paginate(
             f"/{ctx.org_name}/_apis/projects",
-            paginator=PAGINATOR
+            paginator=paginator
         ):
             for project in projects:
                 project["org_name"] = ctx.org_name
@@ -19,6 +22,7 @@ def fetch_projects(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_projects {ctx.org_name}: HTTP {status}")
+        info(e)
 
 
 def get_project_node_id(projects: list, id: str):
@@ -64,12 +68,11 @@ def fetch_project_permissions(ctx: SourceContext):
             for acls in ctx.client.paginate(
                 f"{org_name}/_apis/accesscontrollists/{project_ns["namespaceId"]}"
                 f"?token={token}&includeExtendedInfo=true",
-                paginator=PAGINATOR
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,project_ns, project["node_id"], org_name)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_project_permissions {org_name}/{project['name']}: HTTP {status}")
-            continue
+            info(e)
 

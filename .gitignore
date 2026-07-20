@@ -10,8 +10,8 @@ dbt_packages
 .vscode
 notes.md
 .venv
-.agents
 *.sh
+docs
 create_users_azure.py
 docs
 # Byte-compiled / optimized / DLL files

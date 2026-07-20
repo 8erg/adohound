@@ -6,14 +6,16 @@ from util import decode_permissions, generate_node_id
 from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
 
-PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_agent_pools(ctx: SourceContext):
+    paginator = ContinuationTokenPaginator()
+    
+    info("[+] Fetching agent pools...")
+
     try:
         for agent_pools in ctx.client.paginate(
             f"/{ctx.org_name}/_apis/distributedtask/pools",
-            paginator=PAGINATOR,
-            data_selector="value",
+            paginator=paginator
         ):
             for ap in agent_pools:
                 ap["org_name"] = ctx.org_name
@@ -22,5 +24,6 @@ def fetch_agent_pools(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
+        info(e)
 
 

@@ -7,16 +7,16 @@ from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_groups(ctx: SourceContext):
     paginator = ContinuationTokenPaginator()
     
+    info("[+] Fetching groups...")
+    
     try:
         for groups in ctx.graph_client.paginate(
             f"/{ctx.org_name}/_apis/graph/groups",
-            paginator=PAGINATOR,
-            data_selector="value",
+            paginator=paginator
         ):
             for group in groups:
                 group["org_id"] = ctx.org_id
@@ -28,19 +28,20 @@ def fetch_groups(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_groups {ctx.org_name}: HTTP {status}")
+        info(e)
 
 
 def get_group_identity(ctx: SourceContext, group:dict,query:str):
     try:
         for identities in ctx.graph_client.paginate(
-            f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1",
-            data_selector="value"
+            f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1"
         ):
             for identity in identities:
                 group["identity"] = identity
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"get_group_identity {group['org_name']}/{group['principalName']}: HTTP {status}")
+        info(e)
 
 
 def get_user_members_ids(ctx: SourceContext, identity: dict):
@@ -94,13 +95,12 @@ def fetch_group_permissions(ctx: SourceContext):
             for acls in ctx.client.paginate(
                 f"{org_name}/_apis/accesscontrollists/{identity_ns["namespaceId"]}"
                 f"?descriptor={group["identity"]["descriptor"]}"
-                f"&includeExtendedInfo=true",
-                paginator=PAGINATOR
+                f"&includeExtendedInfo=true"
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,identity_ns, group["node_id"], org_name)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_group_permissions {org_name}/{group['principalName']}: HTTP {status}")
-            continue
+            info(e)
 

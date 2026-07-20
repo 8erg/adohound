@@ -17,11 +17,11 @@ from continuation_token_paginator import ContinuationTokenPaginator
 PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_users(ctx: SourceContext):
+    info("[+] Fetching users...")
     try:
         for users in ctx.graph_client.paginate(
             f"/{ctx.org_name}/_apis/graph/users",
             paginator=PAGINATOR,
-            data_selector="value",
         ):
             for user in users:
                 user["org_name"] = ctx.org_name
@@ -33,6 +33,7 @@ def fetch_users(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_users {ctx.org_name}: HTTP {status}")
+        info(e)
 
 
 def fetch_service_principals(ctx: SourceContext):
@@ -51,28 +52,29 @@ def fetch_service_principals(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
+        info(e)
 
 
 def get_user_identity(ctx: SourceContext, user: dict, query:str):
     try:
         for identities in ctx.graph_client.paginate(
-            f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1",
-            data_selector="value"
+            f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1"
         ):
             for identity in identities:
                 user["identity"] = identity
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"get_user_identity {user['org_name']}/{user['principalName']}: HTTP {status}")
+        info(e)
 
 
 def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name:str):
     try:
         for identity in ctx.graph_client.paginate(
             f"/{org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",
-            data_selector="value"
         ):
             return identity
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"get_user_identity_by_descriptor {org_name}: HTTP {status}")
+        info(e)

@@ -14,6 +14,7 @@ def fetch_teams(ctx: SourceContext):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_teams {ctx.org_name}: HTTP {status}")
+        info(e)
 
 
 def is_team(teams:list, group: dict):
@@ -44,5 +45,6 @@ def get_team_members(ctx: SourceContext, team: dict):
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"get_team_members {ctx.org_name}/{team['id']}: HTTP {status}")
+        info(e)
 
     return team_members

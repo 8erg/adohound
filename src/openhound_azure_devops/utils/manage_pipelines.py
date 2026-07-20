@@ -4,24 +4,26 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 from debugging import info_json,info
 
-PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_pipelines(ctx: SourceContext):
-
+    paginator = ContinuationTokenPaginator()
+    
+    info("[+] Fetching pipelines...")
+    
     for project in ctx.projects:
         try:
             for pipelines in ctx.client.paginate(
                 f"{ctx.org_name}/{project["id"]}/_apis/build/definitions",
-                paginator=PAGINATOR
+                paginator=paginator
             ):
                 for pipeline in pipelines:
                     pipeline["node_id"] = generate_node_id(pipeline["id"], ctx.org_name + "PIPELINE")
                     pipeline["org_name"] = ctx.org_name
-                    ctx.pipelines.setdefault(project["node_id"], []).append(pipeline)
+                    ctx.pipelines.setdefault(project["id"], []).append(pipeline)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_pipelines {ctx.org_name}/{project['id']}: HTTP {status}")
-            continue
+            info(e)
 
 
 def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: str, org_name: str):
@@ -38,17 +40,15 @@ def fetch_pipeline_permissions(ctx: SourceContext):
     for project_id,pipelines in ctx.pipelines.items():
         for pipeline in pipelines:
             org_name = pipeline["org_name"]
-            
             try:
                 for acls in ctx.client.paginate(
                     f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
                     f"?token={project_id}/{pipeline["id"]}"
-                    f"&includeExtendedInfo=true",
-                    paginator=PAGINATOR
+                    f"&includeExtendedInfo=true"
                 ):
                     for acl in acls:
                         convert_permissions(ctx, acl,ns, pipeline["node_id"], org_name)
             except Exception as e:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_pipeline_permissions {org_name}/{pipeline['name']}: HTTP {status}")
-                continue
+                info(e)

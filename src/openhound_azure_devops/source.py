@@ -185,7 +185,7 @@ def get_groups(ctx: SourceContext):
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
     for project in ctx.projects:
-        project_id = project["node_id"]
+        project_id = project["id"]
         
         yield {
             "id": project["node_id"],

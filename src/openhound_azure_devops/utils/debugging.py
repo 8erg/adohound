@@ -11,5 +11,4 @@ def info_json(data):
     print("\n")
 
 def info(data):
-    print(f"{GREEN}{data}{RESET}")
-    print("\n")
+    print(f"{BLUE}{data}{RESET}")

@@ -5,14 +5,17 @@ from manage_namespaces import get_security_namespace
 from util import generate_node_id, decode_permissions
 from continuation_token_paginator import ContinuationTokenPaginator
 
-PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_service_connections(ctx: SourceContext):
+    paginator = ContinuationTokenPaginator()
+    
+    info("[+] Fetching service connections...")
+
     for project in ctx.projects:
         try:
             for service_connections in ctx.client.paginate(
                 f"/{ctx.org_name}/{project["id"]}/_apis/serviceendpoint/endpoints",
-                paginator=PAGINATOR
+                paginator=paginator
             ):
                 for sc in service_connections:
                     sc["org_name"] = ctx.org_name
@@ -22,7 +25,7 @@ def fetch_service_connections(ctx: SourceContext):
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_service_connections {ctx.org_name}/{project['id']}: HTTP {status}")
-            continue
+            info(e)
 
 
 def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: str, org_name: str):
@@ -44,8 +47,7 @@ def fetch_sc_permissions(ctx: SourceContext):
             for acls in ctx.client.paginate(
                 f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
                 f"?token={sc["serviceEndpointProjectReferences"][0]["projectReference"]["id"]}/{sc["id"]}"
-                f"&includeExtendedInfo=true",
-                paginator=PAGINATOR
+                f"&includeExtendedInfo=true"
             ):
                 for acl in acls:
                     info_json(acl)
@@ -53,4 +55,4 @@ def fetch_sc_permissions(ctx: SourceContext):
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_sc_permissions {org_name}/{sc['name']}: HTTP {status}")
-            continue
+            info(e)

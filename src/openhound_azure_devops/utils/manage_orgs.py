@@ -3,14 +3,17 @@ from util import decode_permissions, generate_node_id
 from manage_namespaces import get_security_namespace
 from continuation_token_paginator import ContinuationTokenPaginator
 
-PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_orgs(ctx: SourceContext, org_name: str):
+    paginator = ContinuationTokenPaginator()
+    
+    info("[+] Fetching orgs...")
+    
     if not org_name:
         try:
             for orgs in ctx.org_management_client.paginate(
                 f"/_apis/accounts",
-                paginator=PAGINATOR
+                paginator=paginator
             ):
                 for org in orgs:
                     org["node_id"] =  generate_node_id(org["AccountName"], "ORG")
@@ -18,6 +21,7 @@ def fetch_orgs(ctx: SourceContext, org_name: str):
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_orgs: HTTP {status}")
+            info(e)
     else:
         ctx.orgs.append({
             "node_id" : generate_node_id(org_name, "ORG"),
@@ -44,13 +48,12 @@ def fetch_org_permissions(ctx: SourceContext):
         try:
             for acls in ctx.client.paginate(
                 f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-                f"?includeExtendedInfo=true",
-                paginator=PAGINATOR
+                f"?includeExtendedInfo=true"
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,ns, org_id, org_name)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_org_permissions {org_name}: HTTP {status}")
-            continue
+            info(e)
 
