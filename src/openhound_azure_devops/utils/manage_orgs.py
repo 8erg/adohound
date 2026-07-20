@@ -4,7 +4,7 @@ from manage_namespaces import get_security_namespace
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_orgs(ctx: SourceContext, org_name: str):
+def fetch_orgs(ctx, org_name: str):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching orgs...")
@@ -30,7 +30,7 @@ def fetch_orgs(ctx: SourceContext, org_name: str):
         })
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, org_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, org_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.org_permissions.setdefault(descriptor,{})[org_id] = {
@@ -38,7 +38,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, org_id: str, or
         }
 
 
-def fetch_org_permissions(ctx: SourceContext):
+def fetch_org_permissions(ctx):
     ns = get_security_namespace(ctx,"Collection")
 
     info("[+] Fetching orgs permissions...")

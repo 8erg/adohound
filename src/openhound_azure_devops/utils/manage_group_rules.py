@@ -2,7 +2,7 @@ from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_group_rules(ctx: SourceContext):
+def fetch_group_rules(ctx):
     paginator = ContinuationTokenPaginator()
     
     try:

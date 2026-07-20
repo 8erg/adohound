@@ -2,7 +2,7 @@ from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_security_namespaces(ctx: SourceContext):
+def fetch_security_namespaces(ctx):
     paginator = ContinuationTokenPaginator()
     
     try:
@@ -19,7 +19,7 @@ def fetch_security_namespaces(ctx: SourceContext):
         info(e)
 
 
-def get_security_namespace(ctx: SourceContext, name: str):
+def get_security_namespace(ctx, name: str):
     for ns in ctx.namespaces:
         if ns["name"] == name:
             return ns

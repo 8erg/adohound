@@ -6,7 +6,7 @@ from continuation_token_paginator import ContinuationTokenPaginator
 import urllib.parse
 
 
-def fetch_variable_groups(ctx: SourceContext):
+def fetch_variable_groups(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching variable groups...")
@@ -29,17 +29,15 @@ def fetch_variable_groups(ctx: SourceContext):
             info(e)
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, vg_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        print(descriptor)
-        info(effective_allows)
         ctx.vg_permissions.setdefault(descriptor,{})[vg_id] = {
             "effective_allows": effective_allows
         }
 
 
-def fetch_vg_permissions(ctx: SourceContext):
+def fetch_vg_permissions(ctx):
     ns = get_security_namespace(ctx,"Library")
 
     info("[+] Fetching variable groups permissions...")

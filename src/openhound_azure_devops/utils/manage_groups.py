@@ -8,7 +8,7 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 
 
-def fetch_groups(ctx: SourceContext):
+def fetch_groups(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching groups...")
@@ -31,7 +31,7 @@ def fetch_groups(ctx: SourceContext):
         info(e)
 
 
-def get_group_identity(ctx: SourceContext, group:dict,query:str):
+def get_group_identity(ctx, group:dict,query:str):
     try:
         for identities in ctx.graph_client.paginate(
             f"/{group["org_name"]}/_apis/identities?searchFilter=General&filterValue={group["principalName"]}&queryMembership={query}&api-version=7.1"
@@ -44,7 +44,7 @@ def get_group_identity(ctx: SourceContext, group:dict,query:str):
         info(e)
 
 
-def get_user_members_ids(ctx: SourceContext, identity: dict):
+def get_user_members_ids(ctx, identity: dict):
     user_members_ids = []
 
     for member in identity["members"]:
@@ -55,7 +55,7 @@ def get_user_members_ids(ctx: SourceContext, identity: dict):
     return user_members_ids
 
 
-def get_sps_members_ids(ctx: SourceContext, identity: dict):
+def get_sps_members_ids(ctx, identity: dict):
     sp_members_ids = []
 
     for member in identity["members"]:
@@ -77,7 +77,7 @@ def get_group_members_ids(ctx:SourceContext, identity: dict):
     return group_members_ids
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, group_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, group_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.group_permissions.setdefault(descriptor,{})[group_id] = {
@@ -85,7 +85,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, group_id: str, 
         }
 
 
-def fetch_group_permissions(ctx: SourceContext):
+def fetch_group_permissions(ctx):
     identity_ns = get_security_namespace(ctx,"Identity")
 
     info("[+] Fetching groups permissions...")

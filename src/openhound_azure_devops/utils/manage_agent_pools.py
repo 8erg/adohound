@@ -7,7 +7,7 @@ from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_agent_pools(ctx: SourceContext):
+def fetch_agent_pools(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching agent pools...")
