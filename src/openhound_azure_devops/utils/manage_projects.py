@@ -25,10 +25,15 @@ def fetch_projects(ctx):
         info(e)
 
 
-def get_project_node_id(projects: list, id: str):
+def get_list_project_ids(projects: list, listProjRef: list):
+    project_ids = []
+    
     for project in projects:
-        if project["id"] == id:
-            return project["node_id"]
+        for projRef in listProjRef:
+            if project["id"] == projRef["projectReference"]["id"]:
+                project_ids.append(project["node_id"])
+
+    return project_ids
 
 
 def get_pipelines_for_project(pipelines: list):

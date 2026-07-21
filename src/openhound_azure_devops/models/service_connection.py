@@ -24,7 +24,7 @@ class ADOServiceConnectionProperties(ADONodeProperties):
         properties=ADOServiceConnectionProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CONTAINS, description="Project contains service connection"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE, description="Project can use service connection"),
         EdgeDef(start=nk.ADO_SERVICE_CONNECTION, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service Connection is linked to an azure service principal")
     ],
 )
@@ -35,9 +35,9 @@ class ADOServiceConnection(BaseAsset):
     org_name: str
     creation_date: str
     is_disabled: str
-    project_id: str = ""
     sp_id: str = ""
     auth_scheme: str
+    project_ids: list [str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -55,19 +55,19 @@ class ADOServiceConnection(BaseAsset):
 
     @property
     def edges(self):
-
-        #if sp_id:
-        #    yield Edge(
-        #        properties=ADOEdgeProperties(),
-        #        kind=ek.LINKED_TO,
-        #        start=EdgePath(value=self.as_node.id, match_by="id"),
-        #        end=ConditionalEdgePath(
-        #            kind=nk.AZ_SERVICE_PRINCIPAL,
-        #            property_matchers=[PropertyMatch(key="id", value=self.sp_id)]
-        #        )
-        #    )
-        yield Edge(properties=ADOEdgeProperties(), 
-            kind=ek.CONTAINS,
-            start=EdgePath(value=self.project_id, match_by="id"),
-            end=EdgePath(value=self.as_node.id, match_by="id"),
-        )
+        if self.sp_id:
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=ConditionalEdgePath(
+                    kind=nk.AZ_SERVICE_PRINCIPAL,
+                    property_matchers=[PropertyMatch(key="app_id", value=self.sp_id)]
+                )
+            )
+        for project_id in self.project_ids:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CAN_USE,
+                start=EdgePath(value=project_id, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )

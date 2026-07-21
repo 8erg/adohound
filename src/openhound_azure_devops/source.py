@@ -72,13 +72,13 @@ def fetch(ctx: SourceContext, org_name: str):
         ctx.org_name = org["AccountName"]
         ctx.org_id = org["node_id"]
         
-        #fetch_users(ctx)
-        #fetch_service_principals(ctx)
-        #fetch_groups(ctx)
-        #fetch_group_rules(ctx)
-        #fetch_teams(ctx)
-        #fetch_projects(ctx)
-        #fetch_pipelines(ctx)
+        fetch_users(ctx)
+        fetch_service_principals(ctx)
+        fetch_groups(ctx)
+        fetch_group_rules(ctx)
+        fetch_teams(ctx)
+        fetch_projects(ctx)
+        fetch_pipelines(ctx)
         #fetch_agent_pools(ctx)
         fetch_variable_groups(ctx)
         fetch_service_connections(ctx)
@@ -254,15 +254,23 @@ def get_var_groups(ctx: SourceContext):
 @app.resource(name="service_connections", parallelized=True, columns=ADOServiceConnection)
 def get_service_connections(ctx: SourceContext):
     for sc in ctx.scs:
+        sp_id = ""
+        auth = sc["authorization"]
+        auth_scheme = auth["scheme"]
+
+        if auth_scheme == "WorkloadIdentityFederation":
+            sp_id = auth["parameters"]["ServicePrincipalId"]
+        
         yield {
             "id": sc["node_id"],
             "name": sc["name"],
-            "org_name": sc["org_name"],
             "sc_type": sc["type"],
-            "auth_scheme": sc["authorization"]["scheme"],
+            "org_name": sc["org_name"],
+            "auth_scheme": auth_scheme,
             "creation_date" : sc["creationDate"],
             "is_disabled" : str(sc["isDisabled"]),
-            "project_id" : get_project_node_id(ctx.projects,sc["serviceEndpointProjectReferences"][0]["projectReference"]["id"]),
+            "sp_id" : sp_id,
+            "project_ids" : get_list_project_ids(ctx.projects,sc["serviceEndpointProjectReferences"]),
         }
 
 
