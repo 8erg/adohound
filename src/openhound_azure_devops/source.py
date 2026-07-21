@@ -77,18 +77,18 @@ def fetch(ctx: SourceContext, org_name: str):
         #fetch_groups(ctx)
         #fetch_group_rules(ctx)
         #fetch_teams(ctx)
-        fetch_projects(ctx)
+        #fetch_projects(ctx)
         #fetch_pipelines(ctx)
         #fetch_agent_pools(ctx)
         fetch_variable_groups(ctx)
-        #fetch_service_connections(ctx)
+        fetch_service_connections(ctx)
         fetch_security_namespaces(ctx)
-        #fetch_org_permissions(ctx)
-        #fetch_project_permissions(ctx)     
-        #fetch_group_permissions(ctx)
-        #fetch_pipeline_permissions(ctx)
+        fetch_org_permissions(ctx)
+        fetch_project_permissions(ctx)     
+        fetch_group_permissions(ctx)
+        fetch_pipeline_permissions(ctx)
         fetch_vg_permissions(ctx)
-        #fetch_sc_permissions(ctx)
+        fetch_sc_permissions(ctx)
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -120,14 +120,14 @@ def get_users(ctx: SourceContext):
             "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
             "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
             "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
-            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{}),
+            "vg_permissions" : ctx.vg_permissions.get(identity["descriptor"],{})
         }
 
 
 @app.resource(name="service_principals", parallelized=True, columns=ADOServicePrincipal)
 def get_sps(ctx: SourceContext):
     for sp in ctx.sps:
-        principal_name = sp["principalName"]
         identity = sp["identity"]
         
         yield {
@@ -143,7 +143,8 @@ def get_sps(ctx: SourceContext):
             "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
             "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
             "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
-            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{}),
+            "vg_permissions" : ctx.vg_permissions.get(identity["descriptor"],{})
         }
 
 
@@ -180,7 +181,8 @@ def get_groups(ctx: SourceContext):
             "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
             "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
             "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
-            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{})
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{}),
+            "vg_permissions" : ctx.vg_permissions.get(identity["descriptor"],{})
         }
 
 
@@ -314,13 +316,13 @@ def source(
     fetch(ctx, org_name)
 
     return (
-        #get_organizations(ctx),
-        #get_users(ctx),
-        #get_sps(ctx),
-        #get_groups(ctx),
+        get_organizations(ctx),
+        get_users(ctx),
+        get_sps(ctx),
+        get_groups(ctx),
         get_projects(ctx),
-        #get_pipelines(ctx),
+        get_pipelines(ctx),
         get_var_groups(ctx),
-        #get_service_connections(ctx),
+        get_service_connections(ctx),
         #get_agent_pools(ctx)
     )

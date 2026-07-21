@@ -66,7 +66,7 @@ def get_sps_members_ids(ctx, identity: dict):
     return sp_members_ids
 
 
-def get_group_members_ids(ctx:SourceContext, identity: dict):
+def get_group_members_ids(ctx, identity: dict):
     group_members_ids = []
 
     for member in identity["members"]:

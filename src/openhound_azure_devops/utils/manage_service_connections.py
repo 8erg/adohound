@@ -6,7 +6,7 @@ from util import generate_node_id, decode_permissions
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_service_connections(ctx: SourceContext):
+def fetch_service_connections(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching service connections...")
@@ -28,7 +28,7 @@ def fetch_service_connections(ctx: SourceContext):
             info(e)
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         info(effective_allows)
@@ -37,7 +37,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: st
         #}
 
 
-def fetch_sc_permissions(ctx: SourceContext):
+def fetch_sc_permissions(ctx):
     ns = get_security_namespace(ctx,"ServiceEndpoints")
 
     for sc in ctx.scs:

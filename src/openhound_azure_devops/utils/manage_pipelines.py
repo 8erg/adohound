@@ -5,7 +5,7 @@ from continuation_token_paginator import ContinuationTokenPaginator
 from debugging import info_json,info
 
 
-def fetch_pipelines(ctx: SourceContext):
+def fetch_pipelines(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching pipelines...")
@@ -26,7 +26,7 @@ def fetch_pipelines(ctx: SourceContext):
             info(e)
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.pipeline_permissions.setdefault(descriptor,{})[pipeline_id] = {
@@ -34,7 +34,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, pipeline_id: st
         }
 
 
-def fetch_pipeline_permissions(ctx: SourceContext):
+def fetch_pipeline_permissions(ctx):
     ns = get_security_namespace(ctx,"Build")
 
     info("[+] Fetching pipelines permissions...")

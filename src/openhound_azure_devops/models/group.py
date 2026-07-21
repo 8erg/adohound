@@ -52,6 +52,9 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_ADMINISTER_BUILD_PERMISSIONS, description="Group can administer pipeline permissions"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_QUEUE_BUILDS, description="Group can queue pipelines"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_BYPASS_BUILD_POLICY, description="Group can bypass pipeline policies"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.ADMINISTER_LIBRARY_ITEM, description="Group can administer variable group"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.USE_LIBRARY_ITEM, description="Group can use variable group"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.VIEW_LIBRARY_ITEM, description="Group can view variable group"),
     ],
 )
 class ADOGroup(BaseAsset):
@@ -73,6 +76,7 @@ class ADOGroup(BaseAsset):
     project_permissions: dict = {}
     group_permissions: dict = {}
     pipeline_permissions: dict = {}
+    vg_permissions: dict = {}
 
     @property
     def as_node(self) -> ADONode:

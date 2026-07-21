@@ -3,7 +3,7 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 PAGINATOR = ContinuationTokenPaginator()
 
-def fetch_teams(ctx: SourceContext):
+def fetch_teams(ctx):
     try:
         for teams in ctx.client.paginate(
             f"/{ctx.org_name}/_apis/teams?$expand=identity",
@@ -28,7 +28,7 @@ def set_descriptor_for_team(groups: [], team: dict):
             team["descriptor"] = group["descriptor"]
 
 
-def get_team_members(ctx: SourceContext, team: dict):
+def get_team_members(ctx, team: dict):
     team_members = []
     
     try:

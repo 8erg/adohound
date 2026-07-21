@@ -16,7 +16,7 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 PAGINATOR = ContinuationTokenPaginator()
 
-def fetch_users(ctx: SourceContext):
+def fetch_users(ctx):
     info("[+] Fetching users...")
     try:
         for users in ctx.graph_client.paginate(
@@ -36,8 +36,8 @@ def fetch_users(ctx: SourceContext):
         info(e)
 
 
-def fetch_service_principals(ctx: SourceContext):
-    info("[+] Fetching users permissions...")
+def fetch_service_principals(ctx):
+    info("[+] Fetching service principals...")
 
     try:
         for sps in ctx.graph_client.paginate(
@@ -57,7 +57,7 @@ def fetch_service_principals(ctx: SourceContext):
         info(e)
 
 
-def get_user_identity(ctx: SourceContext, user: dict, query:str):
+def get_user_identity(ctx, user: dict, query:str):
     try:
         for identities in ctx.graph_client.paginate(
             f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1"
@@ -70,7 +70,7 @@ def get_user_identity(ctx: SourceContext, user: dict, query:str):
         info(e)
 
 
-def get_user_identity_by_descriptor(ctx: SourceContext, descriptor: str,org_name:str):
+def get_user_identity_by_descriptor(ctx, descriptor: str,org_name:str):
     try:
         for identity in ctx.graph_client.paginate(
             f"/{org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",

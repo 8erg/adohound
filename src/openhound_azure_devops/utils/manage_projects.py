@@ -4,7 +4,7 @@ from util import decode_permissions, generate_node_id
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_projects(ctx: SourceContext):
+def fetch_projects(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching projects...")
@@ -49,7 +49,7 @@ def get_var_groups_for_project(var_groups: list):
     return var_groups_ids
 
 
-def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, project_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, project_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.project_permissions.setdefault(descriptor,{})[project_id] = {
@@ -57,7 +57,7 @@ def convert_permissions(ctx: SourceContext, acl: dict, ns: dict, project_id: str
         }
 
 
-def fetch_project_permissions(ctx: SourceContext):
+def fetch_project_permissions(ctx):
     project_ns = get_security_namespace(ctx,"Project")
 
     info("[+] Fetching project permissions...")

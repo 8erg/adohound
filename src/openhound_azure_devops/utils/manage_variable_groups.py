@@ -32,6 +32,7 @@ def fetch_variable_groups(ctx):
 def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str, org_name: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
+        info(effective_allows)
         ctx.vg_permissions.setdefault(descriptor,{})[vg_id] = {
             "effective_allows": effective_allows
         }
