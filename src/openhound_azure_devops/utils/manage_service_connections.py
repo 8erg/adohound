@@ -1,32 +1,66 @@
 import os
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from dlt.sources.rest_api import RESTClient
+
 from debugging import info_json,info
 from manage_namespaces import get_security_namespace
 from util import generate_node_id, decode_permissions
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_service_connections(ctx):
-    paginator = ContinuationTokenPaginator()
-    
-    info("[+] Fetching service connections...")
+_thread_local = threading.local()
 
-    for project in ctx.projects:
+
+def _thread_client(ctx):
+    if not hasattr(_thread_local, "client"):
+        _thread_local.client = RESTClient(
+            base_url=ctx.client.base_url,
+            headers=dict(ctx.client.headers or {}),
+            auth=ctx.client.auth,
+        )
+    return _thread_local.client
+
+
+def fetch_service_connections(ctx):
+    info("[+] Fetching service connections...")
+    futures = []
+    lock = threading.Lock()
+
+    def _enrich(project):
+        client = _thread_client(ctx)
+        paginator = ContinuationTokenPaginator()
+        scs = []
         try:
-            for service_connections in ctx.client.paginate(
+            for service_connections in client.paginate(
                 f"/{ctx.org_name}/{project.get("id")}/_apis/serviceendpoint/endpoints",
                 paginator=paginator
             ):
                 for sc in service_connections:
                     sc["org_name"] = ctx.org_name
                     sc["node_id"] = generate_node_id(sc["id"], ctx.org_name + "SC")
-                
                     info_json(sc)
-                    ctx.scs.append(sc)
+                    scs.append(sc)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)
+        return scs
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        for project in ctx.projects:
+            futures.append(pool.submit(_enrich, project))
+
+        for future in as_completed(futures):
+            try:
+                scs = future.result()
+                if scs:
+                    with lock:
+                        ctx.scs.extend(scs)
+            except Exception as e:
+                info(f"fetch_service_connections enrich error: {e}")
 
 
 def get_service_connection_by_id(scs: list,id :str):

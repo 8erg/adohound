@@ -1,5 +1,10 @@
 import os
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from dlt.sources.rest_api import RESTClient
+
 from manage_namespaces import get_security_namespace
 
 from util import decode_permissions, generate_node_id
@@ -7,23 +12,50 @@ from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
+_thread_local = threading.local()
+
+
+def _thread_graph_client(ctx):
+    if not hasattr(_thread_local, "client"):
+        _thread_local.client = RESTClient(
+            base_url=ctx.graph_client.base_url,
+            headers=dict(ctx.graph_client.headers or {}),
+            auth=ctx.graph_client.auth,
+        )
+    return _thread_local.client
+
+
+def _enrich_group(ctx, group):
+    thread_ctx = type("_Ctx", (), {})()
+    thread_ctx.org_name = ctx.org_name
+    thread_ctx.graph_client = _thread_graph_client(ctx)
+    get_group_identity(thread_ctx, group, "expanded")
+    return group
+
 
 def fetch_groups(ctx):
-    paginator = ContinuationTokenPaginator()
-    
     info("[+] Fetching groups...")
-    
-    try:
-        for groups in ctx.graph_client.paginate(
-            f"/{ctx.org_name}/_apis/graph/groups",
-            paginator=paginator
-        ):
-            for group in groups:
-                group["org_name"] = ctx.org_name
-                group["node_id"] = generate_node_id(group.get("originId"),ctx.org_name + "GROUP")
+    futures = []
+    lock = threading.Lock()
 
-                get_group_identity(ctx,group,"expanded")
-                ctx.groups.append(group)
+    try:
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            for groups in ctx.graph_client.paginate(
+                f"/{ctx.org_name}/_apis/graph/groups",
+                paginator=ContinuationTokenPaginator()
+            ):
+                for group in groups:
+                    group["org_name"] = ctx.org_name
+                    group["node_id"] = generate_node_id(group.get("originId"),ctx.org_name + "GROUP")
+                    futures.append(pool.submit(_enrich_group, ctx, group))
+
+            for future in as_completed(futures):
+                try:
+                    group = future.result()
+                    with lock:
+                        ctx.groups.append(group)
+                except Exception as e:
+                    info(f"fetch_groups enrich error: {e}")
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_groups {ctx.org_name}: HTTP {status}")

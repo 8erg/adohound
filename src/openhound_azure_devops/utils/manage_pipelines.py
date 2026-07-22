@@ -1,3 +1,8 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from dlt.sources.rest_api import RESTClient
+
 from util import generate_node_id, decode_permissions
 from manage_namespaces import get_security_namespace
 from continuation_token_paginator import ContinuationTokenPaginator
@@ -5,25 +10,55 @@ from continuation_token_paginator import ContinuationTokenPaginator
 from debugging import info_json,info
 
 
+_thread_local = threading.local()
+
+
+def _thread_client(ctx):
+    if not hasattr(_thread_local, "client"):
+        _thread_local.client = RESTClient(
+            base_url=ctx.client.base_url,
+            headers=dict(ctx.client.headers or {}),
+            auth=ctx.client.auth,
+        )
+    return _thread_local.client
+
+
 def fetch_pipelines(ctx):
-    paginator = ContinuationTokenPaginator()
-    
     info("[+] Fetching pipelines...")
-    
-    for project in ctx.projects:
+    futures = []
+    lock = threading.Lock()
+
+    def _enrich(project):
+        client = _thread_client(ctx)
+        paginator = ContinuationTokenPaginator()
+        pipelines = []
         try:
-            for pipelines in ctx.client.paginate(
-                f"{ctx.org_name}/{project["id"]}/_apis/build/definitions",
+            for pipelines_page in client.paginate(
+                f"{ctx.org_name}/{project['id']}/_apis/build/definitions",
                 paginator=paginator
             ):
-                for pipeline in pipelines:
+                for pipeline in pipelines_page:
                     pipeline["node_id"] = generate_node_id(pipeline["id"], ctx.org_name + "PIPELINE")
                     pipeline["org_name"] = ctx.org_name
-                    ctx.pipelines.setdefault(project["id"], []).append(pipeline)
+                    pipelines.append(pipeline)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_pipelines {ctx.org_name}/{project['id']}: HTTP {status}")
             info(e)
+        return project["id"], pipelines
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        for project in ctx.projects:
+            futures.append(pool.submit(_enrich, project))
+
+        for future in as_completed(futures):
+            try:
+                project_id, pipelines = future.result()
+                if pipelines:
+                    with lock:
+                        ctx.pipelines.setdefault(project_id, []).extend(pipelines)
+            except Exception as e:
+                info(f"fetch_pipelines enrich error: {e}")
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str):

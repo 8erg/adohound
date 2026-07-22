@@ -1,7 +1,11 @@
 import os
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+from dlt.sources.rest_api import RESTClient
 
 from debugging import info_json,info
 from util import generate_node_id
@@ -15,20 +19,50 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 
 PAGINATOR = ContinuationTokenPaginator()
+_thread_local = threading.local()
+
+
+def _thread_graph_client(ctx):
+    if not hasattr(_thread_local, "client"):
+        _thread_local.client = RESTClient(
+            base_url=ctx.graph_client.base_url,
+            headers=dict(ctx.graph_client.headers or {}),
+            auth=ctx.graph_client.auth,
+        )
+    return _thread_local.client
+
+
+def _enrich(ctx, user):
+    thread_ctx = type("_Ctx", (), {})()
+    thread_ctx.org_name = ctx.org_name
+    thread_ctx.graph_client = _thread_graph_client(ctx)
+    get_user_identity(thread_ctx, user, "expanded")
+    return user
+
 
 def fetch_users(ctx):
     info("[+] Fetching users...")
-    try:
-        for users in ctx.graph_client.paginate(
-            f"/{ctx.org_name}/_apis/graph/users",
-            paginator=PAGINATOR,
-        ):
-            for user in users:
-                user["org_name"] = ctx.org_name
-                user["node_id"] = generate_node_id(user.get("originId"), ctx.org_name + "USER")
+    futures = []
+    lock = threading.Lock()
 
-                get_user_identity(ctx,user,"expanded")
-                ctx.users.append(user)
+    try:
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            for users in ctx.graph_client.paginate(
+                f"/{ctx.org_name}/_apis/graph/users",
+                paginator=PAGINATOR,
+            ):
+                for user in users:
+                    user["org_name"] = ctx.org_name
+                    user["node_id"] = generate_node_id(user.get("originId"), ctx.org_name + "USER")
+                    futures.append(pool.submit(_enrich, ctx, user))
+
+            for future in as_completed(futures):
+                try:
+                    user = future.result()
+                    with lock:
+                        ctx.users.append(user)
+                except Exception as e:
+                    info(f"fetch_users enrich error: {e}")
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_users {ctx.org_name}: HTTP {status}")
@@ -37,18 +71,27 @@ def fetch_users(ctx):
 
 def fetch_service_principals(ctx):
     info("[+] Fetching service principals...")
+    futures = []
+    lock = threading.Lock()
 
     try:
-        for sps in ctx.graph_client.paginate(
-            f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1",
-            paginator=PAGINATOR
-        ):
-            for sp in sps:
-                sp["org_name"] = ctx.org_name
-                sp["node_id"] = generate_node_id(sp.get("originId"),ctx.org_name + "SP")
-                
-                get_user_identity(ctx,sp,"expanded")
-                ctx.sps.append(sp)
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            for sps in ctx.graph_client.paginate(
+                f"/{ctx.org_name}/_apis/graph/serviceprincipals?api-version=7.1-preview.1",
+                paginator=PAGINATOR
+            ):
+                for sp in sps:
+                    sp["org_name"] = ctx.org_name
+                    sp["node_id"] = generate_node_id(sp.get("originId"),ctx.org_name + "SP")
+                    futures.append(pool.submit(_enrich, ctx, sp))
+
+            for future in as_completed(futures):
+                try:
+                    sp = future.result()
+                    with lock:
+                        ctx.sps.append(sp)
+                except Exception as e:
+                    info(f"fetch_service_principals enrich error: {e}")
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
         info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
