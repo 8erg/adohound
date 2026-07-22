@@ -43,9 +43,9 @@ def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str, org_name: st
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         info(effective_allows)
-        #ctx.pipeline_permissions.setdefault(descriptor,{})[pipeline_id] = {
-        #    "effective_allows": effective_allows
-        #}
+        ctx.sc_permissions.setdefault(descriptor,{})[pipeline_id] = {
+            "effective_allows": effective_allows
+        }
 
 
 def fetch_sc_permissions(ctx):

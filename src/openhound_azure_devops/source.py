@@ -236,7 +236,6 @@ def get_agent_pools(ctx: SourceContext):
 @app.resource(name="variable_groups", parallelized=True, max_table_nesting=1,columns=ADOVariableGroup)
 def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
-        info(var_group_list)
         for var_group in var_group_list:
             yield {
                 "id": var_group.get("node_id"),

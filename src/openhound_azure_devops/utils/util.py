@@ -41,7 +41,11 @@ def map_permissions_to_edges(permission: str):
         "Queue Builds" : CAN_QUEUE_BUILDS,
         "Edit build pipeline" : CAN_EDIT_BUILD_DEFINITION,
         "Administer build permissions" : CAN_ADMINISTER_BUILD_PERMISSIONS,
-        "Override check-in validation by build" : CAN_BYPASS_BUILD_POLICY
+        "Override check-in validation by build" : CAN_BYPASS_BUILD_POLICY,
+        "View library item" : VIEW_LIBRARY_ITEM,
+        "Administer library item" : ADMINISTER_LIBRARY_ITEM,
+        "Use library item" : USE_LIBRARY_ITEM
+
     }
     return mapping.get(permission,"")
     

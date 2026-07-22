@@ -25,7 +25,7 @@ class ADOServiceConnectionProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE, description="Project can use service connection"),
-        EdgeDef(start=nk.ADO_SERVICE_CONNECTION, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service Connection is linked to an azure service principal")
+        EdgeDef(start=nk.ADO_SERVICE_CONNECTION, end=nk.AZ_APP, kind=ek.LINKED_TO, description="Service Connection is linked to an azure service principal")
     ],
 )
 class ADOServiceConnection(BaseAsset):
@@ -60,10 +60,7 @@ class ADOServiceConnection(BaseAsset):
                 properties=ADOEdgeProperties(),
                 kind=ek.LINKED_TO,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=ConditionalEdgePath(
-                    kind=nk.AZ_SERVICE_PRINCIPAL,
-                    property_matchers=[PropertyMatch(key="app_id", value=self.sp_id)]
-                )
+                end=EdgePath(value=self.sp_id, match_by="id")
             )
         for project_id in self.project_ids:
             yield Edge(properties=ADOEdgeProperties(), 
