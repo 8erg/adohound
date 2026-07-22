@@ -232,7 +232,7 @@ def get_agent_pools(ctx: SourceContext):
         }
 
 
-@app.resource(name="variable_groups", parallelized=True, columns=ADOVariableGroup)
+@app.resource(name="variable_groups", parallelized=True, max_table_nesting=1,columns=ADOVariableGroup)
 def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
         info(var_group_list)
@@ -244,7 +244,7 @@ def get_var_groups(ctx: SourceContext):
                 "description": var_group.get("description",""),
                 "created_on": var_group.get("createdOn"),
                 "modified_on" : var_group.get("modifiedOn",""),
-                #"variables" : var_group.get("variables"],
+                "variables" : var_group.get("variables"),
                 "variable_type": var_group.get("type","")
             }
 

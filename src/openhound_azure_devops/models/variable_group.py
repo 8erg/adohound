@@ -14,7 +14,7 @@ class ADOVariableGroupProperties(ADONodeProperties):
     created_on: str
     modified_on: str
     variable_type: str
-    #variables: list[str]
+    #variables: str
 
 
 @app.asset(
@@ -33,7 +33,7 @@ class ADOVariableGroup(BaseAsset):
     created_on: str
     modified_on: str
     variable_type: str
-    #variables: str
+    variables: dict
 
     @property
     def as_node(self) -> ADONode:
