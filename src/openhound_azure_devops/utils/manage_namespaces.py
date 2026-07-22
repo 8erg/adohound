@@ -16,8 +16,9 @@ def fetch_security_namespaces(ctx):
                 ns["org_name"] = ctx.org_name
                 ctx.namespaces.append(ns)
     except Exception as e:
-        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"fetch_security_namespaces {ctx.org_name}: HTTP {status}")
+        if e != None:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_security_namespaces {ctx.org_name}: HTTP {status}")
         info(e)
 
 

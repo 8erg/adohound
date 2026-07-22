@@ -22,8 +22,9 @@ def fetch_agent_pools(ctx):
                 ap["node_id"] = generate_node_id(ap.get("id"),ctx.org_name + "AP")
                 ctx.agent_pools.append(ap)
     except Exception as e:
-        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
+        if e != None:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
         info(e)
 
 

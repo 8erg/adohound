@@ -19,8 +19,9 @@ def fetch_orgs(ctx):
                     org["node_id"] =  generate_node_id(org["AccountName"], "ORG")
                     ctx.orgs.append(org)
         except Exception as e:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-            info(f"fetch_orgs: HTTP {status}")
+            if e != None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_orgs: HTTP {status}")
             info(e)
     else:
         ctx.orgs.append({
@@ -55,7 +56,8 @@ def fetch_org_permissions(ctx):
                 for acl in acls:
                     convert_permissions(ctx, acl,ns, org_id, org_name)
         except Exception as e:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-            info(f"fetch_org_permissions {org_name}: HTTP {status}")
+            if e != None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_org_permissions {org_name}: HTTP {status}")
             info(e)
 

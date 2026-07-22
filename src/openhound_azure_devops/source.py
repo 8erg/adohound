@@ -76,8 +76,6 @@ def fetch(ctx: SourceContext, org_name: str):
         fetch_users(ctx)
         fetch_service_principals(ctx)
         fetch_groups(ctx)
-        fetch_group_rules(ctx)
-        fetch_teams(ctx)
         fetch_projects(ctx)
         fetch_pipelines(ctx)
         #fetch_agent_pools(ctx)
@@ -151,6 +149,9 @@ def get_sps(ctx: SourceContext):
 
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
+    fetch_group_rules(ctx)
+    fetch_teams(ctx)
+    
     for group in ctx.groups:
         if is_team(ctx.teams,group):
             group["type"] = "TEAM"

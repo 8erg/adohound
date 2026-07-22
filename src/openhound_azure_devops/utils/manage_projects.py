@@ -19,8 +19,9 @@ def fetch_projects(ctx):
                 project["node_id"] = generate_node_id(project.get("id"), ctx.org_name + "PROJECT")
                 ctx.projects.append(project)
     except Exception as e:
-        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"fetch_projects {ctx.org_name}: HTTP {status}")
+        if e != None:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_projects {ctx.org_name}: HTTP {status}")
         info(e)
 
 
@@ -77,7 +78,8 @@ def fetch_project_permissions(ctx):
                 for acl in acls:
                     convert_permissions(ctx, acl,project_ns, project.get("node_id"))
         except Exception as e:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-            info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
+            if e != None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
             info(e)
 

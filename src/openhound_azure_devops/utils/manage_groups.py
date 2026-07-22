@@ -57,8 +57,9 @@ def fetch_groups(ctx):
                 except Exception as e:
                     info(f"fetch_groups enrich error: {e}")
     except Exception as e:
-        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"fetch_groups {ctx.org_name}: HTTP {status}")
+        if e != None:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"fetch_groups {ctx.org_name}: HTTP {status}")
         info(e)
 
 
@@ -72,8 +73,9 @@ def get_group_identity(ctx, group:dict,query:str):
             for identity in identities:
                 group["identity"] = identity
     except Exception as e:
-        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"get_group_identity {ctx.org_name}/{principal_name}: HTTP {status}")
+        if e != None:
+            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            info(f"get_group_identity {ctx.org_name}/{principal_name}: HTTP {status}")
         info(e)
 
 

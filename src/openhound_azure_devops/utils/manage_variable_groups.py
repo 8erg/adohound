@@ -25,42 +25,27 @@ def _thread_client(ctx):
 
 
 def fetch_variable_groups(ctx):
+    paginator = ContinuationTokenPaginator()
+    
     info("[+] Fetching variable groups...")
-    futures = []
-    lock = threading.Lock()
-
-    def _enrich(project):
-        client = _thread_client(ctx)
-        paginator = ContinuationTokenPaginator()
-        var_groups = []
-        project_id = project.get("id")
+    
+    for project in ctx.projects:
         try:
-            for var_groups_page in client.paginate(
+            project_id = project.get("id")
+            
+            for var_groups in ctx.client.paginate(
                 f"{ctx.org_name}/{project_id}/_apis/distributedtask/variablegroups",
                 paginator=paginator
             ):
-                for var_group in var_groups_page:
+                for var_group in var_groups:
                     var_group["node_id"] = generate_node_id(var_group.get("id"),ctx.org_name + "VARIABLEGROUP")
                     var_group["org_name"] = ctx.org_name
-                    var_groups.append(var_group)
+                    ctx.var_groups.setdefault(project_id, []).append(var_group)
         except Exception as e:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-            info(f"fetch_variable_groups {ctx.org_name}/{project_id}: HTTP {status}")
+            if e != None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_variable_groups {ctx.org_name}/{project_id}: HTTP {status}")
             info(e)
-        return project_id, var_groups
-
-    with ThreadPoolExecutor(max_workers=10) as pool:
-        for project in ctx.projects:
-            futures.append(pool.submit(_enrich, project))
-
-        for future in as_completed(futures):
-            try:
-                project_id, var_groups = future.result()
-                if var_groups:
-                    with lock:
-                        ctx.var_groups.setdefault(project_id, []).extend(var_groups)
-            except Exception as e:
-                info(f"fetch_variable_groups enrich error: {e}")
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str):
@@ -87,6 +72,7 @@ def fetch_vg_permissions(ctx):
                     for acl in acls:
                         convert_permissions(ctx, acl,ns, vg.get("node_id"))
             except Exception as e:
-                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
+                if e != None:
+                    status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                    info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
                 info(e)
