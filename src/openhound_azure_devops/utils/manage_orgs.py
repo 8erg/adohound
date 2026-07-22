@@ -4,12 +4,12 @@ from manage_namespaces import get_security_namespace
 from continuation_token_paginator import ContinuationTokenPaginator
 
 
-def fetch_orgs(ctx, org_name: str):
+def fetch_orgs(ctx):
     paginator = ContinuationTokenPaginator()
     
     info("[+] Fetching orgs...")
     
-    if not org_name:
+    if not ctx.org_name:
         try:
             for orgs in ctx.org_management_client.paginate(
                 f"/_apis/accounts",
@@ -24,9 +24,9 @@ def fetch_orgs(ctx, org_name: str):
             info(e)
     else:
         ctx.orgs.append({
-            "node_id" : generate_node_id(org_name, "ORG"),
+            "node_id" : generate_node_id(ctx.org_name, "ORG"),
             "AccountId" : "",
-            "AccountName": org_name
+            "AccountName": ctx.org_name
         })
 
 

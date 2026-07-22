@@ -50,6 +50,7 @@ class SourceContext:
     users: list
     sps: list
     scs: list
+    org_name: str
     groups: list
     group_rules: list
     teams: list
@@ -66,12 +67,12 @@ class SourceContext:
 
 
 def fetch(ctx: SourceContext, org_name: str):
-    fetch_orgs(ctx, org_name)
+    fetch_orgs(ctx)
     
     for org in ctx.orgs:
         ctx.org_name = org["AccountName"]
         ctx.org_id = org["node_id"]
-        
+
         fetch_users(ctx)
         fetch_service_principals(ctx)
         fetch_groups(ctx)
@@ -88,71 +89,69 @@ def fetch(ctx: SourceContext, org_name: str):
         fetch_group_permissions(ctx)
         fetch_pipeline_permissions(ctx)
         fetch_vg_permissions(ctx)
-        fetch_sc_permissions(ctx)
+        #fetch_sc_permissions(ctx)
+
+        
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
     for org in ctx.orgs:
         yield {
-            "id": org["node_id"],
-            "account_id" : org["AccountId"],
-            "name": org["AccountName"]
+            "id": org.get("node_id"),
+            "account_id" : org.get("AccountId"),
+            "name": org.get("AccountName")
         }
 
 
 @app.resource(name="users", parallelized=True, columns=ADOUser)
 def get_users(ctx: SourceContext):
     for user in ctx.users:
-        principal_name = user["principalName"]
-        identity = user["identity"]
+        principal_name = user.get("principalName")
+        identity = user.get("identity")
         
         yield {
-            "id": user["node_id"],
-            "org_id": user["org_id"],
-            "subject_kind" : user["subjectKind"],
-            "principal_name" : user["principalName"],
-            "display_name": user["displayName"] if is_uuid(principal_name) else principal_name,
-            "mail": user["mailAddress"],
-            "identity_descriptor" : identity["descriptor"],
-            "security_descriptor": user["descriptor"],
-            "org_name": user["org_name"],
-            "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
-            "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
-            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
-            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity["descriptor"],{})
+            "id": user.get("node_id"),
+            "subject_kind" : user.get("subjectKind", ""),
+            "principal_name" : principal_name,
+            "display_name": user.get("displayName",""),
+            "mail": user.get("mailAddress", ""),
+            "identity_descriptor" : identity.get("descriptor"),
+            "security_descriptor": user.get("descriptor"),
+            "org_name": user.get("org_name"),
+            "org_permissions" : ctx.org_permissions.get(identity.get("descriptor"),{}),
+            "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
+            "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
         }
 
 
 @app.resource(name="service_principals", parallelized=True, columns=ADOServicePrincipal)
 def get_sps(ctx: SourceContext):
     for sp in ctx.sps:
-        identity = sp["identity"]
+        identity = sp.get("identity")
         
         yield {
-            "id": sp["node_id"],
-            "org_id": sp["org_id"],
-            "app_id": sp["applicationId"],
-            "subject_kind" : sp["subjectKind"],
-            "principal_name" : sp["principalName"],
-            "display_name": sp["displayName"],
-            "identity_descriptor" : identity["descriptor"],
-            "security_descriptor": sp["descriptor"],
-            "org_name": sp["org_name"],
-            "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
-            "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
-            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
-            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity["descriptor"],{})
+            "id": sp.get("node_id"),
+            "app_id": sp.get("applicationId",""),
+            "subject_kind" : sp.get("subjectKind",""),
+            "principal_name" : sp.get("principalName"),
+            "display_name": sp.get("displayName",""),
+            "identity_descriptor" : identity.get("descriptor"),
+            "security_descriptor": sp.get("descriptor"),
+            "org_name": sp.get("org_name"),
+            "org_permissions" : ctx.org_permissions.get(identity.get("descriptor"),{}),
+            "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
+            "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
         }
 
 
 @app.resource(name="groups", parallelized=True, columns=ADOGroup)
 def get_groups(ctx: SourceContext):
     for group in ctx.groups:
-        descriptor = group["descriptor"]
-
         if is_team(ctx.teams,group):
             group["type"] = "TEAM"
         elif is_group_rule(ctx.group_rules,group):
@@ -160,44 +159,42 @@ def get_groups(ctx: SourceContext):
         else:
             group["type"] = "NORMAL"
 
-        identity = group["identity"]
-        properties = identity["properties"]
+        identity = group.get("identity")
+        properties = identity.get("properties")
 
         yield {
-            "id": group["node_id"],
-            "org_id": group["org_id"],
-            "domain": properties["Domain"]["$value"],
-            "group_type": group["type"],
-            "special_type": properties["SpecialType"]["$value"],
-            "principal_name" : group["principalName"],
-            "display_name": group["displayName"],
-            "description": group["description"],
-            "org_name": group["org_name"],
-            "identity_descriptor" : identity["descriptor"],
-            "security_descriptor": descriptor,
+            "id": group.get("node_id"),
+            "domain": properties.get("Domain","").get("$value",""),
+            "group_type": group.get("type",""),
+            "special_type": properties.get("SpecialType","").get("$value",""),
+            "principal_name" : group.get("principalName"),
+            "display_name": group.get("displayName",""),
+            "description": group.get("description",""),
+            "org_name": group.get("org_name"),
+            "identity_descriptor" : identity.get("descriptor"),
+            "security_descriptor": group.get("descriptor"),
             "sp_members_ids": get_sps_members_ids(ctx,identity),
             "user_members_ids": get_user_members_ids(ctx,identity),
             "group_members_ids": get_group_members_ids(ctx,identity),
-            "org_permissions" : ctx.org_permissions.get(identity["descriptor"],{}),
-            "group_permissions" : ctx.group_permissions.get(identity["descriptor"],{}),
-            "project_permissions" : ctx.project_permissions.get(identity["descriptor"],{}),
-            "pipeline_permissions" : ctx.pipeline_permissions.get(identity["descriptor"],{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity["descriptor"],{})
+            "org_permissions" : ctx.org_permissions.get(identity.get("descriptor"),{}),
+            "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
+            "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
+            "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
         }
 
 
 @app.resource(name="projects", parallelized=True, columns=ADOProject)
 def get_projects(ctx: SourceContext):
     for project in ctx.projects:
-        project_id = project["id"]
+        project_id = project.get("id")
         
         yield {
-            "id": project["node_id"],
-            "org_id": project["org_id"],
-            "name": project["name"],
-            "description": project["url"],
-            "visibility": project["visibility"],
-            "org_name": project["org_name"],
+            "id": project.get("node_id"),
+            "name": project.get("name"),
+            "description": project.get("url"),
+            "visibility": project.get("visibility"),
+            "org_name": project.get("org_name"),
             "pipeline_ids": get_pipelines_for_project(ctx.pipelines.get(project_id,[])),
             "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[]))
         }
@@ -208,13 +205,13 @@ def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
         for pipeline in pipeline_list:
             yield {
-                "id": pipeline["node_id"],
-                "name": pipeline["name"],
+                "id": pipeline.get("node_id"),
+                "name": pipeline.get("name"),
                 "folder": pipeline.get("url"),
-                "org_name": pipeline["org_name"],
-                "pipeline_type": pipeline["type"],
-                "queueStatus": pipeline["queueStatus"],
-                "created_date": pipeline["createdDate"],
+                "org_name": pipeline.get("org_name"),
+                "pipeline_type": pipeline.get("type",""),
+                "queueStatus": pipeline.get("queueStatus", ""),
+                "created_date": pipeline.get("createdDate"),
                 "agent_pool_names": []
             }
 
@@ -224,13 +221,13 @@ def get_agent_pools(ctx: SourceContext):
     for agent_pool in ctx.agent_pools:
         info_json(agent_pool)
         yield {
-            "id": agent_pool["node_id"],
-            "org_name": agent_pool["org_name"],
-            "name": agent_pool["name"],
-            "pool_type": agent_pool["poolType"],
-            "isHosted" : agent_pool["isHosted"],
-            "isLegacy" : agent_pool["isLegacy"],
-            "size": str(agent_pool["size"]),
+            "id": agent_pool.get("node_id"),
+            "org_name": agent_pool.get("org_name"),
+            "name": agent_pool.get("name"),
+            "pool_type": agent_pool.get("poolType",""),
+            "isHosted" : agent_pool.get("isHosted",""),
+            "isLegacy" : agent_pool.get("isLegacy",""),
+            "size": str(agent_pool.get("size","")),
             "agent_ids": [],
         }
 
@@ -238,16 +235,17 @@ def get_agent_pools(ctx: SourceContext):
 @app.resource(name="variable_groups", parallelized=True, columns=ADOVariableGroup)
 def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
+        info(var_group_list)
         for var_group in var_group_list:
             yield {
-                "id": var_group["node_id"],
-                "name": var_group["name"],
-                "org_name": var_group["org_name"],
-                "description": var_group["description"],
-                "created_on": var_group["createdOn"],
-                "modified_on" : var_group["modifiedOn"],
-                #"variables" : var_group["variables"],
-                "variable_type": var_group["type"]
+                "id": var_group.get("node_id"),
+                "name": var_group.get("name"),
+                "org_name": var_group.get("org_name"),
+                "description": var_group.get("description",""),
+                "created_on": var_group.get("createdOn"),
+                "modified_on" : var_group.get("modifiedOn",""),
+                #"variables" : var_group.get("variables"],
+                "variable_type": var_group.get("type","")
             }
 
 
@@ -255,22 +253,22 @@ def get_var_groups(ctx: SourceContext):
 def get_service_connections(ctx: SourceContext):
     for sc in ctx.scs:
         sp_id = ""
-        auth = sc["authorization"]
-        auth_scheme = auth["scheme"]
+        auth = sc.get("authorization")
+        auth_scheme = auth.get("scheme")
 
         if auth_scheme == "WorkloadIdentityFederation":
-            sp_id = auth["parameters"]["ServicePrincipalId"]
+            sp_id = auth.get("parameters").get("ServicePrincipalId")
         
         yield {
-            "id": sc["node_id"],
-            "name": sc["name"],
-            "sc_type": sc["type"],
-            "org_name": sc["org_name"],
+            "id": sc.get("node_id"),
+            "name": sc.get("name"),
+            "sc_type": sc.get("type",""),
+            "org_name": sc.get("org_name"),
             "auth_scheme": auth_scheme,
-            "creation_date" : sc["creationDate"],
-            "is_disabled" : str(sc["isDisabled"]),
+            "creation_date" : sc.get("creationDate"),
+            "is_disabled" : str(sc.get("isDisabled")),
             "sp_id" : sp_id,
-            "project_ids" : get_list_project_ids(ctx.projects,sc["serviceEndpointProjectReferences"]),
+            "project_ids" : get_list_project_ids(ctx.projects,sc.get("serviceEndpointProjectReferences",[])),
         }
 
 
@@ -302,6 +300,7 @@ def source(
             base_url=org_management_url,
             headers={"Authorization": auth_header},
         ),
+        org_name=org_name,
         orgs=[],
         users= [],
         sps=[],
@@ -326,8 +325,8 @@ def source(
     return (
         get_organizations(ctx),
         get_users(ctx),
-        get_sps(ctx),
         get_groups(ctx),
+        get_sps(ctx),
         get_projects(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),

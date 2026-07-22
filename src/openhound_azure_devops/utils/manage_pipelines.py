@@ -26,7 +26,7 @@ def fetch_pipelines(ctx):
             info(e)
 
 
-def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.pipeline_permissions.setdefault(descriptor,{})[pipeline_id] = {
@@ -41,16 +41,15 @@ def fetch_pipeline_permissions(ctx):
 
     for project_id,pipelines in ctx.pipelines.items():
         for pipeline in pipelines:
-            org_name = pipeline["org_name"]
             try:
                 for acls in ctx.client.paginate(
-                    f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-                    f"?token={project_id}/{pipeline["id"]}"
+                    f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
+                    f"?token={project_id}/{pipeline.get("id")}"
                     f"&includeExtendedInfo=true"
                 ):
                     for acl in acls:
-                        convert_permissions(ctx, acl,ns, pipeline["node_id"], org_name)
+                        convert_permissions(ctx, acl,ns, pipeline["node_id"])
             except Exception as e:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_pipeline_permissions {org_name}/{pipeline['name']}: HTTP {status}")
+                info(f"fetch_pipeline_permissions {ctx.org_name}/{pipeline.get("name")}: HTTP {status}")
                 info(e)

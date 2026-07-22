@@ -13,15 +13,15 @@ def fetch_variable_groups(ctx):
     
     for project in ctx.projects:
         try:
-            project_id = project["id"]
+            project_id = project.get("id")
+            
             for var_groups in ctx.client.paginate(
                 f"{ctx.org_name}/{project_id}/_apis/distributedtask/variablegroups",
                 paginator=paginator
             ):
                 for var_group in var_groups:
-                    var_group["node_id"] = generate_node_id(var_group["id"],ctx.org_id + "VARIABLEGROUP")
+                    var_group["node_id"] = generate_node_id(var_group.get("id"),ctx.org_name + "VARIABLEGROUP")
                     var_group["org_name"] = ctx.org_name
-                    var_group["org_id"] = ctx.org_id
                     ctx.var_groups.setdefault(project_id, []).append(var_group)
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
@@ -29,7 +29,7 @@ def fetch_variable_groups(ctx):
             info(e)
 
 
-def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.vg_permissions.setdefault(descriptor,{})[vg_id] = {
@@ -44,16 +44,15 @@ def fetch_vg_permissions(ctx):
 
     for project_id,var_groups in ctx.var_groups.items():
         for vg in var_groups:
-            org_name = vg["org_name"]
             try:
                 for acls in ctx.client.paginate(
-                    f"{org_name}/_apis/accesscontrollists/{ns["namespaceId"]}"
-                    f"?token=Library/{project_id}/VariableGroup/{vg["id"]}"
+                    f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
+                    f"?token=Library/{project_id}/VariableGroup/{vg.get("id")}"
                     f"&includeExtendedInfo=true"
                 ):
                     for acl in acls:
-                        convert_permissions(ctx, acl,ns, vg["node_id"], org_name)
+                        convert_permissions(ctx, acl,ns, vg.get("node_id"))
             except Exception as e:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_vg_permissions {org_name}/{vg['name']}: HTTP {status}")
+                info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
                 info(e)

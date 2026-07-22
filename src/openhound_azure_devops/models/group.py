@@ -61,7 +61,6 @@ class ADOGroup(BaseAsset):
     id: str
     display_name: str
     description: str | None = None
-    org_id: str
     domain: str
     org_name: str
     group_type: str
@@ -109,7 +108,10 @@ class ADOGroup(BaseAsset):
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
-            start=EdgePath(value=self.org_id, match_by="id"),
+            start=ConditionalEdgePath(
+                kind=nk.ADO_ORG,
+                property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
+            ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
         for gid in self.group_members_ids:

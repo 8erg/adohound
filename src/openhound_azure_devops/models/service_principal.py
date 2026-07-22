@@ -54,7 +54,6 @@ class ADOServicePrincipalProperties(ADONodeProperties):
 )
 class ADOServicePrincipal(BaseAsset):
     id: str
-    org_id: str
     app_id: str
     org_name: str
     display_name: str
@@ -88,7 +87,10 @@ class ADOServicePrincipal(BaseAsset):
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
-            start=EdgePath(value=self.org_id, match_by="id"),
+            start=ConditionalEdgePath(
+                kind=nk.ADO_ORG,
+                property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
+            ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
         yield Edge(

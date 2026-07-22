@@ -18,33 +18,11 @@ def fetch_teams(ctx):
 
 
 def is_team(teams:list, group: dict):
-    team_ids = {team["id"] for team in teams}
-    return True if group["originId"] in team_ids else False
+    team_ids = {team.get("id","") for team in teams}
+    return True if group.get("originId") in team_ids else False
 
 
-def set_descriptor_for_team(groups: [], team: dict):
+def set_descriptor_for_team(groups: list, team: dict):
     for group in groups:
-        if group["originId"] == team["id"]:
-            team["descriptor"] = group["descriptor"]
-
-
-def get_team_members(ctx, team: dict):
-    team_members = []
-    
-    try:
-        for members in ctx.client.paginate(
-            f"/{ctx.org_name}/_apis/projects/{team["projectId"]}/teams/{team["id"]}/members?api-version=7.1",
-            paginator=PAGINATOR
-        ):
-
-            for member in members:
-                info(member["identity"])
-                user = next((user for user in ctx.users if user["principalName"] == member["identity"]["uniqueName"]), "")
-                if id:
-                    team_members.append(user["originId"])
-    except Exception as e:
-        status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"get_team_members {ctx.org_name}/{team['id']}: HTTP {status}")
-        info(e)
-
-    return team_members
+        if group.get("originId") == team("id"):
+            team["descriptor"] = group.get("descriptor")

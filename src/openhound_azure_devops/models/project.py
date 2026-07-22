@@ -34,7 +34,6 @@ class ADOProject(BaseAsset):
     name: str
     description: str 
     visibility: str
-    org_id: str
     org_name: str
     pipeline_ids: list[str] = []
     var_groups_ids: list[str] = []
@@ -56,7 +55,10 @@ class ADOProject(BaseAsset):
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
-            start=EdgePath(value=self.org_id, match_by="id"),
+            start=ConditionalEdgePath(
+                kind=nk.ADO_ORG,
+                property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
+            ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
         for pid in self.pipeline_ids:

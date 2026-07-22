@@ -18,12 +18,12 @@ def fetch_group_rules(ctx):
         info(e)
 
 
-def is_group_rule(group_rules:[],group: dict):
-    group_rules_ids = {group_rule["group"]["originId"] for group_rule in group_rules}
-    return True if group["originId"] in group_rules_ids else False
+def is_group_rule(group_rules: list,group: dict):
+    group_rules_ids = {group_rule.get("group").get("originId") for group_rule in group_rules}
+    return True if group.get("originId") in group_rules_ids else False
 
 
-def set_descriptor_for_group_rule(groups: [], group_rule: dict):
+def set_descriptor_for_group_rule(groups: list, group_rule: dict):
     for group in groups:
-        if group["originId"] == group_rule["group"]["originId"]:
-            group_rule["descriptor"] = group["descriptor"]
+        if group.get("originId") == group_rule.get("group").get("originId"):
+            group_rule["descriptor"] = group.get("descriptor")

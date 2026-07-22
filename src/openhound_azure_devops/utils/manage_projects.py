@@ -16,8 +16,7 @@ def fetch_projects(ctx):
         ):
             for project in projects:
                 project["org_name"] = ctx.org_name
-                project["org_id"] = ctx.org_id
-                project["node_id"] = generate_node_id(project["id"], ctx.org_id + "PROJECT")
+                project["node_id"] = generate_node_id(project.get("id"), ctx.org_name + "PROJECT")
                 ctx.projects.append(project)
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
@@ -30,8 +29,8 @@ def get_list_project_ids(projects: list, listProjRef: list):
     
     for project in projects:
         for projRef in listProjRef:
-            if project["id"] == projRef["projectReference"]["id"]:
-                project_ids.append(project["node_id"])
+            if project.get("id") == projRef.get("projectReference",{}).get("id",""):
+                project_ids.append(project.get("node_id"))
 
     return project_ids
 
@@ -40,7 +39,7 @@ def get_pipelines_for_project(pipelines: list):
     pipeline_ids = []
 
     for pipeline in pipelines:
-        pipeline_ids.append(pipeline["node_id"])
+        pipeline_ids.append(pipeline.get("node_id"))
     
     return pipeline_ids
 
@@ -49,12 +48,12 @@ def get_var_groups_for_project(var_groups: list):
     var_groups_ids = []
 
     for var_group in var_groups:
-        var_groups_ids.append(var_group["node_id"])
+        var_groups_ids.append(var_group.get("node_id"))
     
     return var_groups_ids
 
 
-def convert_permissions(ctx, acl: dict, ns: dict, project_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, project_id: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
         ctx.project_permissions.setdefault(descriptor,{})[project_id] = {
@@ -68,18 +67,17 @@ def fetch_project_permissions(ctx):
     info("[+] Fetching project permissions...")
 
     for project in ctx.projects:
-        org_name = project["org_name"]
-        token = f"$PROJECT:vstfs:///Classification/TeamProject/{project["id"]}"
+        token = f"$PROJECT:vstfs:///Classification/TeamProject/{project.get("id")}"
 
         try:
             for acls in ctx.client.paginate(
-                f"{org_name}/_apis/accesscontrollists/{project_ns["namespaceId"]}"
+                f"{ctx.org_name}/_apis/accesscontrollists/{project_ns.get("namespaceId")}"
                 f"?token={token}&includeExtendedInfo=true",
             ):
                 for acl in acls:
-                    convert_permissions(ctx, acl,project_ns, project["node_id"], org_name)
+                    convert_permissions(ctx, acl,project_ns, project.get("node_id"))
         except Exception as e:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-            info(f"fetch_project_permissions {org_name}/{project['name']}: HTTP {status}")
+            info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
             info(e)
 

@@ -19,7 +19,7 @@ def fetch_agent_pools(ctx):
         ):
             for ap in agent_pools:
                 ap["org_name"] = ctx.org_name
-                ap["node_id"] = generate_node_id(ap["id"],ctx.org_id + "AP")
+                ap["node_id"] = generate_node_id(ap.get("id"),ctx.org_name + "AP")
                 ctx.agent_pools.append(ap)
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'

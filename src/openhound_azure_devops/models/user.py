@@ -7,7 +7,7 @@ from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProp
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
 from openhound_azure_devops.main import app
-from openhound_azure_devops.utils.util import map_permissions_to_edges
+from openhound_azure_devops.utils.util import map_permissions_to_edges,is_uuid
 
 @dataclass(kw_only=True)
 class ADOUserProperties(ADONodeProperties):
@@ -52,7 +52,6 @@ class ADOUserProperties(ADONodeProperties):
 )
 class ADOUser(BaseAsset):
     id: str
-    org_id: str
     org_name: str
     display_name: str
     subject_kind: str
@@ -69,7 +68,7 @@ class ADOUser(BaseAsset):
     def as_node(self) -> ADONode:
         properties = ADOUserProperties(
             node_id=self.id,
-            name=self.display_name,
+            name=self.display_name if is_uuid(self.principal_name) else self.principal_name, 
             subject_kind=self.subject_kind,
             security_descriptor=self.security_descriptor,
             identity_descriptor=self.identity_descriptor,
@@ -83,7 +82,10 @@ class ADOUser(BaseAsset):
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
-            start=EdgePath(value=self.org_id, match_by="id"),
+            start=ConditionalEdgePath(
+                kind=nk.ADO_ORG,
+                property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
+            ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
         yield Edge(

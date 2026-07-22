@@ -25,8 +25,7 @@ def fetch_users(ctx):
         ):
             for user in users:
                 user["org_name"] = ctx.org_name
-                user["org_id"] = ctx.org_id
-                user["node_id"] = generate_node_id(user["originId"], ctx.org_id + "USER")
+                user["node_id"] = generate_node_id(user.get("originId"), ctx.org_name + "USER")
 
                 get_user_identity(ctx,user,"expanded")
                 ctx.users.append(user)
@@ -46,8 +45,7 @@ def fetch_service_principals(ctx):
         ):
             for sp in sps:
                 sp["org_name"] = ctx.org_name
-                sp["org_id"] = ctx.org_id
-                sp["node_id"] = generate_node_id(sp["originId"],ctx.org_id + "SP")
+                sp["node_id"] = generate_node_id(sp.get("originId"),ctx.org_name + "SP")
                 
                 get_user_identity(ctx,sp,"expanded")
                 ctx.sps.append(sp)
@@ -60,23 +58,23 @@ def fetch_service_principals(ctx):
 def get_user_identity(ctx, user: dict, query:str):
     try:
         for identities in ctx.graph_client.paginate(
-            f"/{user["org_name"]}/_apis/identities?searchFilter=General&filterValue={user["principalName"]}&queryMembership={query}&api-version=7.1"
+            f"/{ctx.org_name}/_apis/identities?searchFilter=General&filterValue={user.get("principalName")}&queryMembership={query}&api-version=7.1"
         ):
             for identity in identities:
                 user["identity"] = identity
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"get_user_identity {user['org_name']}/{user['principalName']}: HTTP {status}")
+        info(f"get_user_identity {ctx.org_name}/{user.get("principalName")}: HTTP {status}")
         info(e)
 
 
-def get_user_identity_by_descriptor(ctx, descriptor: str,org_name:str):
+def get_user_identity_by_descriptor(ctx, descriptor: str):
     try:
         for identity in ctx.graph_client.paginate(
-            f"/{org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",
+            f"/{ctx.org_name}/_apis/identities?descriptors={descriptor}&queryMembership=None&api-version=7.1",
         ):
             return identity
     except Exception as e:
         status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-        info(f"get_user_identity_by_descriptor {org_name}: HTTP {status}")
+        info(f"get_user_identity_by_descriptor {ctx.org_name}: HTTP {status}")
         info(e)

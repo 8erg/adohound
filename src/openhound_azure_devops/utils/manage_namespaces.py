@@ -4,6 +4,8 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 def fetch_security_namespaces(ctx):
     paginator = ContinuationTokenPaginator()
+
+    info("[+] Fetching namespaces...")
     
     try:
         for namespaces in ctx.client.paginate(
