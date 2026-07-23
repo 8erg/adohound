@@ -172,3 +172,14 @@ class ADOGroup(BaseAsset):
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=pid,match_by="id")
                     )
+        
+        for vgid,perms in self.vg_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=vgid,match_by="id")
+                    )

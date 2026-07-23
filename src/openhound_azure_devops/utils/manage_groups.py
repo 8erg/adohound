@@ -142,4 +142,3 @@ def fetch_group_permissions(ctx):
             info(e)
 
     return {"nbr_group_permissions" : nbr_perm}
-

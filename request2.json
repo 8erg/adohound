@@ -1,0 +1,332 @@
+{
+  "count": 22,
+  "value": [
+    {
+      "inheritPermissions": true,
+      "token": "36b2633a-5f36-4249-93cf-d7231590a067",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3",
+          "allow": 1,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-2710628261-2330764108-2263485422-135759034-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-2710628261-2330764108-2263485422-135759034-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "36b2633a-5f36-4249-93cf-d7231590a067\\60e69aa1-f930-4008-94a0-6390463b339b",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-3352415943-2360963649-2163367991-3489631133": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-3352415943-2360963649-2163367991-3489631133",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "36b2633a-5f36-4249-93cf-d7231590a067\\94035639-b874-4941-98d5-a38ff4db42d0",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-473980593-2702152012-3192878539-83339974": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-473980593-2702152012-3192878539-83339974",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "36b2633a-5f36-4249-93cf-d7231590a067\\996eb0d6-ffa8-4819-bc6d-daea60ee2193",
+      "acesDictionary": {
+        "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town": {
+          "descriptor": "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-3059704238-1723916619-2569113959-3423268457": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-3059704238-1723916619-2569113959-3423268457",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "36b2633a-5f36-4249-93cf-d7231590a067\\c07e61af-4f7f-43d3-9e4e-829a756d8b05",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-2203353557-1217729607-2473499270-1482686926": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-979612214-912214338-2479871779-361799783-1-2203353557-1217729607-2473499270-1482686926",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "89d8d0c3-e8a6-4be9-8175-3ceeab1b536c",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3285244041-2800281931-2171944174-2870694764-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3285244041-2800281931-2171944174-2870694764-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3285244041-2800281931-2171944174-2870694764-0-0-0-0-2": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3285244041-2800281931-2171944174-2870694764-0-0-0-0-2",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3285244041-2800281931-2171944174-2870694764-0-0-0-0-3": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3285244041-2800281931-2171944174-2870694764-0-0-0-0-3",
+          "allow": 1,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "a70f03dd-47be-42db-b88d-d14a0e75a459",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3",
+          "allow": 1,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3791695506-905658445-2692968194-714546747-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3791695506-905658445-2692968194-714546747-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "a70f03dd-47be-42db-b88d-d14a0e75a459\\08f702b6-74b3-4d5f-9ed9-6b6671699a1e",
+      "acesDictionary": {
+        "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town": {
+          "descriptor": "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-3122766044-2548589637-2807379621-301355754": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-3122766044-2548589637-2807379621-301355754",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "a70f03dd-47be-42db-b88d-d14a0e75a459\\451effe4-46bd-4630-bd95-39d15ac5b7c1",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-1743107559-2838180684-3144154886-433662825": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-1743107559-2838180684-3144154886-433662825",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "a70f03dd-47be-42db-b88d-d14a0e75a459\\68eacaba-349f-4dd7-8602-45cf3198483e",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-146097306-3618544206-2382441647-2152521272": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-146097306-3618544206-2382441647-2152521272",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "a70f03dd-47be-42db-b88d-d14a0e75a459\\c65b9182-8f14-4ae8-9ed5-7dad9e550ca7",
+      "acesDictionary": {
+        "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town": {
+          "descriptor": "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-4090069530-569057601-2575561879-1129786721": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-4090069530-569057601-2575561879-1129786721",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "a70f03dd-47be-42db-b88d-d14a0e75a459\\dad32d52-71e8-449d-b153-75db1c5b1041",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-811802394-2987543629-2615084106-2348730451": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3707965351-3192380226-3096301898-242590809-1-811802394-2987543629-2615084106-2348730451",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "b53874d8-8f4b-4489-b1e0-abd1decbb2f9",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3",
+          "allow": 1,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3531687520-3182779202-2620299294-408890666-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3531687520-3182779202-2620299294-408890666-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "b53874d8-8f4b-4489-b1e0-abd1decbb2f9\\39f298c8-62c6-4141-a79a-fe67e2a3816a",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-2961529610-3334042951-2808204683-646167170": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-2961529610-3334042951-2808204683-646167170",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "b53874d8-8f4b-4489-b1e0-abd1decbb2f9\\568c68cf-36d1-403f-b6a8-5f4500929173",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-521748193-2049059918-2296250692-3870666568": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-521748193-2049059918-2296250692-3870666568",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "b53874d8-8f4b-4489-b1e0-abd1decbb2f9\\77253681-36c9-4136-a180-687fa1fcd11e",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-988980468-2534547781-2688852680-31874875": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-988980468-2534547781-2688852680-31874875",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "b53874d8-8f4b-4489-b1e0-abd1decbb2f9\\bcc4d07a-486a-4f7b-84d6-f115edf19a1b",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-1305878799-3266906954-2524509644-195239876": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-1305878799-3266906954-2524509644-195239876",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "b53874d8-8f4b-4489-b1e0-abd1decbb2f9\\ef8c9e97-aabc-421a-9949-3786091e16e2",
+      "acesDictionary": {
+        "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town": {
+          "descriptor": "Microsoft.IdentityModel.Claims.ClaimsIdentity;70d604db-48ca-409a-9a87-86e757a4619c\\8erg@spookyghost.town",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-1944380045-2944373314-2345262027-4210578580": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-3631495349-1267697988-2984291281-3737891577-1-1944380045-2944373314-2345262027-4210578580",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "f867e170-6ed0-4752-8708-7b9a90dd6b95",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-1",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-2",
+          "allow": 31,
+          "deny": 0
+        },
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-0-3",
+          "allow": 1,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "f867e170-6ed0-4752-8708-7b9a90dd6b95\\0d12cc15-9b64-46a8-beca-7cf06b381cea",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-1-2": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1204400969-2402986413-2179408616-0-0-0-1-2",
+          "allow": 8,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "f867e170-6ed0-4752-8708-7b9a90dd6b95\\5a95ea17-1abf-498e-a134-a56d05f30890",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1893820408-3496890951-2265480090-2430430101-1-3268957766-2094044748-2844757069-2751087039": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1893820408-3496890951-2265480090-2430430101-1-3268957766-2094044748-2844757069-2751087039",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    },
+    {
+      "inheritPermissions": true,
+      "token": "f867e170-6ed0-4752-8708-7b9a90dd6b95\\7c176973-04d1-43b9-85cf-b775d42cef55",
+      "acesDictionary": {
+        "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1893820408-3496890951-2265480090-2430430101-1-3679557155-81560129-2578904213-560969796": {
+          "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-1551374245-1893820408-3496890951-2265480090-2430430101-1-3679557155-81560129-2578904213-560969796",
+          "allow": 2,
+          "deny": 0
+        }
+      }
+    }
+  ]
+}

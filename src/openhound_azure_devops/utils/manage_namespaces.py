@@ -1,5 +1,5 @@
 from continuation_token_paginator import ContinuationTokenPaginator
-from debugging import info
+from debugging import info,info_json
 
 
 def fetch_security_namespaces(ctx):
@@ -14,7 +14,6 @@ def fetch_security_namespaces(ctx):
             for ns in namespaces:
                 ns["org_name"] = ctx.org_name
                 nbr_ns += 1
-                
                 ctx.namespaces.append(ns)
     except Exception as e:
         if e is not None:

@@ -74,11 +74,14 @@ def run_fetch_with_pool(ctx):
                     futures["PROJ_PERM_FUTURE"] = pool.submit(fetch_project_permissions, ctx)
 
                 with spinner("[+] Fetching group permissions...", BLUE):
-                    try:
-                        STATS.update(futures["GROUP_FUTURE"].result())
-                    except ValueError as e:
-                        info(f"Error getting group count from future obj : {e}")
-                    futures["GROUP_PERM_FUTURE"] = pool.submit(fetch_group_permissions, ctx)
+                    STATS["nbr_group_permissions"] = 0
+                    warn(f"Not fetching right now...:/")
+                    
+                    #try:
+                    #    STATS.update(futures["GROUP_FUTURE"].result())
+                    #except ValueError as e:
+                    #    info(f"Error getting group count from future obj : {e}")
+                    #futures["GROUP_PERM_FUTURE"] = pool.submit(fetch_group_permissions, ctx)
 
                 with spinner("[+] Fetching pipeline permissions...", BLUE):
                     try:
@@ -107,13 +110,13 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["SC_FUTURE"].result())
         STATS.update(futures["ORG_PERM_FUTURE"].result())
         STATS.update(futures["PROJ_PERM_FUTURE"].result())
-        STATS.update(futures["GROUP_PERM_FUTURE"].result())
+        #STATS.update(futures["GROUP_PERM_FUTURE"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
+        STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
         info(f"Pool execution error {e}")
 
-    _print_stats()
 
 def _print_stats():
     items = [
