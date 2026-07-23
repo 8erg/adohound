@@ -4,7 +4,6 @@ from continuation_token_paginator import ContinuationTokenPaginator
 PAGINATOR = ContinuationTokenPaginator()
 
 def fetch_teams(ctx):
-    info("[+] Fetching teams...")
     try:
         for teams in ctx.client.paginate(
             f"/{ctx.org_name}/_apis/teams?$expand=identity",
@@ -13,7 +12,7 @@ def fetch_teams(ctx):
             for team in teams:
                 ctx.teams.append(team)
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_teams {ctx.org_name}: HTTP {status}")
         info(e)

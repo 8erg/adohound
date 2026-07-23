@@ -30,13 +30,13 @@ def _enrich_group(ctx, group):
     thread_ctx.org_name = ctx.org_name
     thread_ctx.graph_client = _thread_graph_client(ctx)
     get_group_identity(thread_ctx, group, "expanded")
+    
     return group
 
 
 def fetch_groups(ctx):
-    info("[+] Fetching groups...")
     futures = []
-    lock = threading.Lock()
+    nbr_group = 0
 
     try:
         with ThreadPoolExecutor(max_workers=10) as pool:
@@ -47,20 +47,24 @@ def fetch_groups(ctx):
                 for group in groups:
                     group["org_name"] = ctx.org_name
                     group["node_id"] = generate_node_id(group.get("originId"),ctx.org_name + "GROUP")
+                    
                     futures.append(pool.submit(_enrich_group, ctx, group))
-
+            
             for future in as_completed(futures):
                 try:
                     group = future.result()
-                    with lock:
-                        ctx.groups.append(group)
+                    nbr_group += 1
+
+                    ctx.groups.append(group)
                 except Exception as e:
                     info(f"fetch_groups enrich error: {e}")
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_groups {ctx.org_name}: HTTP {status}")
         info(e)
+
+    return nbr_group
 
 
 def get_group_identity(ctx, group:dict,query:str):
@@ -73,7 +77,7 @@ def get_group_identity(ctx, group:dict,query:str):
             for identity in identities:
                 group["identity"] = identity
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"get_group_identity {ctx.org_name}/{principal_name}: HTTP {status}")
         info(e)
@@ -121,9 +125,8 @@ def convert_permissions(ctx, acl: dict, ns: dict, group_id: str):
 
 
 def fetch_group_permissions(ctx):
+    nbr_perm = 0
     identity_ns = get_security_namespace(ctx,"Identity")
-
-    info("[+] Fetching groups permissions...")
 
     for group in ctx.groups:
         try:
@@ -134,8 +137,12 @@ def fetch_group_permissions(ctx):
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,identity_ns, group.get("node_id"))
+                    nbr_perm += 1
         except Exception as e:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-            info(f"fetch_group_permissions {ctx.org_name}/{group.get("principalName")}: HTTP {status}")
+            if e is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_group_permissions {ctx.org_name}/{group.get("principalName")}: HTTP {status}")
             info(e)
+
+    return nbr_perm
 

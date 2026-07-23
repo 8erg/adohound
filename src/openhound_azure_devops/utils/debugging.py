@@ -1,5 +1,10 @@
+import itertools
 import json
 import logging
+import sys
+import threading
+import time
+from contextlib import contextmanager
 
 BLUE = "\033[94m"
 RESET = "\033[0m"
@@ -12,3 +17,25 @@ def info_json(data):
 
 def info(data):
     print(f"{BLUE}{data}{RESET}")
+
+@contextmanager
+def spinner(message: str):
+    stop = threading.Event()
+
+    def _spin():
+        for c in itertools.cycle("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"):
+            if stop.is_set():
+                break
+            sys.stderr.write(f"\r{BLUE}{message} {c}{RESET}")
+            sys.stderr.flush()
+            time.sleep(0.1)
+        sys.stderr.write(f"\r{BLUE}{message} ✓{RESET}\n")
+        sys.stderr.flush()
+
+    t = threading.Thread(target=_spin, daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        t.join()

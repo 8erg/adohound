@@ -4,30 +4,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dlt.sources.rest_api import RESTClient
 
 from util import generate_node_id,decode_permissions
-from debugging import info_json,info
+from debugging import info_json,info,spinner
 from manage_namespaces import get_security_namespace
 
 from continuation_token_paginator import ContinuationTokenPaginator
 import urllib.parse
 
 
-_thread_local = threading.local()
-
-
-def _thread_client(ctx):
-    if not hasattr(_thread_local, "client"):
-        _thread_local.client = RESTClient(
-            base_url=ctx.client.base_url,
-            headers=dict(ctx.client.headers or {}),
-            auth=ctx.client.auth,
-        )
-    return _thread_local.client
-
-
 def fetch_variable_groups(ctx):
+    nbr_var_group = 0
     paginator = ContinuationTokenPaginator()
-    
-    info("[+] Fetching variable groups...")
     
     for project in ctx.projects:
         try:
@@ -40,12 +26,16 @@ def fetch_variable_groups(ctx):
                 for var_group in var_groups:
                     var_group["node_id"] = generate_node_id(var_group.get("id"),ctx.org_name + "VARIABLEGROUP")
                     var_group["org_name"] = ctx.org_name
+                    nbr_var_group += 1
+                    
                     ctx.var_groups.setdefault(project_id, []).append(var_group)
         except Exception as e:
-            if e != None:
+            if e is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_variable_groups {ctx.org_name}/{project_id}: HTTP {status}")
             info(e)
+
+    return nbr_var_group
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str):
@@ -57,9 +47,8 @@ def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str):
 
 
 def fetch_vg_permissions(ctx):
+    nbr_perm = 0
     ns = get_security_namespace(ctx,"Library")
-
-    info("[+] Fetching variable groups permissions...")
 
     for project_id,var_groups in ctx.var_groups.items():
         for vg in var_groups:
@@ -71,8 +60,11 @@ def fetch_vg_permissions(ctx):
                 ):
                     for acl in acls:
                         convert_permissions(ctx, acl,ns, vg.get("node_id"))
+                        nbr_perm += 1
             except Exception as e:
-                if e != None:
+                if e is not None:
                     status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                     info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
                 info(e)
+
+    return nbr_perm

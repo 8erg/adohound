@@ -3,9 +3,8 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 
 def fetch_security_namespaces(ctx):
+    nbr_ns = 0
     paginator = ContinuationTokenPaginator()
-
-    info("[+] Fetching namespaces...")
     
     try:
         for namespaces in ctx.client.paginate(
@@ -14,12 +13,16 @@ def fetch_security_namespaces(ctx):
         ):
             for ns in namespaces:
                 ns["org_name"] = ctx.org_name
+                nbr_ns += 1
+                
                 ctx.namespaces.append(ns)
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_security_namespaces {ctx.org_name}: HTTP {status}")
         info(e)
+
+    return nbr_ns
 
 
 def get_security_namespace(ctx, name: str):

@@ -18,8 +18,8 @@ from continuation_token_paginator import ContinuationTokenPaginator
 #expandedDown 	Query will return expanded down membership data (children only)
 
 
-PAGINATOR = ContinuationTokenPaginator()
 _thread_local = threading.local()
+PAGINATOR = ContinuationTokenPaginator()
 
 
 def _thread_graph_client(ctx):
@@ -37,13 +37,13 @@ def _enrich(ctx, user):
     thread_ctx.org_name = ctx.org_name
     thread_ctx.graph_client = _thread_graph_client(ctx)
     get_user_identity(thread_ctx, user, "expanded")
+    
     return user
 
 
 def fetch_users(ctx):
-    info("[+] Fetching users...")
     futures = []
-    lock = threading.Lock()
+    nbr_users = 0
 
     try:
         with ThreadPoolExecutor(max_workers=10) as pool:
@@ -54,13 +54,14 @@ def fetch_users(ctx):
                 for user in users:
                     user["org_name"] = ctx.org_name
                     user["node_id"] = generate_node_id(user.get("originId"), ctx.org_name + "USER")
+                    
                     futures.append(pool.submit(_enrich, ctx, user))
-
             for future in as_completed(futures):
                 try:
                     user = future.result()
-                    with lock:
-                        ctx.users.append(user)
+                    nbr_users += 1
+                    
+                    ctx.users.append(user)
                 except Exception as e:
                     info(f"fetch_users enrich error: {e}")
     except Exception as e:
@@ -69,11 +70,12 @@ def fetch_users(ctx):
             info(f"fetch_users {ctx.org_name}: HTTP {status}")
         info(e)
 
+    return nbr_users
+
 
 def fetch_service_principals(ctx):
-    info("[+] Fetching service principals...")
+    nbr_sp = 0
     futures = []
-    lock = threading.Lock()
 
     try:
         with ThreadPoolExecutor(max_workers=10) as pool:
@@ -84,20 +86,23 @@ def fetch_service_principals(ctx):
                 for sp in sps:
                     sp["org_name"] = ctx.org_name
                     sp["node_id"] = generate_node_id(sp.get("originId"),ctx.org_name + "SP")
+                    
                     futures.append(pool.submit(_enrich, ctx, sp))
-
             for future in as_completed(futures):
                 try:
                     sp = future.result()
-                    with lock:
-                        ctx.sps.append(sp)
+                    nbr_sp += 1
+                    
+                    ctx.sps.append(sp)
                 except Exception as e:
                     info(f"fetch_service_principals enrich error: {e}")
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
         info(e)
+
+    return nbr_sp
 
 
 def get_user_identity(ctx, user: dict, query:str):
@@ -108,7 +113,7 @@ def get_user_identity(ctx, user: dict, query:str):
             for identity in identities:
                 user["identity"] = identity
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"get_user_identity {ctx.org_name}/{user.get("principalName")}: HTTP {status}")
         info(e)
@@ -121,7 +126,7 @@ def get_user_identity_by_descriptor(ctx, descriptor: str):
         ):
             return identity
     except Exception as e:
-        if e != None:
+        if e is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"get_user_identity_by_descriptor {ctx.org_name}: HTTP {status}")
         info(e)

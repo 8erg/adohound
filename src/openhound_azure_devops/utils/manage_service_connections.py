@@ -12,10 +12,9 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 
 def fetch_service_connections(ctx):
+    nbr_sc = 0
     paginator = ContinuationTokenPaginator()
     
-    info("[+] Fetching service connections...")
-
     for project in ctx.projects:
         try:
             for service_connections in ctx.client.paginate(
@@ -24,14 +23,17 @@ def fetch_service_connections(ctx):
             ):
                 for sc in service_connections:
                     sc["org_name"] = ctx.org_name
-                    sc["node_id"] = generate_node_id(sc["id"], ctx.org_name + "SC")
+                    sc["node_id"] = generate_node_id(sc.get("id"), ctx.org_name + "SC")
+                    nbr_sc += 1
                 
                     ctx.scs.append(sc)
         except Exception as e:
-            if e != None:
+            if e is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)
+    
+    return nbr_sc
 
 
 def get_service_connection_by_id(scs: list,id :str):

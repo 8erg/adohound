@@ -5,9 +5,8 @@ from continuation_token_paginator import ContinuationTokenPaginator
 
 
 def fetch_orgs(ctx):
+    nbr_org = 0
     paginator = ContinuationTokenPaginator()
-    
-    info("[+] Fetching orgs...")
     
     if not ctx.org_name:
         try:
@@ -17,9 +16,11 @@ def fetch_orgs(ctx):
             ):
                 for org in orgs:
                     org["node_id"] =  generate_node_id(org["AccountName"], "ORG")
+                    nbr_org += 1
+                    
                     ctx.orgs.append(org)
         except Exception as e:
-            if e != None:
+            if e is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_orgs: HTTP {status}")
             info(e)
@@ -29,6 +30,8 @@ def fetch_orgs(ctx):
             "AccountId" : "",
             "AccountName": ctx.org_name
         })
+
+    return nbr_org
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, org_id: str, org_name: str):
@@ -40,9 +43,8 @@ def convert_permissions(ctx, acl: dict, ns: dict, org_id: str, org_name: str):
 
 
 def fetch_org_permissions(ctx):
+    nbr_perm = 0
     ns = get_security_namespace(ctx,"Collection")
-
-    info("[+] Fetching orgs permissions...")
 
     for org in ctx.orgs:
         org_id = org["AccountId"]
@@ -55,9 +57,12 @@ def fetch_org_permissions(ctx):
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,ns, org_id, org_name)
+                    nbr_perm += 1
         except Exception as e:
-            if e != None:
+            if e is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_org_permissions {org_name}: HTTP {status}")
             info(e)
+
+    return nbr_perm
 

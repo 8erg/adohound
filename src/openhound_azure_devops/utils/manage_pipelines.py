@@ -11,9 +11,8 @@ from debugging import info_json,info
 
 
 def fetch_pipelines(ctx):
+    nbr_pipelines = 0
     paginator = ContinuationTokenPaginator()
-    
-    info("[+] Fetching pipelines...")
     
     for project in ctx.projects:
         try:
@@ -22,14 +21,18 @@ def fetch_pipelines(ctx):
                 paginator=paginator
             ):
                 for pipeline in pipelines:
-                    pipeline["node_id"] = generate_node_id(pipeline["id"], ctx.org_name + "PIPELINE")
+                    pipeline["node_id"] = generate_node_id(pipeline.get("id"), ctx.org_name + "PIPELINE")
                     pipeline["org_name"] = ctx.org_name
-                    ctx.pipelines.setdefault(project["id"], []).append(pipeline)
+                    nbr_pipelines += 1
+                    
+                    ctx.pipelines.setdefault(project.get("id"), []).append(pipeline)
         except Exception as e:
-            if e != None:
+            if e is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_pipelines {ctx.org_name}/{project['id']}: HTTP {status}")
+                info(f"fetch_pipelines {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)
+
+    return nbr_pipelines
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str):
@@ -41,9 +44,8 @@ def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str):
 
 
 def fetch_pipeline_permissions(ctx):
+    nbr_perm = 0
     ns = get_security_namespace(ctx,"Build")
-
-    info("[+] Fetching pipelines permissions...")
 
     for project_id,pipelines in ctx.pipelines.items():
         for pipeline in pipelines:
@@ -55,8 +57,11 @@ def fetch_pipeline_permissions(ctx):
                 ):
                     for acl in acls:
                         convert_permissions(ctx, acl,ns, pipeline["node_id"])
+                        nbr_perm += 1
             except Exception as e:
-                if e != None:
+                if e is not None:
                     status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                     info(f"fetch_pipeline_permissions {ctx.org_name}/{pipeline.get("name")}: HTTP {status}")
                 info(e)
+
+    return nbr_perm
