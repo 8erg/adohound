@@ -295,6 +295,7 @@ def source(
     token: str = dlt.secrets.value,
     org_name: str = dlt.secrets.value
 ):
+    global ctx
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
     user_management_url = "https://vsaex.dev.azure.com/"
@@ -338,9 +339,7 @@ def source(
         vg_permissions={}
     )
     
-    run_fetch_with_pool(ctx, STATS)
-
-    #_print_stats()
+    run_fetch_with_pool(ctx)
 
     return (
         get_organizations(ctx),

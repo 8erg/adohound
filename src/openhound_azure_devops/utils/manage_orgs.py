@@ -25,6 +25,7 @@ def fetch_orgs(ctx):
                 info(f"fetch_orgs: HTTP {status}")
             info(e)
     else:
+        nbr_org += 1
         ctx.orgs.append({
             "node_id" : generate_node_id(ctx.org_name, "ORG"),
             "AccountId" : "",

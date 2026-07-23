@@ -14,17 +14,18 @@ from manage_service_connections import *
 from debugging import *
 from util import *
 
+STATS = {}
 
-def run_fetch_with_pool(ctx, stats: dict):
+def run_fetch_with_pool(ctx):
     nbr_workers = min(32, os.cpu_count() + 4)
     
-    warn(f"[+] Numbers of workers : {nbr_workers}\n")
+    warn(f"[!] Numbers of workers : {nbr_workers}")
     
     with spinner("[+] Fetching orgs...", BLUE):
-        fetch_orgs(ctx)
+        STATS.update(fetch_orgs(ctx))
     
     with spinner("[+] Fetching namespaces...", BLUE):
-        stats["nbr_ns"] = fetch_security_namespaces(ctx)
+        STATS.update(fetch_security_namespaces(ctx))
 
     with ThreadPoolExecutor(max_workers=nbr_workers) as pool:
         futures = {}
@@ -50,7 +51,7 @@ def run_fetch_with_pool(ctx, stats: dict):
  
             with spinner("[+] Fetching pipelines...", BLUE):
                 try:
-                    stats.update(futures["PROJECT_FUTURE"].result())
+                    STATS.update(futures["PROJECT_FUTURE"].result())
                 except ValueError as e:
                     info(f"Error getting projects count from future obj : {e}")
                 futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
@@ -65,45 +66,83 @@ def run_fetch_with_pool(ctx, stats: dict):
         # ------------------- FETCHING PERMISSION---------------------------------#   
             
             with spinner("[+] Fetching org permissions...", BLUE):
-                futures["ORG_PERM"] = pool.submit(fetch_org_permissions, ctx)
+                futures["ORG_PERM_FUTURE"] = pool.submit(fetch_org_permissions, ctx)
             
             with spinner("[+] Fetching project permissions...", BLUE):
                 futures["PROJ_PERM_FUTURE"] = pool.submit(fetch_project_permissions, ctx)
 
             with spinner("[+] Fetching group permissions...", BLUE):
                 try:
-                    stats.update(futures["GROUP_FUTURE"].result())
+                    STATS.update(futures["GROUP_FUTURE"].result())
                 except ValueError as e:
                     info(f"Error getting group count from future obj : {e}")
                 futures["GROUP_PERM_FUTURE"] = pool.submit(fetch_group_permissions, ctx)
             
             with spinner("[+] Fetching pipeline permissions...", BLUE):
                 try:
-                    stats.update(futures["PIPELINES_FUTURE"].result())
+                    STATS.update(futures["PIPELINES_FUTURE"].result())
                 except ValueError as e:
                     info(f"Error getting pipelines count from future obj : {e}")
                 futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
             
             with spinner("[+] Fetching variable group permissions...", BLUE):
                 try:
-                    stats.update(futures["VG_FUTURE"].result())
+                    STATS.update(futures["VG_FUTURE"].result())
                 except ValueError as e:
                     info(f"Error getting variable group count from future obj : {e}")
                 futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
-        with spinner("\n[+] Finising the rest of the unfinished fetch from the thread pool execution",YELLOW):
-            get_remaining_results(futures,stats)
+        with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
+            get_remaining_results(futures)
 
 
-def get_remaining_results(futures: dict, stats: dict):
+def get_remaining_results(futures: dict):
     try:
-        stats.update(futures["USERS_FUTURE"].result())
-        stats.update(futures["SP_FUTURE"].result())
-        stats.update(futures["SC_FUTURE"].result())
-        stats.update(futures["ORG_PERM_FUTURE"].result())
-        stats.update(futures["PROJ_PERM_FUTURE"].result())
-        stats.update(futures["GROUP_PERM_FUTURE"].result())
-        stats.update(futures["PIPE_PERM_FUTURE"].result())
-        stats.update(futures["VG_PERM_FUTURE"].result())
+        STATS.update(futures["USERS_FUTURE"].result())
+        STATS.update(futures["SP_FUTURE"].result())
+        STATS.update(futures["SC_FUTURE"].result())
+        STATS.update(futures["ORG_PERM_FUTURE"].result())
+        STATS.update(futures["PROJ_PERM_FUTURE"].result())
+        STATS.update(futures["GROUP_PERM_FUTURE"].result())
+        STATS.update(futures["PIPE_PERM_FUTURE"].result())
+        STATS.update(futures["VG_PERM_FUTURE"].result())
     except Exception as e:
-        info(e)
+        info(f"Pool execution error {e}")
+
+    _print_stats()
+
+def _print_stats():
+    items = [
+        ("Organizations",           "nbr_orgs"),
+        ("Namespaces",              "nbr_ns"),
+        ("Users",                   "nbr_users"),
+        ("Service Principals",      "nbr_sp"),
+        ("Groups",                  "nbr_groups"),
+        ("Projects",                "nbr_projects"),
+        ("Pipelines",               "nbr_pipelines"),
+        ("Agent Pools",             "nbr_agent_pools"),
+        ("Variable Groups",         "nbr_var_group"),
+        ("Service Connections",     "nbr_service_connection"),
+    ]
+    perms = [
+        ("Org ACLS",               "nbr_org_permissions"),
+        ("Project ACLS",           "nbr_project_permissions"),
+        ("Group ACLS",             "nbr_group_permissions"),
+        ("Pipeline ACLS",          "nbr_pipeline_permissions"),
+        ("Variable Group ACLS",    "nbr_vg_permissions"),
+    ]
+
+    print("\n" + "=" * 52)
+    print("  COLLECTION STATS")
+    print("=" * 52)
+    for label, key in items:
+        val = STATS.get(key, "")
+        print("  {:<30} {:>6}".format(label, str(val)))
+    print("-" * 52)
+    for label, key in perms:
+        val = STATS.get(key, "")
+        print("  {:<30} {:>6}".format(label, str(val)))
+    total = sum(v for v in STATS.values() if isinstance(v, (int, float)))
+    print("=" * 52)
+    print("  {:<30} {:>6}".format("TOTAL", total))
+    print("=" * 52 + "\n")
