@@ -1,5 +1,5 @@
-from debugging import info_json,info
 from continuation_token_paginator import ContinuationTokenPaginator
+from debugging import info
 
 
 def fetch_security_namespaces(ctx):
@@ -22,7 +22,7 @@ def fetch_security_namespaces(ctx):
             info(f"fetch_security_namespaces {ctx.org_name}: HTTP {status}")
         info(e)
 
-    return nbr_ns
+    return {"nbr_ns" : nbr_ns}
 
 
 def get_security_namespace(ctx, name: str):

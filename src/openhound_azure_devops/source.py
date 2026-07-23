@@ -36,6 +36,7 @@ from openhound_azure_devops.utils.manage_agent_pools import *
 from openhound_azure_devops.utils.manage_service_connections import *
 from openhound_azure_devops.utils.debugging import info_json, spinner
 from openhound_azure_devops.utils.util import *
+from openhound_azure_devops.utils.pool_execution import *
 
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
@@ -43,46 +44,43 @@ from openhound_azure_devops.utils.util import *
 STATS = {
     "nbr_ns" : 0,
     "nbr_orgs" : 0,
-    "nbr_users" : 0,
-    "nbr_sp" : 0,
-    "nbr_groups" : 0,
-    "nbr_projects" : 0,
-    "nbr_pipelines" : 0,
-    "nbr_agent_pools" : 0,
-    "nbr_variable_groups" : 0,
-    "nbr_service_connection" : 0,
-    "nbr_org_permissions" : 0,
-    "nbr_project_permissions" : 0,
-    "nbr_group_permissions" : 0,
-    "nbr_pipeline_permissions" : 0,
-    "nbr_vg_permissions" : 0
 }
 
 
 def _print_stats():
-    width = 30
+    items = [
+        ("Organizations",           "nbr_orgs"),
+        ("Namespaces",              "nbr_ns"),
+        ("Users",                   "nbr_users"),
+        ("Service Principals",      "nbr_sp"),
+        ("Groups",                  "nbr_groups"),
+        ("Projects",                "nbr_projects"),
+        ("Pipelines",               "nbr_pipelines"),
+        ("Agent Pools",             "nbr_agent_pools"),
+        ("Variable Groups",         "nbr_var_group"),
+        ("Service Connections",     "nbr_service_connection"),
+    ]
+    perms = [
+        ("Org Permissions",         "nbr_org_permissions"),
+        ("Project Permissions",     "nbr_project_permissions"),
+        ("Group Permissions",       "nbr_group_permissions"),
+        ("Pipeline Permissions",    "nbr_pipeline_permissions"),
+        ("Variable Group Perms",    "nbr_vg_permissions"),
+    ]
+
     print("\n" + "=" * 52)
-    print("  COLLECTION STATS".center(52))
+    print("  COLLECTION STATS")
     print("=" * 52)
-    print(f"  {'Organizations':.<{width}} {STATS['nbr_orgs']:>6}")
-    print(f"  {'Namespaces':.<{width}} {STATS['nbr_ns']:>6}")
-    print(f"  {'Users':.<{width}} {STATS['nbr_users']:>6}")
-    print(f"  {'Service Principals':.<{width}} {STATS['nbr_sp']:>6}")
-    print(f"  {'Groups':.<{width}} {STATS['nbr_groups']:>6}")
-    print(f"  {'Projects':.<{width}} {STATS['nbr_projects']:>6}")
-    print(f"  {'Pipelines':.<{width}} {STATS['nbr_pipelines']:>6}")
-    print(f"  {'Agent Pools':.<{width}} {STATS['nbr_agent_pools']:>6}")
-    print(f"  {'Variable Groups':.<{width}} {STATS['nbr_variable_groups']:>6}")
-    print(f"  {'Service Connections':.<{width}} {STATS['nbr_service_connection']:>6}")
+    for label, key in items:
+        val = STATS.get(key, "")
+        print("  {:<30} {:>6}".format(label, str(val)))
     print("-" * 52)
-    print(f"  {'Org Permissions':.<{width}} {STATS['nbr_org_permissions']:>6}")
-    print(f"  {'Project Permissions':.<{width}} {STATS['nbr_project_permissions']:>6}")
-    print(f"  {'Group Permissions':.<{width}} {STATS['nbr_group_permissions']:>6}")
-    print(f"  {'Pipeline Permissions':.<{width}} {STATS['nbr_pipeline_permissions']:>6}")
-    print(f"  {'Variable Group Permissions':.<{width}} {STATS['nbr_vg_permissions']:>6}")
-    total = sum(STATS.values())
+    for label, key in perms:
+        val = STATS.get(key, "")
+        print("  {:<30} {:>6}".format(label, str(val)))
+    total = sum(v for v in STATS.values() if isinstance(v, (int, float)))
     print("=" * 52)
-    print(f"  {'TOTAL':.<{width}} {total:>6}")
+    print("  {:<30} {:>6}".format("TOTAL", total))
     print("=" * 52 + "\n")
 
 
@@ -110,41 +108,6 @@ class SourceContext:
     org_permissions: dict
     pipeline_permissions: dict
     vg_permissions: dict
-
-
-def fetch(ctx: SourceContext):
-    with spinner("[+] Fetching orgs..."):
-        STATS["nbr_orgs"] = fetch_orgs(ctx)
-    with spinner("[+] Fetching namespaces..."):
-        STATS["nbr_ns"] = fetch_security_namespaces(ctx)
-
-    for org in ctx.orgs:
-        ctx.org_name = org["AccountName"]
-
-    with spinner("[+] Fetching users..."):
-        STATS["nbr_users"] = fetch_users(ctx)
-    with spinner("[+] Fetching service principals..."):
-        STATS["nbr_sp"] = fetch_service_principals(ctx)
-    with spinner("[+] Fetching groups..."):
-        STATS["nbr_groups"] = fetch_groups(ctx)
-    with spinner("[+] Fetching projects..."):
-        STATS["nbr_projects"] = fetch_projects(ctx)
-    with spinner("[+] Fetching pipelines..."):
-        STATS["nbr_pipelines"] = fetch_pipelines(ctx)
-    with spinner("[+] Fetching variable groups..."):
-        STATS["nbr_variable_groups"] = fetch_variable_groups(ctx)
-    with spinner("[+] Fetching service connections..."):
-        STATS["nbr_service_connection"] = fetch_service_connections(ctx)
-    with spinner("[+] Fetching org permissions..."):
-        STATS["nbr_org_permissions"] = fetch_org_permissions(ctx)
-    with spinner("[+] Fetching project permissions..."):
-        STATS["nbr_project_permissions"] = fetch_project_permissions(ctx)
-    with spinner("[+] Fetching group permissions..."):
-        STATS["nbr_group_permissions"] = fetch_group_permissions(ctx)
-    with spinner("[+] Fetching pipeline permissions..."):
-        STATS["nbr_pipeline_permissions"] = fetch_pipeline_permissions(ctx)
-    with spinner("[+] Fetching variable group permissions..."):
-        STATS["nbr_vg_permissions"] = fetch_vg_permissions(ctx)
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -375,9 +338,9 @@ def source(
         vg_permissions={}
     )
     
-    fetch(ctx)
+    run_fetch_with_pool(ctx, STATS)
 
-    _print_stats()
+    #_print_stats()
 
     return (
         get_organizations(ctx),

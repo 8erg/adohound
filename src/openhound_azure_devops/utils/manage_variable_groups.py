@@ -35,7 +35,7 @@ def fetch_variable_groups(ctx):
                 info(f"fetch_variable_groups {ctx.org_name}/{project_id}: HTTP {status}")
             info(e)
 
-    return nbr_var_group
+    return {"nbr_var_group" : nbr_var_group}
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str):
@@ -67,4 +67,4 @@ def fetch_vg_permissions(ctx):
                     info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
                 info(e)
 
-    return nbr_perm
+    return {"nbr_vg_permissions" : nbr_perm}

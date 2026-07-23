@@ -28,6 +28,6 @@ def fetch_agent_pools(ctx):
             info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
         info(e)
     
-    return nbr_ap
+    return {"nbr_agent_pools" : nbr_ap}
 
 

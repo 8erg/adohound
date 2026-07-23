@@ -70,7 +70,7 @@ def fetch_users(ctx):
             info(f"fetch_users {ctx.org_name}: HTTP {status}")
         info(e)
 
-    return nbr_users
+    return {"nbr_users" : nbr_users}
 
 
 def fetch_service_principals(ctx):
@@ -102,7 +102,7 @@ def fetch_service_principals(ctx):
             info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
         info(e)
 
-    return nbr_sp
+    return {"nbr_sp" : nbr_sp}
 
 
 def get_user_identity(ctx, user: dict, query:str):

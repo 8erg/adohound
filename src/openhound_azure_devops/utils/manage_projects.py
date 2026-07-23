@@ -24,7 +24,7 @@ def fetch_projects(ctx):
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_projects {ctx.org_name}: HTTP {status}")
         info(e)
-    return nbr_projects
+    return {"nbr_projects" : nbr_projects}
 
 
 def get_list_project_ids(projects: list, listProjRef: list):
@@ -85,5 +85,5 @@ def fetch_project_permissions(ctx):
                 info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
             info(e)
     
-    return nbr_perm
+    return {"nbr_project_permissions" : nbr_perm}
 

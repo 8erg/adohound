@@ -33,7 +33,7 @@ def fetch_service_connections(ctx):
                 info(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)
     
-    return nbr_sc
+    return {"nbr_service_connection" : nbr_sc}
 
 
 def get_service_connection_by_id(scs: list,id :str):

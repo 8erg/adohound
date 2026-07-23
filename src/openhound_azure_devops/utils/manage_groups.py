@@ -1,5 +1,3 @@
-import os
-import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -16,13 +14,13 @@ _thread_local = threading.local()
 
 
 def _thread_graph_client(ctx):
-    if not hasattr(_thread_local, "client"):
-        _thread_local.client = RESTClient(
+    if not hasattr(_thread_local, "graph_client"):
+        _thread_local.graph_client = RESTClient(
             base_url=ctx.graph_client.base_url,
             headers=dict(ctx.graph_client.headers or {}),
             auth=ctx.graph_client.auth,
         )
-    return _thread_local.client
+    return _thread_local.graph_client
 
 
 def _enrich_group(ctx, group):
@@ -64,7 +62,7 @@ def fetch_groups(ctx):
             info(f"fetch_groups {ctx.org_name}: HTTP {status}")
         info(e)
 
-    return nbr_group
+    return {"nbr_groups": nbr_group}
 
 
 def get_group_identity(ctx, group:dict,query:str):
@@ -123,7 +121,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, group_id: str):
             "effective_allows": effective_allows
         }
 
-
 def fetch_group_permissions(ctx):
     nbr_perm = 0
     identity_ns = get_security_namespace(ctx,"Identity")
@@ -144,5 +141,5 @@ def fetch_group_permissions(ctx):
                 info(f"fetch_group_permissions {ctx.org_name}/{group.get("principalName")}: HTTP {status}")
             info(e)
 
-    return nbr_perm
+    return {"nbr_group_permissions" : nbr_perm}
 

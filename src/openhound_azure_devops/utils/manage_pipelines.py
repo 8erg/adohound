@@ -32,7 +32,7 @@ def fetch_pipelines(ctx):
                 info(f"fetch_pipelines {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)
 
-    return nbr_pipelines
+    return {"nbr_pipelines" : nbr_pipelines}
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str):
@@ -64,4 +64,4 @@ def fetch_pipeline_permissions(ctx):
                     info(f"fetch_pipeline_permissions {ctx.org_name}/{pipeline.get("name")}: HTTP {status}")
                 info(e)
 
-    return nbr_perm
+    return {"nbr_pipeline_permissions" : nbr_perm}

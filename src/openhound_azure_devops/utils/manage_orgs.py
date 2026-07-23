@@ -31,7 +31,7 @@ def fetch_orgs(ctx):
             "AccountName": ctx.org_name
         })
 
-    return nbr_org
+    return {"nbr_orgs" : nbr_org}
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, org_id: str, org_name: str):
@@ -64,5 +64,5 @@ def fetch_org_permissions(ctx):
                 info(f"fetch_org_permissions {org_name}: HTTP {status}")
             info(e)
 
-    return nbr_perm
+    return {"nbr_org_permissions" : nbr_perm}
 
