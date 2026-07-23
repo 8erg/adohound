@@ -1,4 +1,5 @@
 import os
+import signal
 
 from manage_users import *
 from manage_groups import *
@@ -26,74 +27,77 @@ def run_fetch_with_pool(ctx):
     
     with spinner("[+] Fetching namespaces...", BLUE):
         STATS.update(fetch_security_namespaces(ctx))
+    
+    try:
+        with ThreadPoolExecutor(max_workers=nbr_workers) as pool:
+            futures = {}
 
-    with ThreadPoolExecutor(max_workers=nbr_workers) as pool:
-        futures = {}
-        
-        for org in ctx.orgs:
-            ctx.org_name = org["AccountName"]
+            for org in ctx.orgs:
+                ctx.org_name = org["AccountName"]
 
-        # --------------------FETCHING TOP-LEVEL RESOURCES------------------------#
+            # --------------------FETCHING TOP-LEVEL RESOURCES------------------------#
 
-            with spinner("[+] Fetching users...", BLUE):
-                futures["USERS_FUTURE"] = pool.submit(fetch_users, ctx)
+                with spinner("[+] Fetching users...", BLUE):
+                    futures["USERS_FUTURE"] = pool.submit(fetch_users, ctx)
 
-            with spinner("[+] Fetching service principals...", BLUE):
-                futures["SP_FUTURE"] = pool.submit(fetch_service_principals, ctx)
+                with spinner("[+] Fetching service principals...", BLUE):
+                    futures["SP_FUTURE"] = pool.submit(fetch_service_principals, ctx)
 
-            with spinner("[+] Fetching groups...", BLUE):
-                futures["GROUP_FUTURE"] = pool.submit(fetch_groups,ctx)
+                with spinner("[+] Fetching groups...", BLUE):
+                    futures["GROUP_FUTURE"] = pool.submit(fetch_groups,ctx)
 
-            with spinner("[+] Fetching projects...", BLUE):
-                futures["PROJECT_FUTURE"] = pool.submit(fetch_projects,ctx)
+                with spinner("[+] Fetching projects...", BLUE):
+                    futures["PROJECT_FUTURE"] = pool.submit(fetch_projects,ctx)
 
-        # ---------------------FETCHING DEPENDANT RESOURCES-----------------------#            
- 
-            with spinner("[+] Fetching pipelines...", BLUE):
-                try:
-                    STATS.update(futures["PROJECT_FUTURE"].result())
-                except ValueError as e:
-                    info(f"Error getting projects count from future obj : {e}")
-                futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
-           
-            with spinner("[+] Fetching variable groups...", BLUE):
-                futures["VG_FUTURE"] = pool.submit(fetch_variable_groups, ctx)
+            # ---------------------FETCHING DEPENDANT RESOURCES-----------------------#            
+    
+                with spinner("[+] Fetching pipelines...", BLUE):
+                    try:
+                        STATS.update(futures["PROJECT_FUTURE"].result())
+                    except ValueError as e:
+                        info(f"Error getting projects count from future obj : {e}")
+                    futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
 
-            with spinner("[+] Fetching service connections...", BLUE):
-                futures["SC_FUTURE"] = pool.submit(fetch_service_connections, ctx)
+                with spinner("[+] Fetching variable groups...", BLUE):
+                    futures["VG_FUTURE"] = pool.submit(fetch_variable_groups, ctx)
+
+                with spinner("[+] Fetching service connections...", BLUE):
+                    futures["SC_FUTURE"] = pool.submit(fetch_service_connections, ctx)
 
 
-        # ------------------- FETCHING PERMISSION---------------------------------#   
-            
-            with spinner("[+] Fetching org permissions...", BLUE):
-                futures["ORG_PERM_FUTURE"] = pool.submit(fetch_org_permissions, ctx)
-            
-            with spinner("[+] Fetching project permissions...", BLUE):
-                futures["PROJ_PERM_FUTURE"] = pool.submit(fetch_project_permissions, ctx)
+            # ------------------- FETCHING PERMISSION---------------------------------#   
 
-            with spinner("[+] Fetching group permissions...", BLUE):
-                try:
-                    STATS.update(futures["GROUP_FUTURE"].result())
-                except ValueError as e:
-                    info(f"Error getting group count from future obj : {e}")
-                futures["GROUP_PERM_FUTURE"] = pool.submit(fetch_group_permissions, ctx)
-            
-            with spinner("[+] Fetching pipeline permissions...", BLUE):
-                try:
-                    STATS.update(futures["PIPELINES_FUTURE"].result())
-                except ValueError as e:
-                    info(f"Error getting pipelines count from future obj : {e}")
-                futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
-            
-            with spinner("[+] Fetching variable group permissions...", BLUE):
-                try:
-                    STATS.update(futures["VG_FUTURE"].result())
-                except ValueError as e:
-                    info(f"Error getting variable group count from future obj : {e}")
-                futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
+                with spinner("[+] Fetching org permissions...", BLUE):
+                    futures["ORG_PERM_FUTURE"] = pool.submit(fetch_org_permissions, ctx)
 
-        with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
-            get_remaining_results(futures)
+                with spinner("[+] Fetching project permissions...", BLUE):
+                    futures["PROJ_PERM_FUTURE"] = pool.submit(fetch_project_permissions, ctx)
+
+                with spinner("[+] Fetching group permissions...", BLUE):
+                    try:
+                        STATS.update(futures["GROUP_FUTURE"].result())
+                    except ValueError as e:
+                        info(f"Error getting group count from future obj : {e}")
+                    futures["GROUP_PERM_FUTURE"] = pool.submit(fetch_group_permissions, ctx)
+
+                with spinner("[+] Fetching pipeline permissions...", BLUE):
+                    try:
+                        STATS.update(futures["PIPELINES_FUTURE"].result())
+                    except ValueError as e:
+                        info(f"Error getting pipelines count from future obj : {e}")
+                    futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
+
+                with spinner("[+] Fetching variable group permissions...", BLUE):
+                    try:
+                        STATS.update(futures["VG_FUTURE"].result())
+                    except ValueError as e:
+                        info(f"Error getting variable group count from future obj : {e}")
+                    futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
+
+            with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
+                get_remaining_results(futures)
+    except Exception as e:
+        warn(f"Error in thread pool executor : {e}")
 
 
 def get_remaining_results(futures: dict):

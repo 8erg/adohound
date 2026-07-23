@@ -34,7 +34,7 @@ from openhound_azure_devops.utils.manage_orgs import *
 from openhound_azure_devops.utils.manage_teams import *
 from openhound_azure_devops.utils.manage_agent_pools import *
 from openhound_azure_devops.utils.manage_service_connections import *
-from openhound_azure_devops.utils.debugging import info_json, spinner
+from openhound_azure_devops.utils.debugging import info_json, warn
 from openhound_azure_devops.utils.util import *
 from openhound_azure_devops.utils.pool_execution import *
 
