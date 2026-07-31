@@ -213,6 +213,7 @@ def get_projects(ctx: SourceContext):
             "id": project.get("node_id"),
             "name": project.get("name"),
             "description": project.get("url"),
+            "project_id" : project.get(project_id),
             "visibility": project.get("visibility"),
             "org_name": project.get("org_name"),
             "pipeline_ids": get_pipelines_for_project(ctx.pipelines.get(project_id,[])),

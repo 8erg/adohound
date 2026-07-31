@@ -12,7 +12,9 @@ into a BloodHound-compatible graph.
 ```bash
 git clone https://github.com/8erg/adohound.git
 cd adohound
-pip install .
+uv venv --python <version>
+uv pip install .
+uv pip install openhound
 ```
 
 ## Prerequisites

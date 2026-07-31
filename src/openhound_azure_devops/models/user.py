@@ -105,8 +105,8 @@ class ADOUser(BaseAsset):
                 start=ConditionalEdgePath(
                     kind=nk.AZ_USER,
                     property_matchers=[PropertyMatch(key="userprincipalname", value=self.principal_name)]
-                )
-                end=EdgePath(value=self.as_node.id, match_by="id"),
+                ),
+                end=EdgePath(value=self.as_node.id, match_by="id")
             )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):

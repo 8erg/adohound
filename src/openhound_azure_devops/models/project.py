@@ -35,6 +35,7 @@ class ADOProject(BaseAsset):
     description: str 
     visibility: str
     org_name: str
+    project_id: str
     pipeline_ids: list[str] = []
     var_groups_ids: list[str] = []
 

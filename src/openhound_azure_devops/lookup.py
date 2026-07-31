@@ -11,11 +11,11 @@ class ADOLookup(LookupManager):
         self.client = client
 
     @lru_cache
-    def org_node_id(self) -> str | None:
-        res = self._find_single_object(
-            f"SELECT node_id FROM {self.schema}.node_ids LIMIT 1"
+    def find_project_by_project_id(self, project_id:str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.projects WHERE project_id = ?",
+            [project_id]
         )
-        return res
 
     @lru_cache
     def node_id_for(self, entity_id: str) -> str | None:
@@ -24,16 +24,3 @@ class ADOLookup(LookupManager):
             [entity_id],
         )
 
-    @lru_cache
-    def get_pipelines_by_name(self, name: str) -> str | None:
-        return self._find_single_object(
-            f"SELECT id FROM {self.schema}.pipelines WHERE name = ?",
-            [name],
-        )
-
-    @lru_cache
-    def get_agent_pool_by_name(self, name: str) -> str | None:
-        return self._find_single_object(
-            f"SELECT id FROM {self.schema}.agent_pools WHERE name = ?",
-            [name],
-        )
