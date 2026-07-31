@@ -28,7 +28,7 @@ def fetch_service_connections(ctx):
                 
                     ctx.scs.append(sc)
         except Exception as e:
-            if e is not None:
+            if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)

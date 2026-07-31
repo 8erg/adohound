@@ -96,15 +96,16 @@ class ADOGroup(BaseAsset):
 
     @property
     def edges(self):
-        yield Edge(
-            properties=ADOEdgeProperties(),
-            kind=ek.LINKED_TO,
-            start=EdgePath(value=self.as_node.id, match_by="id"),
-            end=ConditionalEdgePath(
-                kind=nk.AZ_GROUP,
-                property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+        if self.security_descriptor.split(".")[0] == "aadgp":
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=ConditionalEdgePath(
+                    kind=nk.AZ_GROUP,
+                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+                )
             )
-        )
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
@@ -113,6 +114,16 @@ class ADOGroup(BaseAsset):
                 property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
             ),
             end=EdgePath(value=self.as_node.id,match_by="id")
+        ) 
+        # new edge to map group to project
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.BELONGS,
+            start=EdgePath(value=self.as_node.id, match_by="id"),
+            end=ConditionalEdgePath(
+                kind=nk.ADO_PROJECT,
+                property_matchers=[PropertyMatch(key="name", value=self.principal_name.split("\\")[0].strip("[]").upper())]
+            ),
         )
         for gid in self.group_members_ids:
             yield Edge(properties=ADOEdgeProperties(), 

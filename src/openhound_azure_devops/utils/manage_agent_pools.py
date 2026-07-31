@@ -23,7 +23,7 @@ def fetch_agent_pools(ctx):
                 
                 ctx.agent_pools.append(ap)
     except Exception as e:
-        if e is not None:
+        if e.response is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
         info(e)

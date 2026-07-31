@@ -24,7 +24,8 @@ class ADOUserProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_USER, kind=ek.CONTAINS, description="ORG contains user"),
-        EdgeDef(start=nk.ADO_USER, end=nk.AZ_USER, kind=ek.LINKED_TO, description="User is linked to EntraID"),
+        EdgeDef(start=nk.ADO_USER, end=nk.AZ_USER, kind=ek.LINKED_TO, description="User is linked to AZUser"),
+        EdgeDef(start=nk.AZ_USER, end=nk.ADO_USER, kind=ek.LINKED_TO, description="AZUser is linked to User"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="User can update visibility of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="User can manage properties of the project"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="User can edit project information"),
@@ -88,15 +89,25 @@ class ADOUser(BaseAsset):
             ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
-        yield Edge(
-            properties=ADOEdgeProperties(),
-            kind=ek.LINKED_TO,
-            start=EdgePath(value=self.as_node.id, match_by="id"),
-            end=ConditionalEdgePath(
-                kind=nk.AZ_USER,
-                property_matchers=[PropertyMatch(key="userprincipalname", value=self.display_name)]
+        if self.security_descriptor.split(".")[0] == "aad":
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=ConditionalEdgePath(
+                    kind=nk.AZ_USER,
+                    property_matchers=[PropertyMatch(key="userprincipalname", value=self.principal_name)]
+                )
             )
-        )
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=ConditionalEdgePath(
+                    kind=nk.AZ_USER,
+                    property_matchers=[PropertyMatch(key="userprincipalname", value=self.principal_name)]
+                )
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)

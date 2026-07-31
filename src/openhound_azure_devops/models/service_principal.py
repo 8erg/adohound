@@ -93,15 +93,13 @@ class ADOServicePrincipal(BaseAsset):
             ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
-        yield Edge(
-            properties=ADOEdgeProperties(),
-            kind=ek.LINKED_TO,
-            start=EdgePath(value=self.as_node.id, match_by="id"),
-            end=ConditionalEdgePath(
-                kind=nk.AZ_SERVICE_PRINCIPAL,
-                property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+        if self.security_descriptor.split(".")[0] == "aadsp":
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=self.principal_name.upper(), match_by="id")
             )
-        )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)

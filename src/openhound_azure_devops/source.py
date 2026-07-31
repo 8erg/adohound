@@ -112,6 +112,7 @@ class SourceContext:
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
+    #run_fetch_with_pool(ctx)
     for org in ctx.orgs:
         yield {
             "id": org.get("node_id"),
@@ -187,7 +188,7 @@ def get_groups(ctx: SourceContext):
             "group_type": group.get("type",""),
             "special_type": properties.get("SpecialType","").get("$value",""),
             "principal_name" : group.get("principalName"),
-            "display_name": group.get("displayName",""),
+            "display_name": group.get("principalName",""),
             "description": group.get("description",""),
             "org_name": group.get("org_name"),
             "identity_descriptor" : identity.get("descriptor"),
@@ -339,7 +340,7 @@ def source(
         vg_permissions={}
     )
     
-    run_fetch_with_pool(ctx)
+    
 
     return (
         get_organizations(ctx),

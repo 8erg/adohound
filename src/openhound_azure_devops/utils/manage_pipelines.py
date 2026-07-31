@@ -27,7 +27,7 @@ def fetch_pipelines(ctx):
                     
                     ctx.pipelines.setdefault(project.get("id"), []).append(pipeline)
         except Exception as e:
-            if e is not None:
+            if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_pipelines {ctx.org_name}/{project.get("id")}: HTTP {status}")
             info(e)
@@ -59,7 +59,7 @@ def fetch_pipeline_permissions(ctx):
                         convert_permissions(ctx, acl,ns, pipeline["node_id"])
                         nbr_perm += 1
             except Exception as e:
-                if e is not None:
+                if e.response is not None:
                     status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                     info(f"fetch_pipeline_permissions {ctx.org_name}/{pipeline.get("name")}: HTTP {status}")
                 info(e)

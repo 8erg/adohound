@@ -20,7 +20,7 @@ def fetch_projects(ctx):
                 
                 ctx.projects.append(project)
     except Exception as e:
-        if e is not None:
+        if e.response is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_projects {ctx.org_name}: HTTP {status}")
         info(e)
@@ -80,7 +80,7 @@ def fetch_project_permissions(ctx):
                     convert_permissions(ctx, acl,project_ns, project.get("node_id"))
                     nbr_perm += 1
         except Exception as e:
-            if e is not None:
+            if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
             info(e)

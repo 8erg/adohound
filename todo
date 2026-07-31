@@ -1,0 +1,5 @@
+
+- Add edge from AAD User to ADO User
+- Permissions pipelines variables groups
+- Add repositories in general (fetch + permissions + attack edges, maybe branch rules)
+- Add Agent Pool
