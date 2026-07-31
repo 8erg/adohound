@@ -34,6 +34,7 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Service Principal is member of group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.AZ_GROUP, kind=ek.LINKED_TO, description="Group is linked to EntraID"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.BELONGS, description="Group belongs to project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
@@ -122,7 +123,7 @@ class ADOGroup(BaseAsset):
             start=EdgePath(value=self.as_node.id, match_by="id"),
             end=ConditionalEdgePath(
                 kind=nk.ADO_PROJECT,
-                property_matchers=[PropertyMatch(key="name", value=self.principal_name.split("\\")[0].strip("[]").upper())]
+                property_matchers=[PropertyMatch(key="name", value=self.principal_name.split("\\")[0].strip("[]"))]
             ),
         )
         for gid in self.group_members_ids:
