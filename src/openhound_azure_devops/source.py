@@ -32,49 +32,6 @@ from openhound_azure_devops.utils.pool_execution import *
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
 
-STATS = {
-    "nbr_ns" : 0,
-    "nbr_orgs" : 0,
-}
-
-
-def _print_stats():
-    items = [
-        ("Organizations",           "nbr_orgs"),
-        ("Namespaces",              "nbr_ns"),
-        ("Users",                   "nbr_users"),
-        ("Service Principals",      "nbr_sp"),
-        ("Groups",                  "nbr_groups"),
-        ("Projects",                "nbr_projects"),
-        ("Pipelines",               "nbr_pipelines"),
-        ("Agent Pools",             "nbr_agent_pools"),
-        ("Variable Groups",         "nbr_var_group"),
-        ("Service Connections",     "nbr_service_connection"),
-    ]
-    perms = [
-        ("Org Permissions",         "nbr_org_permissions"),
-        ("Project Permissions",     "nbr_project_permissions"),
-        ("Group Permissions",       "nbr_group_permissions"),
-        ("Pipeline Permissions",    "nbr_pipeline_permissions"),
-        ("Variable Group Perms",    "nbr_vg_permissions"),
-    ]
-
-    print("\n" + "=" * 52)
-    print("  COLLECTION STATS")
-    print("=" * 52)
-    for label, key in items:
-        val = STATS.get(key, "")
-        print("  {:<30} {:>6}".format(label, str(val)))
-    print("-" * 52)
-    for label, key in perms:
-        val = STATS.get(key, "")
-        print("  {:<30} {:>6}".format(label, str(val)))
-    total = sum(v for v in STATS.values() if isinstance(v, (int, float)))
-    print("=" * 52)
-    print("  {:<30} {:>6}".format("TOTAL", total))
-    print("=" * 52 + "\n")
-
-
 @dataclass
 class SourceContext:
     client: RESTClient
@@ -219,8 +176,8 @@ def get_repos(ctx: SourceContext):
         info_json(repo)
         yield {
             "id": repo.get("node_id",""),
-            "repo_id" : repo.get("id",""),
             "name": repo.get("name",""),
+            "repo_id" : repo.get("id",""),
             #"is_deleted": "false", # TODO fetch deleted repo
             "project_id": repo.get("project",{}).get("id",""),
             "is_disabled" : repo.get("isDisabled",""),

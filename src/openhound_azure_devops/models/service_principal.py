@@ -26,7 +26,8 @@ class ADOServicePrincipalProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CONTAINS, description="ORG contains user"),
-        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to EntraID"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to AZServicePrincipal"),
+        EdgeDef(start=nk.AZ_SERVICE_PRINCIPAL, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to AZServicePrincipal"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="Service principal can update visibility of the project"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Service principal can manage properties of the project"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Service principal can edit project information"),
@@ -99,6 +100,12 @@ class ADOServicePrincipal(BaseAsset):
                 kind=ek.LINKED_TO,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=self.principal_name.upper(), match_by="id")
+            )
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.principal_name.upper(), match_by="id")
+                end=EdgePath(value=self.as_node.id, match_by="id"),
             )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):

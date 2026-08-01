@@ -16,7 +16,10 @@ from manage_repos import *
 from debugging import *
 from util import *
 
-STATS = {}
+STATS = {
+    "nbr_ns" : 0,
+    "nbr_orgs" : 0,
+}
 
 def run_fetch_with_pool(ctx):
     nbr_workers = min(32, os.cpu_count() + 4)
@@ -101,11 +104,11 @@ def run_fetch_with_pool(ctx):
                         info(f"Error getting variable group count from future obj : {e}")
                     futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
-               #with spinner("[+] Fetching pipeline access permissions to variable groups...", BLUE):
-               #    futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
+                with spinner("[+] Fetching pipeline access permissions to variable groups...", BLUE):
+                    futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
 
-            with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
-                get_remaining_results(futures)
+            #with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
+            #    get_remaining_results(futures)
     except Exception as e:
         warn(f"Error in thread pool executor : {e}")
 
@@ -121,7 +124,7 @@ def get_remaining_results(futures: dict):
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
-        STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
+        #STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
         STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
         info(f"Pool execution error {e}")
@@ -135,6 +138,7 @@ def _print_stats():
         ("Service Principals",      "nbr_sp"),
         ("Groups",                  "nbr_groups"),
         ("Projects",                "nbr_projects"),
+        ("Repos",                   "nbr_repos"),
         ("Pipelines",               "nbr_pipelines"),
         ("Agent Pools",             "nbr_agent_pools"),
         ("Variable Groups",         "nbr_var_group"),
