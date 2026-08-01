@@ -1,7 +1,7 @@
 import os
 import signal
 
-from manage_users import *
+from openhound_azure_devops.utils.manage_users import *
 from manage_groups import *
 from manage_projects import *
 from manage_namespaces import *
@@ -12,6 +12,7 @@ from manage_orgs import *
 from manage_teams import *
 from manage_agent_pools import *
 from manage_service_connections import *
+from manage_repos import *
 from debugging import *
 from util import *
 
@@ -58,6 +59,9 @@ def run_fetch_with_pool(ctx):
                         info(f"Error getting projects count from future obj : {e}")
                     futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
 
+                with spinner("[+] Fetching repos...",BLUE):
+                    futures["REPOS_FUTURE"] = pool.submit(fetch_repos,ctx)
+
                 with spinner("[+] Fetching variable groups...", BLUE):
                     futures["VG_FUTURE"] = pool.submit(fetch_variable_groups, ctx)
 
@@ -97,6 +101,9 @@ def run_fetch_with_pool(ctx):
                         info(f"Error getting variable group count from future obj : {e}")
                     futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
+               #with spinner("[+] Fetching pipeline access permissions to variable groups...", BLUE):
+               #    futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
+
             with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
                 get_remaining_results(futures)
     except Exception as e:
@@ -108,11 +115,13 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["USERS_FUTURE"].result())
         STATS.update(futures["SP_FUTURE"].result())
         STATS.update(futures["SC_FUTURE"].result())
+        STATS.update(futures["REPOS_FUTURE"].result()) #will be moved when adding repos perms
         STATS.update(futures["ORG_PERM_FUTURE"].result())
         STATS.update(futures["PROJ_PERM_FUTURE"].result())
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
+        STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
         STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
         info(f"Pool execution error {e}")

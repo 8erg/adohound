@@ -19,21 +19,12 @@ from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.agent_pool import ADOAgentPool
+from openhound_azure_devops.models.repo import ADORepo
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
 from openhound_azure_devops.models.team import ADOTeam
-from openhound_azure_devops.utils.manage_users import *
-from openhound_azure_devops.utils.manage_groups import *
-from openhound_azure_devops.utils.manage_projects import *
-from openhound_azure_devops.utils.manage_namespaces import *
-from openhound_azure_devops.utils.manage_pipelines import *
-from openhound_azure_devops.utils.manage_group_rules import *
-from openhound_azure_devops.utils.manage_variable_groups import *
-from openhound_azure_devops.utils.manage_orgs import *
-from openhound_azure_devops.utils.manage_teams import *
-from openhound_azure_devops.utils.manage_agent_pools import *
-from openhound_azure_devops.utils.manage_service_connections import *
+
 from openhound_azure_devops.utils.debugging import info_json, warn
 from openhound_azure_devops.utils.util import *
 from openhound_azure_devops.utils.pool_execution import *
@@ -99,6 +90,7 @@ class SourceContext:
     group_rules: list
     teams: list
     projects: list
+    repos: list
     pipelines: dict
     var_groups: dict
     namespaces: list
@@ -112,7 +104,7 @@ class SourceContext:
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
-    #run_fetch_with_pool(ctx)
+    run_fetch_with_pool(ctx)
     for org in ctx.orgs:
         yield {
             "id": org.get("node_id"),
@@ -221,6 +213,20 @@ def get_projects(ctx: SourceContext):
         }
 
 
+@app.resource(name="repos", parallelized=True, columns=ADORepo)
+def get_repos(ctx: SourceContext):
+    for repo in ctx.repos:
+        info_json(repo)
+        yield {
+            "id": repo.get("node_id",""),
+            "repo_id" : repo.get("id",""),
+            "name": repo.get("name",""),
+            #"is_deleted": "false", # TODO fetch deleted repo
+            "project_id": repo.get("project",{}).get("id",""),
+            "is_disabled" : repo.get("isDisabled",""),
+            "is_in_maintenance" : repo.get("isInMaintenance","")
+        }
+
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
 def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
@@ -297,7 +303,6 @@ def source(
     token: str = dlt.secrets.value,
     org_name: str = dlt.secrets.value
 ):
-    global ctx
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
     user_management_url = "https://vsaex.dev.azure.com/"
@@ -327,6 +332,7 @@ def source(
         sps=[],
         scs=[],
         groups= [],
+        repos=[],
         teams= [],
         projects= [],
         pipelines= {},
@@ -349,6 +355,7 @@ def source(
         get_groups(ctx),
         get_sps(ctx),
         get_projects(ctx),
+        get_repos(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
         get_service_connections(ctx),

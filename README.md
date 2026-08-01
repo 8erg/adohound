@@ -57,6 +57,7 @@ workers = 2
 
 ```toml
 [sources.source.azure_devops]
+org_name = "<org_name>"
 token = "<your-azure-devops-pat>"
 ```
 

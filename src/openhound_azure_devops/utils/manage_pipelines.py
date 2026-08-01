@@ -65,3 +65,16 @@ def fetch_pipeline_permissions(ctx):
                 info(e)
 
     return {"nbr_pipeline_permissions" : nbr_perm}
+
+
+def fetch_pipeline_access_perm_on_variable_groups(ctx):
+    for var_group in ctx.var_groups:
+        try:
+            permissions = ctx.client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/pipelines/pipelinepermissions/VariableGroup/{var_group.get("id")}").json()
+            info_json(permissions)
+
+        except Exception as e:
+            if e.response is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_pipeline_access_perm_on_variable_groups {ctx.org_name}/{var_group.get("id")}: HTTP {status}")
+            info(e)

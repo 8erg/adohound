@@ -2,10 +2,9 @@ import os
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dlt.sources.rest_api import RESTClient
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-from dlt.sources.rest_api import RESTClient
 
 from debugging import info_json,info
 from util import generate_node_id
