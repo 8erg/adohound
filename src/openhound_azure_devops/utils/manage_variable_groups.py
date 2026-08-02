@@ -26,6 +26,7 @@ def fetch_variable_groups(ctx):
                 for var_group in var_groups:
                     var_group["node_id"] = generate_node_id(var_group.get("id"),ctx.org_name + "VARIABLEGROUP")
                     var_group["org_name"] = ctx.org_name
+                    var_group["project_id"] = project_id
                     nbr_var_group += 1
                     
                     ctx.var_groups.setdefault(project_id, []).append(var_group)

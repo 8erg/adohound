@@ -173,7 +173,7 @@ def get_projects(ctx: SourceContext):
 @app.resource(name="repos", parallelized=True, columns=ADORepo)
 def get_repos(ctx: SourceContext):
     for repo in ctx.repos:
-        repo_jj = {
+        yield {
             "id": repo.get("node_id",""),
             "name": repo.get("name",""),
             "repo_id" : repo.get("id",""),
@@ -182,8 +182,6 @@ def get_repos(ctx: SourceContext):
             "is_disabled" : str(repo.get("isDisabled","")),
             "is_in_maintenance" : str(repo.get("isInMaintenance",""))
         }
-        info_json(repo_jj)
-        yield repo_jj
 
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
 def get_pipelines(ctx: SourceContext):
@@ -207,9 +205,10 @@ def get_agent_pools(ctx: SourceContext):
         yield {
             "id": agent_pool.get("node_id"),
             "name": agent_pool.get("name"),
+            "org_name": agent_pool.get("org_name"),
             "pool_type": agent_pool.get("poolType",""),
-            "isHosted" : str(agent_pool.get("isHosted","")),
-            "isLegacy" : str(agent_pool.get("isLegacy","")),
+            "is_hosted" : str(agent_pool.get("isHosted","")),
+            "is_legacy" : str(agent_pool.get("isLegacy","")),
             "size": str(agent_pool.get("size","")),
             #"agent_ids": [],
         }

@@ -3,7 +3,7 @@
 - [x] Fix project prop matcher on project name (upper) with belongs_to edge xxx
 - [ ] Permissions pipelines variables groups
 - [ ] Add repositories in general, also deleted repositories
-  - [ ] fetch 
+  - [x] fetch 
   - [ ] permissions
   - [ ] branch rules
-- Add Agent Pool
+- [x] Add Agent Pool
