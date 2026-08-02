@@ -1,8 +1,6 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
 from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
-
 from dataclasses import dataclass
-
 from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
 from openhound_azure_devops.kinds import nodes as nk
@@ -12,6 +10,7 @@ from openhound_azure_devops.main import app
 @dataclass(kw_only=True)
 class ADORepoProperties(ADONodeProperties):
     #is_deleted: str
+    name: str
     is_disabled: str
     is_in_maintenance: str
 
@@ -27,13 +26,13 @@ class ADORepoProperties(ADONodeProperties):
     ],
 )
 class ADORepo(BaseAsset):
-    id: str
-    name: str
-    repo_id: str
+    id: str = ""
+    name: str = ""
+    repo_id: str = ""
     #is_deleted: str
-    project_id: str
-    is_disabled: str
-    is_in_maintenance: str
+    project_id: str = ""
+    is_disabled: str = ""
+    is_in_maintenance: str = ""
 
     @property
     def as_node(self) -> ADONode:

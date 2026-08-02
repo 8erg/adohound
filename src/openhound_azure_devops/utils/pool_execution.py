@@ -53,6 +53,9 @@ def run_fetch_with_pool(ctx):
                 with spinner("[+] Fetching projects...", BLUE):
                     futures["PROJECT_FUTURE"] = pool.submit(fetch_projects,ctx)
 
+                with spinner("[+] Fetching agent pools...", BLUE):
+                    futures["AP_FUTURE"] = pool.submit(fetch_agent_pools,ctx)
+
             # ---------------------FETCHING DEPENDANT RESOURCES-----------------------#            
     
                 with spinner("[+] Fetching pipelines...", BLUE):
@@ -117,6 +120,7 @@ def get_remaining_results(futures: dict):
     try:
         STATS.update(futures["USERS_FUTURE"].result())
         STATS.update(futures["SP_FUTURE"].result())
+        STATS.update(futures["AP_FUTURE"].result())
         STATS.update(futures["SC_FUTURE"].result())
         STATS.update(futures["REPOS_FUTURE"].result()) #will be moved when adding repos perms
         STATS.update(futures["ORG_PERM_FUTURE"].result())

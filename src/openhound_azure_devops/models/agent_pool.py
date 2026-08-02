@@ -24,7 +24,7 @@ class ADOAgentPoolProperties(ADONodeProperties):
         properties=ADOAgentPoolProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_AGENTPOOL, end=nk.ADO_AGENT, kind=ek.HAS, description="Agent pool has agent"),
+        EdgeDef(start=nk.ADO_AGENTPOOL, end=nk.ADO_AGENT, kind=ek.CONTAINS, description="Agent pool has agent"),
     ],
 )
 class ADOAgentPool(BaseAsset):
@@ -34,9 +34,7 @@ class ADOAgentPool(BaseAsset):
     isHosted: str
     isLegacy: str
     size: str
-    org_id: str
-    org_name: str
-    agent_ids: list[str] = []
+    #agent_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -56,10 +54,7 @@ class ADOAgentPool(BaseAsset):
     def edges(self):
         for aid in self.agent_ids:
             yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.HAS,
+                kind=ek.CONTAINS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=ConditionalEdgePath(
-                    kind=nk.ADO_AGENT,
-                    property_matchers=[PropertyMatch(key="node_id", value=aid)],
-                ),
+                end=EdgePath(value=aid, match_by="id")
             )

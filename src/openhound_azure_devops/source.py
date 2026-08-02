@@ -15,11 +15,11 @@ from openhound.core.models.entries_dataclass import Node as BaseNode
 from openhound_azure_devops.main import app
 from openhound_azure_devops.models.org import ADOOrg
 from openhound_azure_devops.models.user import ADOUser
+from openhound_azure_devops.models.repo import ADORepo
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.agent_pool import ADOAgentPool
-from openhound_azure_devops.models.repo import ADORepo
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
@@ -51,7 +51,7 @@ class SourceContext:
     pipelines: dict
     var_groups: dict
     namespaces: list
-    #agent_pools: list
+    agent_pools: list
     project_permissions: dict
     group_permissions: dict
     org_permissions: dict
@@ -162,7 +162,7 @@ def get_projects(ctx: SourceContext):
             "id": project.get("node_id"),
             "name": project.get("name"),
             "description": project.get("url"),
-            "project_id" : project.get(project_id),
+            "project_id" : project_id,
             "visibility": project.get("visibility"),
             "org_name": project.get("org_name"),
             "pipeline_ids": get_pipelines_for_project(ctx.pipelines.get(project_id,[])),
@@ -173,16 +173,17 @@ def get_projects(ctx: SourceContext):
 @app.resource(name="repos", parallelized=True, columns=ADORepo)
 def get_repos(ctx: SourceContext):
     for repo in ctx.repos:
-        info_json(repo)
-        yield {
+        repo_jj = {
             "id": repo.get("node_id",""),
             "name": repo.get("name",""),
             "repo_id" : repo.get("id",""),
             #"is_deleted": "false", # TODO fetch deleted repo
             "project_id": repo.get("project",{}).get("id",""),
-            "is_disabled" : repo.get("isDisabled",""),
-            "is_in_maintenance" : repo.get("isInMaintenance","")
+            "is_disabled" : str(repo.get("isDisabled","")),
+            "is_in_maintenance" : str(repo.get("isInMaintenance",""))
         }
+        info_json(repo_jj)
+        yield repo_jj
 
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
 def get_pipelines(ctx: SourceContext):
@@ -192,7 +193,6 @@ def get_pipelines(ctx: SourceContext):
                 "id": pipeline.get("node_id"),
                 "name": pipeline.get("name"),
                 "folder": pipeline.get("url"),
-                "org_name": pipeline.get("org_name"),
                 "pipeline_type": pipeline.get("type",""),
                 "queueStatus": pipeline.get("queueStatus", ""),
                 "created_date": pipeline.get("createdDate"),
@@ -206,13 +206,12 @@ def get_agent_pools(ctx: SourceContext):
         info_json(agent_pool)
         yield {
             "id": agent_pool.get("node_id"),
-            "org_name": agent_pool.get("org_name"),
             "name": agent_pool.get("name"),
             "pool_type": agent_pool.get("poolType",""),
-            "isHosted" : agent_pool.get("isHosted",""),
-            "isLegacy" : agent_pool.get("isLegacy",""),
+            "isHosted" : str(agent_pool.get("isHosted","")),
+            "isLegacy" : str(agent_pool.get("isLegacy","")),
             "size": str(agent_pool.get("size","")),
-            "agent_ids": [],
+            #"agent_ids": [],
         }
 
 
@@ -296,7 +295,7 @@ def source(
         var_groups= {},
         namespaces= [],
         group_rules=[],
-        #agent_pools=[],
+        agent_pools=[],
         project_permissions= {},
         group_permissions= {},
         org_permissions= {},
@@ -312,9 +311,9 @@ def source(
         get_groups(ctx),
         get_sps(ctx),
         get_projects(ctx),
+        get_agent_pools(ctx),
         get_repos(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
-        get_service_connections(ctx),
-        #get_agent_pools(ctx)
+        get_service_connections(ctx)
     )

@@ -36,7 +36,6 @@ class ADOPipeline(BaseAsset):
     pipeline_type: str
     queueStatus: str = ""
     created_date: str
-    org_name: str
     agent_pool_names: list[str] = []
 
     @property
