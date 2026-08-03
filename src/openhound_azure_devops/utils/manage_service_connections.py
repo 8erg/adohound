@@ -16,13 +16,15 @@ def fetch_service_connections(ctx):
     paginator = ContinuationTokenPaginator()
     
     for project in ctx.projects:
+        project_id = project.get("id")
         try:
             for service_connections in ctx.client.paginate(
-                f"/{ctx.org_name}/{project.get("id")}/_apis/serviceendpoint/endpoints",
+                f"/{ctx.org_name}/{project_id}/_apis/serviceendpoint/endpoints",
                 paginator=paginator
             ):
                 for sc in service_connections:
                     sc["org_name"] = ctx.org_name
+                    sc["project_id"] = project_id
                     sc["node_id"] = generate_node_id(sc.get("id"), ctx.org_name + "SC")
                     nbr_sc += 1
                 

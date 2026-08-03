@@ -107,11 +107,13 @@ def run_fetch_with_pool(ctx):
                         info(f"Error getting variable group count from future obj : {e}")
                     futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
-                with spinner("[+] Fetching pipeline access permissions to variable groups...", BLUE):
+                with spinner("[+] Fetching pipeline access permissions onvariable groups...", BLUE):
                     futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
+                with spinner("[+] Fetching pipeline access permissions on service connections...", BLUE):
+                    futures["PIPELINE_SC_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_sc, ctx)
 
-            #with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
-            #    get_remaining_results(futures)
+            with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
+                get_remaining_results(futures)
     except Exception as e:
         warn(f"Error in thread pool executor : {e}")
 
@@ -128,7 +130,8 @@ def get_remaining_results(futures: dict):
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
-        #STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
+        STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
+        STATS.update(futures["PIPELINE_SC_PERM_FUTURE"].result())
         STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
         info(f"Pool execution error {e}")

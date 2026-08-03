@@ -25,6 +25,7 @@ class ADOServiceConnectionProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE, description="Project can use service connection"),
+        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE, description="Pipeline can use service connection"),
         EdgeDef(start=nk.ADO_SERVICE_CONNECTION, end=nk.AZ_APP, kind=ek.LINKED_TO, description="Service Connection is linked to an azure service principal")
     ],
 )
@@ -38,6 +39,7 @@ class ADOServiceConnection(BaseAsset):
     sp_id: str = ""
     auth_scheme: str
     project_ids: list [str] = []
+    authorized_pipelines: list
 
     @property
     def as_node(self) -> ADONode:
@@ -66,5 +68,11 @@ class ADOServiceConnection(BaseAsset):
             yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.CAN_USE,
                 start=EdgePath(value=project_id, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
+        for pid in self.authorized_pipelines:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CAN_USE,
+                start=EdgePath(value=self._lookup.find_pipeline_by_pipeline_id(pid), match_by="id"),
                 end=EdgePath(value=self.as_node.id, match_by="id"),
             )

@@ -61,7 +61,7 @@ class SourceContext:
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
-    #run_fetch_with_pool(ctx)
+    run_fetch_with_pool(ctx)
     for org in ctx.orgs:
         yield {
             "id": org.get("node_id"),
@@ -227,7 +227,7 @@ def get_var_groups(ctx: SourceContext):
                 "modified_on" : var_group.get("modifiedOn",""),
                 "variables" : var_group.get("variables"),
                 "variable_type": var_group.get("type",""),
-                "authorized_pipelines": var_group.get("authorized_pipelines")
+                "authorized_pipelines": var_group.get("authorized_pipelines",[])
             }
 
 
@@ -250,6 +250,7 @@ def get_service_connections(ctx: SourceContext):
             "creation_date" : sc.get("creationDate"),
             "is_disabled" : str(sc.get("isDisabled")),
             "sp_id" : sp_id,
+            "authorized_pipelines": sc.get("authorized_pipelines",[]),
             "project_ids" : get_list_project_ids(ctx.projects,sc.get("serviceEndpointProjectReferences",[])),
         }
 

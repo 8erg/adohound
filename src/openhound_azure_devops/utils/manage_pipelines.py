@@ -88,3 +88,25 @@ def fetch_pipeline_access_perm_on_variable_groups(ctx):
                 info(e)
 
     return {"nbr_pipeline_permissions_on_var_group" : nbr_perm}
+
+def fetch_pipeline_access_perm_on_sc(ctx):
+    nbr_perm = 0
+
+    for sc in ctx.scs:
+        try:
+            permissions = ctx.client.get(f"/{ctx.org_name}/{sc.get("project_id")}/_apis/pipelines/pipelinepermissions/endpoint/{sc.get("id")}").json().get("pipelines",[])
+            
+            for perm in permissions:
+                info_json(perm)
+                if "authorized_pipelines" not in sc:
+                    sc["authorized_pipelines"] = []
+                sc["authorized_pipelines"].append(perm["id"])
+                nbr_perm += 1
+
+        except Exception as e:
+            if e.response is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_pipeline_access_perm_on_sc {ctx.org_name}/{sc.get("id")}: HTTP {status}")
+            info(e)
+
+    return {"nbr_pipeline_permissions_on_sc" : nbr_perm}
