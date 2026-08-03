@@ -61,7 +61,7 @@ class SourceContext:
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
-    run_fetch_with_pool(ctx)
+    #run_fetch_with_pool(ctx)
     for org in ctx.orgs:
         yield {
             "id": org.get("node_id"),
@@ -191,6 +191,7 @@ def get_pipelines(ctx: SourceContext):
                 "id": pipeline.get("node_id"),
                 "name": pipeline.get("name"),
                 "folder": pipeline.get("url"),
+                "pipeline_id": str(pipeline.get("id")),
                 "pipeline_type": pipeline.get("type",""),
                 "queueStatus": pipeline.get("queueStatus", ""),
                 "created_date": pipeline.get("createdDate"),
@@ -201,7 +202,6 @@ def get_pipelines(ctx: SourceContext):
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
 def get_agent_pools(ctx: SourceContext):
     for agent_pool in ctx.agent_pools:
-        info_json(agent_pool)
         yield {
             "id": agent_pool.get("node_id"),
             "name": agent_pool.get("name"),
@@ -226,7 +226,8 @@ def get_var_groups(ctx: SourceContext):
                 "created_on": var_group.get("createdOn"),
                 "modified_on" : var_group.get("modifiedOn",""),
                 "variables" : var_group.get("variables"),
-                "variable_type": var_group.get("type","")
+                "variable_type": var_group.get("type",""),
+                "authorized_pipelines": var_group.get("authorized_pipelines")
             }
 
 

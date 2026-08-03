@@ -132,6 +132,8 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
         info(f"Pool execution error {e}")
+    finally:
+        _print_stats()
 
 
 def _print_stats():

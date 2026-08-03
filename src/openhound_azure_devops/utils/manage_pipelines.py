@@ -73,11 +73,13 @@ def fetch_pipeline_access_perm_on_variable_groups(ctx):
     for var_group_list in ctx.var_groups.values():
         for var_group in var_group_list:
             try:
-                permissions = ctx.client.get(f"/{ctx.org_name}/{var_group.get("project_id")}/_apis/pipelines/pipelinepermissions/variablegroup/{var_group.get("id")}").json().get("value",[])
-                info_json(permissions)
+                permissions = ctx.client.get(f"/{ctx.org_name}/{var_group.get("project_id")}/_apis/pipelines/pipelinepermissions/variablegroup/{var_group.get("id")}").json().get("pipelines",[])
+                
                 for perm in permissions:
+                    if "authorized_pipelines" not in var_group:
+                        var_group["authorized_pipelines"] = []
+                    var_group["authorized_pipelines"].append(perm["id"])
                     nbr_perm += 1
-                    info_json(perm)
     
             except Exception as e:
                 if e.response is not None:
