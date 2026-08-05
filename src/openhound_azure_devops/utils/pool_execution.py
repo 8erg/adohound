@@ -63,7 +63,8 @@ def run_fetch_with_pool(ctx):
                         STATS.update(futures["PROJECT_FUTURE"].result())
                     except ValueError as e:
                         info(f"Error getting projects count from future obj : {e}")
-                    futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
+                    finally:
+                        futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
 
                 with spinner("[+] Fetching repos...",BLUE):
                     futures["REPOS_FUTURE"] = pool.submit(fetch_repos,ctx)
@@ -74,6 +75,15 @@ def run_fetch_with_pool(ctx):
 
                 with spinner("[+] Fetching service connections...", BLUE):
                     futures["SC_FUTURE"] = pool.submit(fetch_service_connections, ctx)
+
+                with spinner("[+] Fetching branches...",BLUE):
+                    try:
+                        STATS.update(futures["REPOS_FUTURE"].result())
+                        STATS.update(futures["DEL_REPOS_FUTURE"].result())
+                    except ValueError as e:
+                        info(f"Error getting repos count from future obj : {e}")
+                    finally:
+                        futures["BRANCH_FUTURE"] = pool.submit(fetch_repo_branches,ctx)
 
 
             # ------------------- FETCHING PERMISSION---------------------------------#   
@@ -99,17 +109,20 @@ def run_fetch_with_pool(ctx):
                         STATS.update(futures["PIPELINES_FUTURE"].result())
                     except ValueError as e:
                         info(f"Error getting pipelines count from future obj : {e}")
-                    futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
+                    finally:
+                        futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
 
                 with spinner("[+] Fetching variable group permissions...", BLUE):
                     try:
                         STATS.update(futures["VG_FUTURE"].result())
                     except ValueError as e:
                         info(f"Error getting variable group count from future obj : {e}")
-                    futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
+                    finally:
+                        futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
                 with spinner("[+] Fetching pipeline access permissions onvariable groups...", BLUE):
                     futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
+
                 with spinner("[+] Fetching pipeline access permissions on service connections...", BLUE):
                     futures["PIPELINE_SC_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_sc, ctx)
 
@@ -125,8 +138,7 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["SP_FUTURE"].result())
         STATS.update(futures["AP_FUTURE"].result())
         STATS.update(futures["SC_FUTURE"].result())
-        STATS.update(futures["REPOS_FUTURE"].result()) #will be moved when adding repos perms
-        STATS.update(futures["DEL_REPOS_FUTURE"].result()) #will be moved when adding repos perms
+        STATS.update(futures["BRANCH_FUTURE"].result())
         STATS.update(futures["ORG_PERM_FUTURE"].result())
         STATS.update(futures["PROJ_PERM_FUTURE"].result())
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
@@ -150,6 +162,7 @@ def _print_stats():
         ("Groups",                  "nbr_groups"),
         ("Projects",                "nbr_projects"),
         ("Repos",                   "nbr_repos"),
+        ("Branches",                 "nbr_branches"),
         ("Deleted Repos",           "nbr_repos_deleted"),
         ("Pipelines",               "nbr_pipelines"),
         ("Agent Pools",             "nbr_agent_pools"),

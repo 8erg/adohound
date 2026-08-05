@@ -14,6 +14,7 @@ def fetch_repos(ctx):
                 repo["node_id"] = generate_node_id(repo.get("id"),ctx.org_name + "REPO")
                 repo["org_name"] = ctx.org_name
                 repo["is_deleted"] = "no"
+                repo["project_id"] = project.get("id")
                 nbr_repos += 1
 
                 ctx.repos.append(repo)
@@ -36,6 +37,7 @@ def fetch_deleted_repos(ctx):
                 repo["node_id"] = generate_node_id(repo.get("id"),ctx.org_name + "REPO")
                 repo["org_name"] = ctx.org_name
                 repo["is_deleted"] = "yes"
+                repo["project_id"] = project.get("id")
                 nbr_repos += 1
 
                 ctx.repos.append(repo)            
@@ -47,4 +49,28 @@ def fetch_deleted_repos(ctx):
     
     return {"nbr_repos_deleted" : nbr_repos}
 
+
+def fetch_repo_branches(ctx):
+    nbr_branches = 0
+    
+    for repo in ctx.repos:
+        try:
+            branches = ctx.client.get(f"/{ctx.org_name}/{repo.get("project_id")}/_apis/git/repositories/{repo.get("id")}/refs").json().get("value",[])
+            
+            for branch in branches:
+                
+                branch["node_id"] = generate_node_id(branch.get("objectId"),ctx.org_name + "BRANCH")
+                branch["org_name"] = ctx.org_name
+                branch["repo_id"] = repo.get("id")
+                nbr_branches += 1
+
+                ctx.branches.append(branch)
+
+        except Exception as e:
+            if e.response is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_repo_branches {ctx.org_name}/{repo.get("id")}: HTTP {status}")
+            info(e)
+    
+    return {"nbr_branches" : nbr_branches}
 

@@ -25,6 +25,7 @@ def preproc(ctx: PreProcContext) -> dict[str, str]:
         "groups": "groups",
         "repos" : "repos",
         "projects": "projects",
+        "branches" : "branches",
         "pipelines": "pipelines",
         "agent_pools" : "agent_pools",
         "variable_groups": "variable_groups",

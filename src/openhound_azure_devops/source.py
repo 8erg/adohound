@@ -12,6 +12,7 @@ from openhound_azure_devops.main import app
 from openhound_azure_devops.models.org import ADOOrg
 from openhound_azure_devops.models.user import ADOUser
 from openhound_azure_devops.models.repo import ADORepo
+from openhound_azure_devops.models.branch import ADOBranch
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
@@ -44,6 +45,7 @@ class SourceContext:
     teams: list
     projects: list
     repos: list
+    branches: list
     pipelines: dict
     var_groups: dict
     namespaces: list
@@ -174,9 +176,18 @@ def get_repos(ctx: SourceContext):
             "name": repo.get("name",""),
             "repo_id" : repo.get("id",""),
             "is_deleted": repo.get("is_deleted"), 
-            "project_id": repo.get("project",{}).get("id",""),
+            "project_id": repo.get("project_id"),
             "is_disabled" : str(repo.get("isDisabled","")),
             "is_in_maintenance" : str(repo.get("isInMaintenance",""))
+        }
+
+@app.resource(name="branches", parallelized=True, columns=ADOBranch)
+def get_branches(ctx: SourceContext):
+    for branch in ctx.branches:
+        yield {
+            "id": branch.get("node_id"),
+            "repo_id": branch.get("repo_id"),
+            "name": branch.get("name",""),
         }
 
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
@@ -286,6 +297,7 @@ def source(
         scs=[],
         groups= [],
         repos=[],
+        branches=[],
         teams= [],
         projects= [],
         pipelines= {},
@@ -310,6 +322,7 @@ def source(
         get_projects(ctx),
         get_agent_pools(ctx),
         get_repos(ctx),
+        get_branches(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
         get_service_connections(ctx)

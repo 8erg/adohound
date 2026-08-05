@@ -18,6 +18,13 @@ class ADOLookup(LookupManager):
         )
 
     @lru_cache
+    def find_repo_by_repo_id(self, repo_id:str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.repos WHERE repo_id = ?",
+            [repo_id]
+        )
+
+    @lru_cache
     def find_pipeline_by_pipeline_id(self, pipeline_id:str) -> str | None:
         return self._find_single_object(
             f"SELECT id FROM {self.schema}.pipelines WHERE pipeline_id = ?",
