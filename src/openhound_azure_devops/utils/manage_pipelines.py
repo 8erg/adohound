@@ -97,7 +97,6 @@ def fetch_pipeline_access_perm_on_sc(ctx):
             permissions = ctx.client.get(f"/{ctx.org_name}/{sc.get("project_id")}/_apis/pipelines/pipelinepermissions/endpoint/{sc.get("id")}").json().get("pipelines",[])
             
             for perm in permissions:
-                info_json(perm)
                 if "authorized_pipelines" not in sc:
                     sc["authorized_pipelines"] = []
                 sc["authorized_pipelines"].append(perm["id"])

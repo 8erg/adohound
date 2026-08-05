@@ -2,11 +2,7 @@ from dataclasses import dataclass
 
 import base64
 
-import os
-import sys
 import dlt
-import urllib.parse
-import concurrent.futures
 
 from dlt.sources.rest_api import RESTClient
 from openhound.core.models.entries_dataclass import Node as BaseNode
@@ -177,7 +173,7 @@ def get_repos(ctx: SourceContext):
             "id": repo.get("node_id",""),
             "name": repo.get("name",""),
             "repo_id" : repo.get("id",""),
-            #"is_deleted": "false", # TODO fetch deleted repo
+            "is_deleted": repo.get("is_deleted"), 
             "project_id": repo.get("project",{}).get("id",""),
             "is_disabled" : str(repo.get("isDisabled","")),
             "is_in_maintenance" : str(repo.get("isInMaintenance",""))

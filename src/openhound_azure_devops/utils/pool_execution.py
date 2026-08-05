@@ -67,6 +67,7 @@ def run_fetch_with_pool(ctx):
 
                 with spinner("[+] Fetching repos...",BLUE):
                     futures["REPOS_FUTURE"] = pool.submit(fetch_repos,ctx)
+                    futures["DEL_REPOS_FUTURE"] = pool.submit(fetch_deleted_repos,ctx)
 
                 with spinner("[+] Fetching variable groups...", BLUE):
                     futures["VG_FUTURE"] = pool.submit(fetch_variable_groups, ctx)
@@ -125,6 +126,7 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["AP_FUTURE"].result())
         STATS.update(futures["SC_FUTURE"].result())
         STATS.update(futures["REPOS_FUTURE"].result()) #will be moved when adding repos perms
+        STATS.update(futures["DEL_REPOS_FUTURE"].result()) #will be moved when adding repos perms
         STATS.update(futures["ORG_PERM_FUTURE"].result())
         STATS.update(futures["PROJ_PERM_FUTURE"].result())
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
@@ -148,6 +150,7 @@ def _print_stats():
         ("Groups",                  "nbr_groups"),
         ("Projects",                "nbr_projects"),
         ("Repos",                   "nbr_repos"),
+        ("Deleted Repos",           "nbr_repos_deleted"),
         ("Pipelines",               "nbr_pipelines"),
         ("Agent Pools",             "nbr_agent_pools"),
         ("Variable Groups",         "nbr_var_group"),

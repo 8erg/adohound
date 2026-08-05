@@ -1,5 +1,5 @@
 from openhound.core.asset import BaseAsset, EdgeDef, NodeDef
-from openhound.core.models.entries_dataclass import ConditionalEdgePath, Edge, EdgePath, PropertyMatch
+from openhound.core.models.entries_dataclass import  Edge, EdgePath
 from dataclasses import dataclass
 from openhound_azure_devops.graph import ADOEdgeProperties, ADONode, ADONodeProperties
 from openhound_azure_devops.kinds import edges as ek
@@ -9,7 +9,7 @@ from openhound_azure_devops.main import app
 
 @dataclass(kw_only=True)
 class ADORepoProperties(ADONodeProperties):
-    #is_deleted: str
+    is_deleted: str
     name: str
     is_disabled: str
     is_in_maintenance: str
@@ -29,7 +29,7 @@ class ADORepo(BaseAsset):
     id: str = ""
     name: str = ""
     repo_id: str = ""
-    #is_deleted: str
+    is_deleted: str
     project_id: str = ""
     is_disabled: str = ""
     is_in_maintenance: str = ""
@@ -40,7 +40,7 @@ class ADORepo(BaseAsset):
             node_id=self.id,
             displayname=self.name,
             name=self.name,
-           # is_deleted=self.is_deleted,
+            is_deleted=self.is_deleted,
             is_disabled=self.is_disabled,
             is_in_maintenance=self.is_in_maintenance,
             environmentid=self._extras["environmentid"],
