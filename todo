@@ -13,3 +13,4 @@
   - Could add potential edges by creating a resource for example:
     - a service connection to ARM that will automatically linked to an active azure sub
     - a variable group that can automatically be linked to listed vaults
+- [ ] count number of secrets in a variable group
