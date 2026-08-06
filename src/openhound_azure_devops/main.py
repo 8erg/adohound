@@ -23,9 +23,11 @@ def preproc(ctx: PreProcContext) -> dict[str, str]:
         "organizations": "organizations",
         "users": "users",
         "groups": "groups",
+        "repos" : "repos",
         "projects": "projects",
+        "branches" : "branches",
         "pipelines": "pipelines",
-#        "agent_pools" : "agent_pools",
+        "agent_pools" : "agent_pools",
         "variable_groups": "variable_groups",
         "service_principals": "service_principals",
         "service_connections" : "service_connections"
@@ -35,6 +37,6 @@ def preproc(ctx: PreProcContext) -> dict[str, str]:
 @app.convert(lookup=ADOLookup)
 def convert(ctx: ConvertContext) -> tuple[DltSource, dict]:
     from .source import source as azure_devops_source
-
+    
     environment_id = "ADO"
     return azure_devops_source(), {"environmentid": environment_id}

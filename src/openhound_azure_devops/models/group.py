@@ -33,7 +33,9 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Group is member of group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="User is member of group"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_GROUP, kind=ek.MEMBER_OF, description="Service Principal is member of group"),
-        EdgeDef(start=nk.ADO_GROUP, end=nk.AZ_GROUP, kind=ek.LINKED_TO, description="Group is linked to EntraID"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.AZ_GROUP, kind=ek.LINKED_TO, description="Group is linked to AZGroup"),
+        EdgeDef(start=nk.AZ_GROUP, end=nk.ADO_GROUP, kind=ek.LINKED_TO, description="AZGroup is linked to Group"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.BELONGS, description="Group belongs to project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Group can edit project information"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_ADMINISTER_BUILD, description="Group can administer a build in the project"),
@@ -55,6 +57,14 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.ADMINISTER_LIBRARY_ITEM, description="Group can administer variable group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.USE_LIBRARY_ITEM, description="Group can use variable group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.VIEW_LIBRARY_ITEM, description="Group can view variable group"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_READ_REPO, description="Group can read repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE, description="Group can contribute on repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_CREATE_BRANCH, description="Group can create a branch in repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_EDIT_BRANCH_POLICIES, description="Group can edit branch policies of repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_REMOVE_OTHERS_LOCKS, description="Group can remove others locks of repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_PERMISSIONS, description="Group manage branch permissions of repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE_TO_PULL_REQUEST, description="Group can contribute to pull request in repo"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="Group can manage branch settings of repo"),
     ],
 )
 class ADOGroup(BaseAsset):
@@ -76,6 +86,7 @@ class ADOGroup(BaseAsset):
     group_permissions: dict = {}
     pipeline_permissions: dict = {}
     vg_permissions: dict = {}
+    repo_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -96,15 +107,25 @@ class ADOGroup(BaseAsset):
 
     @property
     def edges(self):
-        yield Edge(
-            properties=ADOEdgeProperties(),
-            kind=ek.LINKED_TO,
-            start=EdgePath(value=self.as_node.id, match_by="id"),
-            end=ConditionalEdgePath(
-                kind=nk.AZ_GROUP,
-                property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+        if self.security_descriptor.split(".")[0] == "aadgp":
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=ConditionalEdgePath(
+                    kind=nk.AZ_GROUP,
+                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+                )
             )
-        )
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=ConditionalEdgePath(
+                    kind=nk.AZ_GROUP,
+                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+                ),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
         yield Edge(
             properties=ADOEdgeProperties(),
             kind=ek.CONTAINS,
@@ -113,6 +134,16 @@ class ADOGroup(BaseAsset):
                 property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
             ),
             end=EdgePath(value=self.as_node.id,match_by="id")
+        ) 
+        # new edge to map group to project
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.BELONGS,
+            start=EdgePath(value=self.as_node.id, match_by="id"),
+            end=ConditionalEdgePath(
+                kind=nk.ADO_PROJECT,
+                property_matchers=[PropertyMatch(key="name", value=self.principal_name.split("\\")[0].strip("[]"))]
+            ),
         )
         for gid in self.group_members_ids:
             yield Edge(properties=ADOEdgeProperties(), 
@@ -182,4 +213,15 @@ class ADOGroup(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=vgid,match_by="id")
+                    )
+
+        for rid,perms in self.repo_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=rid,match_by="id")
                     )

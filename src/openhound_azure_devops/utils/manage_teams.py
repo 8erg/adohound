@@ -12,7 +12,7 @@ def fetch_teams(ctx):
             for team in teams:
                 ctx.teams.append(team)
     except Exception as e:
-        if e is not None:
+        if e.response is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_teams {ctx.org_name}: HTTP {status}")
         info(e)

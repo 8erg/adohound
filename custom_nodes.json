@@ -66,8 +66,15 @@
     "ADO_REPO": {
       "icon": {
         "type": "font-awesome",
-        "name": "code-branch",
+        "name": "code",
         "color": "#00838F"
+      }
+    },
+    "ADO_BRANCH": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "code-branch",
+        "color": "#0097A7"
       }
     },
     "ADO_ARTIFACT": {

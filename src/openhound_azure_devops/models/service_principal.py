@@ -26,7 +26,8 @@ class ADOServicePrincipalProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CONTAINS, description="ORG contains user"),
-        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to EntraID"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.AZ_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to AZServicePrincipal"),
+        EdgeDef(start=nk.AZ_SERVICE_PRINCIPAL, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.LINKED_TO, description="Service principal is linked to AZServicePrincipal"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_UPDATE_VISIBILITY, description="Service principal can update visibility of the project"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Service principal can manage properties of the project"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_EDIT_INFO, description="Service principal can edit project information"),
@@ -50,6 +51,14 @@ class ADOServicePrincipalProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_VARIABLEGROUP, kind=ek.ADMINISTER_LIBRARY_ITEM, description="Service principal can administer variable group"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_VARIABLEGROUP, kind=ek.USE_LIBRARY_ITEM, description="Service principal can use variable group"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_VARIABLEGROUP, kind=ek.VIEW_LIBRARY_ITEM, description="Service principal can view variable group"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_READ_REPO, description="Service Principal can read repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE, description="Service Principal can contribute on repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_CREATE_BRANCH, description="Service Principal can create a branch in repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_EDIT_BRANCH_POLICIES, description="Service Principal can edit branch policies of repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_REMOVE_OTHERS_LOCKS, description="Service Principal can remove others locks of repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_PERMISSIONS, description="Service Principal manage branch permissions of repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE_TO_PULL_REQUEST, description="Service Principal can contribute to pull request in repo"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="Service Principal can manage branch settings of repo")
     ],  
 )
 class ADOServicePrincipal(BaseAsset):
@@ -66,6 +75,7 @@ class ADOServicePrincipal(BaseAsset):
     group_permissions: dict = {}
     pipeline_permissions: dict = {}
     vg_permissions: dict = {}
+    repo_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -93,15 +103,19 @@ class ADOServicePrincipal(BaseAsset):
             ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
-        yield Edge(
-            properties=ADOEdgeProperties(),
-            kind=ek.LINKED_TO,
-            start=EdgePath(value=self.as_node.id, match_by="id"),
-            end=ConditionalEdgePath(
-                kind=nk.AZ_SERVICE_PRINCIPAL,
-                property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+        if self.security_descriptor.split(".")[0] == "aadsp":
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=self.principal_name.upper(), match_by="id")
             )
-        )
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.LINKED_TO,
+                start=EdgePath(value=self.principal_name.upper(), match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id")
+            )
         for pid,perms in self.project_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
@@ -154,4 +168,15 @@ class ADOServicePrincipal(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=vgid,match_by="id")
+                    )
+
+        for rid,perms in self.repo_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=rid,match_by="id")
                     )

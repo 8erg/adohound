@@ -2,11 +2,7 @@ from dataclasses import dataclass
 
 import base64
 
-import os
-import sys
 import dlt
-import urllib.parse
-import concurrent.futures
 
 from dlt.sources.rest_api import RESTClient
 from openhound.core.models.entries_dataclass import Node as BaseNode
@@ -15,6 +11,8 @@ from openhound.core.models.entries_dataclass import Node as BaseNode
 from openhound_azure_devops.main import app
 from openhound_azure_devops.models.org import ADOOrg
 from openhound_azure_devops.models.user import ADOUser
+from openhound_azure_devops.models.repo import ADORepo
+from openhound_azure_devops.models.branch import ADOBranch
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
@@ -23,66 +21,13 @@ from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
 from openhound_azure_devops.models.team import ADOTeam
-from openhound_azure_devops.utils.manage_users import *
-from openhound_azure_devops.utils.manage_groups import *
-from openhound_azure_devops.utils.manage_projects import *
-from openhound_azure_devops.utils.manage_namespaces import *
-from openhound_azure_devops.utils.manage_pipelines import *
-from openhound_azure_devops.utils.manage_group_rules import *
-from openhound_azure_devops.utils.manage_variable_groups import *
-from openhound_azure_devops.utils.manage_orgs import *
-from openhound_azure_devops.utils.manage_teams import *
-from openhound_azure_devops.utils.manage_agent_pools import *
-from openhound_azure_devops.utils.manage_service_connections import *
+
 from openhound_azure_devops.utils.debugging import info_json, warn
 from openhound_azure_devops.utils.util import *
 from openhound_azure_devops.utils.pool_execution import *
 
 
 #NOTE: The results are returned in pages, it could result in requiring a continuation token to retrieve the next set, got it from the doc
-
-STATS = {
-    "nbr_ns" : 0,
-    "nbr_orgs" : 0,
-}
-
-
-def _print_stats():
-    items = [
-        ("Organizations",           "nbr_orgs"),
-        ("Namespaces",              "nbr_ns"),
-        ("Users",                   "nbr_users"),
-        ("Service Principals",      "nbr_sp"),
-        ("Groups",                  "nbr_groups"),
-        ("Projects",                "nbr_projects"),
-        ("Pipelines",               "nbr_pipelines"),
-        ("Agent Pools",             "nbr_agent_pools"),
-        ("Variable Groups",         "nbr_var_group"),
-        ("Service Connections",     "nbr_service_connection"),
-    ]
-    perms = [
-        ("Org Permissions",         "nbr_org_permissions"),
-        ("Project Permissions",     "nbr_project_permissions"),
-        ("Group Permissions",       "nbr_group_permissions"),
-        ("Pipeline Permissions",    "nbr_pipeline_permissions"),
-        ("Variable Group Perms",    "nbr_vg_permissions"),
-    ]
-
-    print("\n" + "=" * 52)
-    print("  COLLECTION STATS")
-    print("=" * 52)
-    for label, key in items:
-        val = STATS.get(key, "")
-        print("  {:<30} {:>6}".format(label, str(val)))
-    print("-" * 52)
-    for label, key in perms:
-        val = STATS.get(key, "")
-        print("  {:<30} {:>6}".format(label, str(val)))
-    total = sum(v for v in STATS.values() if isinstance(v, (int, float)))
-    print("=" * 52)
-    print("  {:<30} {:>6}".format("TOTAL", total))
-    print("=" * 52 + "\n")
-
 
 @dataclass
 class SourceContext:
@@ -99,10 +44,13 @@ class SourceContext:
     group_rules: list
     teams: list
     projects: list
+    repos: list
+    branches: list
     pipelines: dict
     var_groups: dict
     namespaces: list
-    #agent_pools: list
+    agent_pools: list
+    repo_permissions: dict
     project_permissions: dict
     group_permissions: dict
     org_permissions: dict
@@ -112,6 +60,7 @@ class SourceContext:
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
 def get_organizations(ctx: SourceContext):
+    run_fetch_with_pool(ctx)
     for org in ctx.orgs:
         yield {
             "id": org.get("node_id"),
@@ -139,7 +88,8 @@ def get_users(ctx: SourceContext):
             "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -161,7 +111,8 @@ def get_sps(ctx: SourceContext):
             "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -187,7 +138,7 @@ def get_groups(ctx: SourceContext):
             "group_type": group.get("type",""),
             "special_type": properties.get("SpecialType","").get("$value",""),
             "principal_name" : group.get("principalName"),
-            "display_name": group.get("displayName",""),
+            "display_name": group.get("principalName",""),
             "description": group.get("description",""),
             "org_name": group.get("org_name"),
             "identity_descriptor" : identity.get("descriptor"),
@@ -199,7 +150,8 @@ def get_groups(ctx: SourceContext):
             "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -212,12 +164,35 @@ def get_projects(ctx: SourceContext):
             "id": project.get("node_id"),
             "name": project.get("name"),
             "description": project.get("url"),
+            "project_id" : project_id,
             "visibility": project.get("visibility"),
             "org_name": project.get("org_name"),
             "pipeline_ids": get_pipelines_for_project(ctx.pipelines.get(project_id,[])),
             "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[]))
         }
 
+
+@app.resource(name="repos", parallelized=True, columns=ADORepo)
+def get_repos(ctx: SourceContext):
+    for repo in ctx.repos:
+        yield {
+            "id": repo.get("node_id",""),
+            "name": repo.get("name",""),
+            "repo_id" : repo.get("id",""),
+            "is_deleted": repo.get("is_deleted"), 
+            "project_id": repo.get("project_id"),
+            "is_disabled" : str(repo.get("isDisabled","")),
+            "is_in_maintenance" : str(repo.get("isInMaintenance",""))
+        }
+
+@app.resource(name="branches", parallelized=True, columns=ADOBranch)
+def get_branches(ctx: SourceContext):
+    for branch in ctx.branches:
+        yield {
+            "id": branch.get("node_id"),
+            "repo_id": branch.get("repo_id"),
+            "name": branch.get("name",""),
+        }
 
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
 def get_pipelines(ctx: SourceContext):
@@ -227,7 +202,7 @@ def get_pipelines(ctx: SourceContext):
                 "id": pipeline.get("node_id"),
                 "name": pipeline.get("name"),
                 "folder": pipeline.get("url"),
-                "org_name": pipeline.get("org_name"),
+                "pipeline_id": str(pipeline.get("id")),
                 "pipeline_type": pipeline.get("type",""),
                 "queueStatus": pipeline.get("queueStatus", ""),
                 "created_date": pipeline.get("createdDate"),
@@ -238,16 +213,15 @@ def get_pipelines(ctx: SourceContext):
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
 def get_agent_pools(ctx: SourceContext):
     for agent_pool in ctx.agent_pools:
-        info_json(agent_pool)
         yield {
             "id": agent_pool.get("node_id"),
-            "org_name": agent_pool.get("org_name"),
             "name": agent_pool.get("name"),
+            "org_name": agent_pool.get("org_name"),
             "pool_type": agent_pool.get("poolType",""),
-            "isHosted" : agent_pool.get("isHosted",""),
-            "isLegacy" : agent_pool.get("isLegacy",""),
+            "is_hosted" : str(agent_pool.get("isHosted","")),
+            "is_legacy" : str(agent_pool.get("isLegacy","")),
             "size": str(agent_pool.get("size","")),
-            "agent_ids": [],
+            #"agent_ids": [],
         }
 
 
@@ -263,7 +237,8 @@ def get_var_groups(ctx: SourceContext):
                 "created_on": var_group.get("createdOn"),
                 "modified_on" : var_group.get("modifiedOn",""),
                 "variables" : var_group.get("variables"),
-                "variable_type": var_group.get("type","")
+                "variable_type": var_group.get("type",""),
+                "authorized_pipelines": var_group.get("authorized_pipelines",[])
             }
 
 
@@ -286,6 +261,7 @@ def get_service_connections(ctx: SourceContext):
             "creation_date" : sc.get("creationDate"),
             "is_disabled" : str(sc.get("isDisabled")),
             "sp_id" : sp_id,
+            "authorized_pipelines": sc.get("authorized_pipelines",[]),
             "project_ids" : get_list_project_ids(ctx.projects,sc.get("serviceEndpointProjectReferences",[])),
         }
 
@@ -295,7 +271,6 @@ def source(
     token: str = dlt.secrets.value,
     org_name: str = dlt.secrets.value
 ):
-    global ctx
     base_url = "https://dev.azure.com/"
     graph_base_url = "https://vssps.dev.azure.com/"
     user_management_url = "https://vsaex.dev.azure.com/"
@@ -325,13 +300,16 @@ def source(
         sps=[],
         scs=[],
         groups= [],
+        repos=[],
+        branches=[],
         teams= [],
         projects= [],
         pipelines= {},
         var_groups= {},
         namespaces= [],
         group_rules=[],
-        #agent_pools=[],
+        agent_pools=[],
+        repo_permissions={},
         project_permissions= {},
         group_permissions= {},
         org_permissions= {},
@@ -339,7 +317,7 @@ def source(
         vg_permissions={}
     )
     
-    run_fetch_with_pool(ctx)
+    
 
     return (
         get_organizations(ctx),
@@ -347,8 +325,10 @@ def source(
         get_groups(ctx),
         get_sps(ctx),
         get_projects(ctx),
+        get_agent_pools(ctx),
+        get_repos(ctx),
+        get_branches(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
-        get_service_connections(ctx),
-        #get_agent_pools(ctx)
+        get_service_connections(ctx)
     )

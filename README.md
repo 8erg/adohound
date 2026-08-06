@@ -12,7 +12,9 @@ into a BloodHound-compatible graph.
 ```bash
 git clone https://github.com/8erg/adohound.git
 cd adohound
-pip install .
+uv venv --python <version>
+uv pip install .
+uv pip install openhound
 ```
 
 ## Prerequisites
@@ -23,7 +25,7 @@ pip install .
 - The **organization name** (e.g. `myorg` in `dev.azure.com/myorg`).
   The collector uses the PAT to discover and enumerate all organizations
   accessible to the user, not just the one provided. So mak sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization` or you can also set `org_name` in `.dlt/secrets.toml`
-
+ 
 ## Configuration
 
 Create a `.dlt/` directory at the project root with two files:
@@ -55,6 +57,7 @@ workers = 2
 
 ```toml
 [sources.source.azure_devops]
+org_name = "<org_name>"
 token = "<your-azure-devops-pat>"
 ```
 

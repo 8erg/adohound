@@ -33,10 +33,10 @@ class ADOPipeline(BaseAsset):
     id: str
     name: str
     folder: str = ""
+    pipeline_id: str
     pipeline_type: str
     queueStatus: str = ""
     created_date: str
-    org_name: str
     agent_pool_names: list[str] = []
 
     @property

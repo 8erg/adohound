@@ -1,7 +1,7 @@
 import os
 import signal
 
-from manage_users import *
+from openhound_azure_devops.utils.manage_users import *
 from manage_groups import *
 from manage_projects import *
 from manage_namespaces import *
@@ -12,10 +12,14 @@ from manage_orgs import *
 from manage_teams import *
 from manage_agent_pools import *
 from manage_service_connections import *
+from manage_repos import *
 from debugging import *
 from util import *
 
-STATS = {}
+STATS = {
+    "nbr_ns" : 0,
+    "nbr_orgs" : 0,
+}
 
 def run_fetch_with_pool(ctx):
     nbr_workers = min(32, os.cpu_count() + 4)
@@ -49,6 +53,9 @@ def run_fetch_with_pool(ctx):
                 with spinner("[+] Fetching projects...", BLUE):
                     futures["PROJECT_FUTURE"] = pool.submit(fetch_projects,ctx)
 
+                with spinner("[+] Fetching agent pools...", BLUE):
+                    futures["AP_FUTURE"] = pool.submit(fetch_agent_pools,ctx)
+
             # ---------------------FETCHING DEPENDANT RESOURCES-----------------------#            
     
                 with spinner("[+] Fetching pipelines...", BLUE):
@@ -56,13 +63,27 @@ def run_fetch_with_pool(ctx):
                         STATS.update(futures["PROJECT_FUTURE"].result())
                     except ValueError as e:
                         info(f"Error getting projects count from future obj : {e}")
-                    futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
+                    finally:
+                        futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
+
+                with spinner("[+] Fetching repos...",BLUE):
+                    futures["REPOS_FUTURE"] = pool.submit(fetch_repos,ctx)
+                    futures["DEL_REPOS_FUTURE"] = pool.submit(fetch_deleted_repos,ctx)
 
                 with spinner("[+] Fetching variable groups...", BLUE):
                     futures["VG_FUTURE"] = pool.submit(fetch_variable_groups, ctx)
 
                 with spinner("[+] Fetching service connections...", BLUE):
                     futures["SC_FUTURE"] = pool.submit(fetch_service_connections, ctx)
+
+                with spinner("[+] Fetching branches...",BLUE):
+                    try:
+                        STATS.update(futures["REPOS_FUTURE"].result())
+                        STATS.update(futures["DEL_REPOS_FUTURE"].result())
+                    except ValueError as e:
+                        info(f"Error getting repos count from future obj : {e}")
+                    finally:
+                        futures["BRANCH_FUTURE"] = pool.submit(fetch_repo_branches,ctx)
 
 
             # ------------------- FETCHING PERMISSION---------------------------------#   
@@ -88,14 +109,26 @@ def run_fetch_with_pool(ctx):
                         STATS.update(futures["PIPELINES_FUTURE"].result())
                     except ValueError as e:
                         info(f"Error getting pipelines count from future obj : {e}")
-                    futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
+                    finally:
+                        futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
 
                 with spinner("[+] Fetching variable group permissions...", BLUE):
                     try:
                         STATS.update(futures["VG_FUTURE"].result())
                     except ValueError as e:
                         info(f"Error getting variable group count from future obj : {e}")
-                    futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
+                    finally:
+                        futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
+
+
+                with spinner("[+] Fetching repos permissions...", BLUE):
+                    futures["REPOS_PERM"] = pool.submit(fetch_repo_permissions,ctx)
+
+                with spinner("[+] Fetching pipeline access permissions onvariable groups...", BLUE):
+                    futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
+
+                with spinner("[+] Fetching pipeline access permissions on service connections...", BLUE):
+                    futures["PIPELINE_SC_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_sc, ctx)
 
             with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
                 get_remaining_results(futures)
@@ -107,15 +140,22 @@ def get_remaining_results(futures: dict):
     try:
         STATS.update(futures["USERS_FUTURE"].result())
         STATS.update(futures["SP_FUTURE"].result())
+        STATS.update(futures["AP_FUTURE"].result())
         STATS.update(futures["SC_FUTURE"].result())
+        STATS.update(futures["BRANCH_FUTURE"].result())
         STATS.update(futures["ORG_PERM_FUTURE"].result())
         STATS.update(futures["PROJ_PERM_FUTURE"].result())
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
+        STATS.update(futures["REPOS_PERM"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
+        STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
+        STATS.update(futures["PIPELINE_SC_PERM_FUTURE"].result())
         STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
         info(f"Pool execution error {e}")
+    finally:
+        _print_stats()
 
 
 def _print_stats():
@@ -126,6 +166,9 @@ def _print_stats():
         ("Service Principals",      "nbr_sp"),
         ("Groups",                  "nbr_groups"),
         ("Projects",                "nbr_projects"),
+        ("Repos",                   "nbr_repos"),
+        ("Branches",                 "nbr_branches"),
+        ("Deleted Repos",           "nbr_repos_deleted"),
         ("Pipelines",               "nbr_pipelines"),
         ("Agent Pools",             "nbr_agent_pools"),
         ("Variable Groups",         "nbr_var_group"),
@@ -134,6 +177,7 @@ def _print_stats():
     perms = [
         ("Org ACLS",               "nbr_org_permissions"),
         ("Project ACLS",           "nbr_project_permissions"),
+        ("Repos ACLS",             "nbr_repo_permissions"),
         ("Group ACLS",             "nbr_group_permissions"),
         ("Pipeline ACLS",          "nbr_pipeline_permissions"),
         ("Variable Group ACLS",    "nbr_vg_permissions"),

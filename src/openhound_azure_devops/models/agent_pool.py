@@ -12,8 +12,8 @@ from openhound_azure_devops.main import app
 @dataclass(kw_only=True)
 class ADOAgentPoolProperties(ADONodeProperties):
     pool_type: str | None = None
-    isHosted: str
-    isLegacy: str
+    is_hosted: str
+    is_legacy: str
     size: str
 
 @app.asset(
@@ -24,19 +24,18 @@ class ADOAgentPoolProperties(ADONodeProperties):
         properties=ADOAgentPoolProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_AGENTPOOL, end=nk.ADO_AGENT, kind=ek.HAS, description="Agent pool has agent"),
+        EdgeDef(start=nk.ADO_ORG, end=nk.ADO_AGENTPOOL, kind=ek.CONTAINS, description="ORG contains agent pool"),
     ],
 )
 class ADOAgentPool(BaseAsset):
     id: str
     name: str
-    pool_type: str | None = None
-    isHosted: str
-    isLegacy: str
-    size: str
-    org_id: str
     org_name: str
-    agent_ids: list[str] = []
+    pool_type: str 
+    is_hosted: str
+    is_legacy: str
+    size: str
+    #agent_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -45,8 +44,8 @@ class ADOAgentPool(BaseAsset):
             name=self.name,
             displayname=self.name,
             pool_type=self.pool_type,
-            isHosted=self.isHosted,
-            isLegacy=self.isLegacy,
+            is_hosted=self.is_hosted,
+            is_legacy=self.is_legacy,
             size=self.size,
             environmentid=self._extras["environmentid"],
         )
@@ -54,12 +53,12 @@ class ADOAgentPool(BaseAsset):
 
     @property
     def edges(self):
-        for aid in self.agent_ids:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.HAS,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=ConditionalEdgePath(
-                    kind=nk.ADO_AGENT,
-                    property_matchers=[PropertyMatch(key="node_id", value=aid)],
-                ),
-            )
+        yield Edge(
+            properties=ADOEdgeProperties(),
+            kind=ek.CONTAINS,
+            start=ConditionalEdgePath(
+                kind=nk.ADO_ORG,
+                property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
+            ),
+            end=EdgePath(value=self.as_node.id,match_by="id")
+        )

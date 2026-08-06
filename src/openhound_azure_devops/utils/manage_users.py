@@ -2,10 +2,9 @@ import os
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dlt.sources.rest_api import RESTClient
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-from dlt.sources.rest_api import RESTClient
 
 from debugging import info_json,info
 from util import generate_node_id
@@ -97,7 +96,7 @@ def fetch_service_principals(ctx):
                 except Exception as e:
                     info(f"fetch_service_principals enrich error: {e}")
     except Exception as e:
-        if e is not None:
+        if e.response is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
         info(e)
@@ -113,7 +112,7 @@ def get_user_identity(ctx, user: dict, query:str):
             for identity in identities:
                 user["identity"] = identity
     except Exception as e:
-        if e is not None:
+        if e.response is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"get_user_identity {ctx.org_name}/{user.get("principalName")}: HTTP {status}")
         info(e)
@@ -126,7 +125,7 @@ def get_user_identity_by_descriptor(ctx, descriptor: str):
         ):
             return identity
     except Exception as e:
-        if e is not None:
+        if e.response is not None:
             status = e.response.status_code if hasattr(e, 'response') else 'N/A'
             info(f"get_user_identity_by_descriptor {ctx.org_name}: HTTP {status}")
         info(e)

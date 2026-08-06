@@ -26,11 +26,12 @@ def fetch_variable_groups(ctx):
                 for var_group in var_groups:
                     var_group["node_id"] = generate_node_id(var_group.get("id"),ctx.org_name + "VARIABLEGROUP")
                     var_group["org_name"] = ctx.org_name
+                    var_group["project_id"] = project_id
                     nbr_var_group += 1
                     
                     ctx.var_groups.setdefault(project_id, []).append(var_group)
         except Exception as e:
-            if e is not None:
+            if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                 info(f"fetch_variable_groups {ctx.org_name}/{project_id}: HTTP {status}")
             info(e)
@@ -62,7 +63,7 @@ def fetch_vg_permissions(ctx):
                         convert_permissions(ctx, acl,ns, vg.get("node_id"))
                         nbr_perm += 1
             except Exception as e:
-                if e is not None:
+                if e.response is not None:
                     status = e.response.status_code if hasattr(e, 'response') else 'N/A'
                     info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
                 info(e)
