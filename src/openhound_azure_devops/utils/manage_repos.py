@@ -74,3 +74,36 @@ def fetch_repo_branches(ctx):
     
     return {"nbr_branches" : nbr_branches}
 
+
+
+def convert_permissions(ctx, acl: dict, ns: dict, repo_id: str):
+    for descriptor, ace in acl.get("acesDictionary", {}).items():
+        effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
+        ctx.repo_permissions.setdefault(descriptor,{})[repo_id] = {
+            "effective_allows": effective_allows
+        }
+        info_json(ctx.repo_permissions)
+
+
+def fetch_repo_permissions(ctx):
+    nbr_perm = 0
+    ns = get_security_namespace(ctx,"Git Repositories")
+
+    for repo in ctx.repos:
+        try:
+            acls = ctx.client.get(
+                f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
+                f"?token=repoV2/{repo.get("project_id")}/{repo.get("id")}"
+                f"&includeExtendedInfo=true").json().get("value",[])
+
+            for acl in acls:
+                convert_permissions(ctx, acl,ns, repo["node_id"])
+                nbr_perm += 1
+        except Exception as e:
+            if e.response is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_pipeline_permissions {ctx.org_name}/{repo.get("name")}: HTTP {status}")
+            info(e)
+
+    return {"nbr_repo_permissions" : nbr_perm}
+

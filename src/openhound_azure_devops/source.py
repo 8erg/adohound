@@ -50,6 +50,7 @@ class SourceContext:
     var_groups: dict
     namespaces: list
     agent_pools: list
+    repo_permissions: dict
     project_permissions: dict
     group_permissions: dict
     org_permissions: dict
@@ -87,7 +88,8 @@ def get_users(ctx: SourceContext):
             "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -109,7 +111,8 @@ def get_sps(ctx: SourceContext):
             "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -147,7 +150,8 @@ def get_groups(ctx: SourceContext):
             "group_permissions" : ctx.group_permissions.get(identity.get("descriptor"),{}),
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
-            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{})
+            "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -305,6 +309,7 @@ def source(
         namespaces= [],
         group_rules=[],
         agent_pools=[],
+        repo_permissions={},
         project_permissions= {},
         group_permissions= {},
         org_permissions= {},

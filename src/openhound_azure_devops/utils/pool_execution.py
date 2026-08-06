@@ -120,6 +120,10 @@ def run_fetch_with_pool(ctx):
                     finally:
                         futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
+
+                with spinner("[+] Fetching repos permissions...", BLUE):
+                    futures["REPOS_PERM"] = pool.submit(fetch_repo_permissions,ctx)
+
                 with spinner("[+] Fetching pipeline access permissions onvariable groups...", BLUE):
                     futures["PIPELINE_VG_PERM_FUTURE"] = pool.submit(fetch_pipeline_access_perm_on_variable_groups, ctx)
 
@@ -142,6 +146,7 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["ORG_PERM_FUTURE"].result())
         STATS.update(futures["PROJ_PERM_FUTURE"].result())
         #STATS.update(futures["GROUP_PERM_FUTURE"].result())
+        STATS.update(futures["REPOS_PERM"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
         STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
@@ -172,6 +177,7 @@ def _print_stats():
     perms = [
         ("Org ACLS",               "nbr_org_permissions"),
         ("Project ACLS",           "nbr_project_permissions"),
+        ("Repos ACLS",             "nbr_repo_permissions"),
         ("Group ACLS",             "nbr_group_permissions"),
         ("Pipeline ACLS",          "nbr_pipeline_permissions"),
         ("Variable Group ACLS",    "nbr_vg_permissions"),

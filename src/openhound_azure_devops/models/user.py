@@ -49,6 +49,14 @@ class ADOUserProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_VARIABLEGROUP, kind=ek.ADMINISTER_LIBRARY_ITEM, description="User can administer variable group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_VARIABLEGROUP, kind=ek.USE_LIBRARY_ITEM, description="User can use variable group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_VARIABLEGROUP, kind=ek.VIEW_LIBRARY_ITEM, description="User can view variable group"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_READ_REPO, description="User can read repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE, description="User can contribute on repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_CREATE_BRANCH, description="User can create a branch in repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_EDIT_BRANCH_POLICIES, description="User can edit branch policies of repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_REMOVE_OTHERS_LOCKS, description="User can remove others locks of repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_PERMISSIONS, description="User manage branch permissions of repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE_TO_PULL_REQUEST, description="User can contribute to pull request in repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="User can manage branch settings of repo"),        
     ],  
 )
 class ADOUser(BaseAsset):
@@ -64,6 +72,7 @@ class ADOUser(BaseAsset):
     group_permissions: dict = {}
     pipeline_permissions: dict = {}
     vg_permissions: dict = {}
+    repo_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -160,4 +169,14 @@ class ADOUser(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=vgid,match_by="id")
+                    )
+        for rid,perms in self.repo_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=rid,match_by="id")
                     )

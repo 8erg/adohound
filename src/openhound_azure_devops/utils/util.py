@@ -44,8 +44,15 @@ def map_permissions_to_edges(permission: str):
         "Override check-in validation by build" : CAN_BYPASS_BUILD_POLICY,
         "View library item" : VIEW_LIBRARY_ITEM,
         "Administer library item" : ADMINISTER_LIBRARY_ITEM,
-        "Use library item" : USE_LIBRARY_ITEM
-
+        "Use library item" : USE_LIBRARY_ITEM,
+        "Read" : CAN_READ_REPO,
+        "Contribute" : CAN_CONTRIBUTE,
+        "Create branch" : CAN_CREATE_BRANCH,
+        "Edit policies" : CAN_EDIT_BRANCH_POLICIES,
+        "Remove others' locks" : CAN_REMOVE_OTHERS_LOCKS,
+        "Manage permissions" : CAN_MANAGE_BRANCH_PERMISSIONS,
+        "Contribute to pull requests" : CAN_CONTRIBUTE_TO_PULL_REQUEST,
+        "Advanced Security: manage settings" : CAN_MANAGE_BRANCH_SETTINGS
     }
     return mapping.get(permission,"")
     
