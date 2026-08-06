@@ -4,7 +4,7 @@
 - [x] Permissions pipelines variables groups
 - [ ] Add repositories in general, also deleted repositories (can be restored)
   - [x] fetch 
-  - [ ] permissions
+  - [x] permissions
   - [ ] branch rules
 - [x] Add Agent Pool
 - [ ] for pipeline generate the node id by including the project id (in case there's other orgs, they're could be a clash)
