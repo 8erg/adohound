@@ -52,7 +52,11 @@ def map_permissions_to_edges(permission: str):
         "Remove others' locks" : CAN_REMOVE_OTHERS_LOCKS,
         "Manage permissions" : CAN_MANAGE_BRANCH_PERMISSIONS,
         "Contribute to pull requests" : CAN_CONTRIBUTE_TO_PULL_REQUEST,
-        "Advanced Security: manage settings" : CAN_MANAGE_BRANCH_SETTINGS
+        "Advanced Security: manage settings" : CAN_MANAGE_BRANCH_SETTINGS,
+        "Use Service Connection" : CAN_USE_SERVICE_CONNECTION,
+        "Administer Service Connection" : CAN_ADMINISTER_SERVICE_CONNECTION,
+        "View Service Connection" : CAN_VIEW_SERVICE_CONNECTION,
+       # "Create Service Connection" : CAN_CREATE_SERVICE_CONNECTION TODO put this at the project level even if get it via service connection
     }
     return mapping.get(permission,"")
     

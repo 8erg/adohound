@@ -51,6 +51,7 @@ class SourceContext:
     namespaces: list
     agent_pools: list
     repo_permissions: dict
+    sc_permissions: dict
     project_permissions: dict
     group_permissions: dict
     org_permissions: dict
@@ -74,7 +75,7 @@ def get_users(ctx: SourceContext):
     for user in ctx.users:
         principal_name = user.get("principalName")
         identity = user.get("identity")
-        
+
         yield {
             "id": user.get("node_id"),
             "subject_kind" : user.get("subjectKind", ""),
@@ -89,7 +90,8 @@ def get_users(ctx: SourceContext):
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
-            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
+            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -112,7 +114,8 @@ def get_sps(ctx: SourceContext):
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
-            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
+            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -151,7 +154,8 @@ def get_groups(ctx: SourceContext):
             "project_permissions" : ctx.project_permissions.get(identity.get("descriptor"),{}),
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
-            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{})
+            "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
+            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -314,11 +318,10 @@ def source(
         group_permissions= {},
         org_permissions= {},
         pipeline_permissions={},
-        vg_permissions={}
+        vg_permissions={},
+        sc_permissions={}
     )
     
-    
-
     return (
         get_organizations(ctx),
         get_users(ctx),

@@ -1,11 +1,5 @@
-import os
-import sys
-import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from dlt.sources.rest_api import RESTClient
-
-from debugging import info_json,info
+from debugging import info_json,info,warn
 from manage_namespaces import get_security_namespace
 from util import generate_node_id, decode_permissions
 from continuation_token_paginator import ContinuationTokenPaginator
@@ -32,8 +26,8 @@ def fetch_service_connections(ctx):
         except Exception as e:
             if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
-            info(e)
+                warn(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
+            warn(e)
     
     return {"nbr_service_connection" : nbr_sc}
 
@@ -43,14 +37,32 @@ def get_service_connection_by_id(scs: list,id :str):
         if sc.get("id") == id:
             return sc
 
-def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str, org_name: str):
+def convert_permissions(ctx, acl: dict, ns: dict, sc_id: str):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        info(effective_allows)
-        ctx.sc_permissions.setdefault(descriptor,{})[pipeline_id] = {
+        ctx.sc_permissions.setdefault(descriptor,{})[sc_id] = {
             "effective_allows": effective_allows
         }
 
-
 def fetch_sc_permissions(ctx):
-    pass
+    nbr_perm = 0
+    ns = get_security_namespace(ctx,"ServiceEndpoints")
+
+    for sc in ctx.scs:
+        try:
+            acls = ctx.client.get(
+                f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
+                f"?token=endpoints/{sc.get("project_id")}/{sc.get("id")}"
+                f"&includeExtendedInfo=true").json().get("value",[])
+
+            for acl in acls:
+                convert_permissions(ctx, acl,ns, sc["node_id"])
+                nbr_perm += 1
+        except Exception as e:
+            if e.response is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                warn(f"fetch_sc_permissions {ctx.org_name}/{sc.get("name")}: HTTP {status}")
+            warn(e)
+
+    return {"nbr_sc_permissions" : nbr_perm}
+

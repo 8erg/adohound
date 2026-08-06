@@ -21,7 +21,7 @@ class ADOServicePrincipalProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.ADO_SERVICE_PRINCIPAL,
         description="Azure DevOps service principal",
-        icon="user",
+        icon="",
         properties=ADOServicePrincipalProperties,
     ),
     edges=[
@@ -58,7 +58,10 @@ class ADOServicePrincipalProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_REMOVE_OTHERS_LOCKS, description="Service Principal can remove others locks of repo"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_PERMISSIONS, description="Service Principal manage branch permissions of repo"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE_TO_PULL_REQUEST, description="Service Principal can contribute to pull request in repo"),
-        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="Service Principal can manage branch settings of repo")
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="Service Principal can manage branch settings of repo"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CAN_USE_SERVICE_CONNECTION, description="Service Principal can use service connection"),     
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="Service Principal can administer service connection"),   
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="Service Principal can view service connection")  
     ],  
 )
 class ADOServicePrincipal(BaseAsset):
@@ -76,6 +79,7 @@ class ADOServicePrincipal(BaseAsset):
     pipeline_permissions: dict = {}
     vg_permissions: dict = {}
     repo_permissions: dict
+    sc_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -179,4 +183,15 @@ class ADOServicePrincipal(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=rid,match_by="id")
+                    )
+
+        for sid,perms in self.sc_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=sid,match_by="id")
                     )

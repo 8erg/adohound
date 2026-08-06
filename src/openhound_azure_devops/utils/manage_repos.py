@@ -1,4 +1,4 @@
-from debugging import info_json,info
+from debugging import info_json,info,warn
 from manage_namespaces import get_security_namespace
 from util import generate_node_id, decode_permissions
 
@@ -21,8 +21,8 @@ def fetch_repos(ctx):
         except Exception as e:
             if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_repos {ctx.org_name}/{project.get("id")}: HTTP {status}")
-            info(e)
+                warn(f"fetch_repos {ctx.org_name}/{project.get("id")}: HTTP {status}")
+            warn(e)
     
     return {"nbr_repos" : nbr_repos}
 
@@ -44,8 +44,8 @@ def fetch_deleted_repos(ctx):
         except Exception as e:
             if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_deleted_repos {ctx.org_name}/{project.get("id")}: HTTP {status}")
-            info(e)
+                warn(f"fetch_deleted_repos {ctx.org_name}/{project.get("id")}: HTTP {status}")
+            warn(e)
     
     return {"nbr_repos_deleted" : nbr_repos}
 
@@ -69,8 +69,8 @@ def fetch_repo_branches(ctx):
         except Exception as e:
             if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_repo_branches {ctx.org_name}/{repo.get("id")}: HTTP {status}")
-            info(e)
+                warn(f"fetch_repo_branches {ctx.org_name}/{repo.get("id")}: HTTP {status}")
+            warn(e)
     
     return {"nbr_branches" : nbr_branches}
 
@@ -82,7 +82,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, repo_id: str):
         ctx.repo_permissions.setdefault(descriptor,{})[repo_id] = {
             "effective_allows": effective_allows
         }
-        info_json(ctx.repo_permissions)
 
 
 def fetch_repo_permissions(ctx):
@@ -102,8 +101,8 @@ def fetch_repo_permissions(ctx):
         except Exception as e:
             if e.response is not None:
                 status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_pipeline_permissions {ctx.org_name}/{repo.get("name")}: HTTP {status}")
-            info(e)
+                warn(f"fetch_repo_permissions {ctx.org_name}/{repo.get("name")}: HTTP {status}")
+            warn(e)
 
     return {"nbr_repo_permissions" : nbr_perm}
 

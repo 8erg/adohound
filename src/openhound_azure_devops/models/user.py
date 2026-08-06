@@ -19,7 +19,7 @@ class ADOUserProperties(ADONodeProperties):
     node=NodeDef(
         kind=nk.ADO_USER,
         description="Azure DevOps user",
-        icon="user",
+        icon="",
         properties=ADOUserProperties,
     ),
     edges=[
@@ -56,7 +56,10 @@ class ADOUserProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_REMOVE_OTHERS_LOCKS, description="User can remove others locks of repo"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_PERMISSIONS, description="User manage branch permissions of repo"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE_TO_PULL_REQUEST, description="User can contribute to pull request in repo"),
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="User can manage branch settings of repo"),        
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="User can manage branch settings of repo"),  
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE_SERVICE_CONNECTION, description="User can use service connection"),     
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="User can administer service connection"),   
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="User can view service connection")  
     ],  
 )
 class ADOUser(BaseAsset):
@@ -73,6 +76,7 @@ class ADOUser(BaseAsset):
     pipeline_permissions: dict = {}
     vg_permissions: dict = {}
     repo_permissions: dict
+    sc_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -179,4 +183,14 @@ class ADOUser(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=rid,match_by="id")
+                    )
+        for sid,perms in self.sc_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=sid,match_by="id")
                     )

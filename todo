@@ -7,4 +7,9 @@
   - [x] permissions
   - [ ] branch rules
 - [x] Add Agent Pool
+- [ ] others project permissions on other project service connections
 - [ ] for pipeline generate the node id by including the project id (in case there's other orgs, they're could be a clash)
+- [ ] Fetching top-level permissions insted of just fetching with token (per-resource) in order to add create perm at the project level for these specific resources
+  - Could add potential edges by creating a resource for example:
+    - a service connection to ARM that will automatically linked to an active azure sub
+    - a variable group that can automatically be linked to listed vaults

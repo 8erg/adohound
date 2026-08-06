@@ -62,7 +62,7 @@ def run_fetch_with_pool(ctx):
                     try:
                         STATS.update(futures["PROJECT_FUTURE"].result())
                     except ValueError as e:
-                        info(f"Error getting projects count from future obj : {e}")
+                        warn(f"Error getting projects count from future obj : {e}")
                     finally:
                         futures["PIPELINES_FUTURE"] = pool.submit(fetch_pipelines, ctx)
 
@@ -81,7 +81,7 @@ def run_fetch_with_pool(ctx):
                         STATS.update(futures["REPOS_FUTURE"].result())
                         STATS.update(futures["DEL_REPOS_FUTURE"].result())
                     except ValueError as e:
-                        info(f"Error getting repos count from future obj : {e}")
+                        warn(f"Error getting repos count from future obj : {e}")
                     finally:
                         futures["BRANCH_FUTURE"] = pool.submit(fetch_repo_branches,ctx)
 
@@ -101,14 +101,14 @@ def run_fetch_with_pool(ctx):
                     #try:
                     #    STATS.update(futures["GROUP_FUTURE"].result())
                     #except ValueError as e:
-                    #    info(f"Error getting group count from future obj : {e}")
+                    #    warn(f"Error getting group count from future obj : {e}")
                     #futures["GROUP_PERM_FUTURE"] = pool.submit(fetch_group_permissions, ctx)
 
                 with spinner("[+] Fetching pipeline permissions...", BLUE):
                     try:
                         STATS.update(futures["PIPELINES_FUTURE"].result())
                     except ValueError as e:
-                        info(f"Error getting pipelines count from future obj : {e}")
+                        warn(f"Error getting pipelines count from future obj : {e}")
                     finally:
                         futures["PIPE_PERM_FUTURE"] = pool.submit(fetch_pipeline_permissions, ctx)
 
@@ -116,10 +116,17 @@ def run_fetch_with_pool(ctx):
                     try:
                         STATS.update(futures["VG_FUTURE"].result())
                     except ValueError as e:
-                        info(f"Error getting variable group count from future obj : {e}")
+                        warn(f"Error getting variable group count from future obj : {e}")
                     finally:
                         futures["VG_PERM_FUTURE"] = pool.submit(fetch_vg_permissions, ctx)
 
+                with spinner("[+] Fetching service connections permissions...", BLUE):
+                    try:
+                        STATS.update(futures["SC_FUTURE"].result())
+                    except ValueError as e:
+                        warn(f"Error getting variable group count from future obj : {e}")
+                    finally:
+                        futures["SC_PERM_FUTURE"] = pool.submit(fetch_sc_permissions,ctx)
 
                 with spinner("[+] Fetching repos permissions...", BLUE):
                     futures["REPOS_PERM"] = pool.submit(fetch_repo_permissions,ctx)
@@ -149,11 +156,12 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["REPOS_PERM"].result())
         STATS.update(futures["PIPE_PERM_FUTURE"].result())
         STATS.update(futures["VG_PERM_FUTURE"].result())
+        STATS.update(futures["SC_PERM_FUTURE"].result())
         STATS.update(futures["PIPELINE_VG_PERM_FUTURE"].result())
         STATS.update(futures["PIPELINE_SC_PERM_FUTURE"].result())
         STATS.update(futures["GROUP_FUTURE"].result()) #To remove and put before GROUP_PERM_FUTURE, when fetch_gp_perm
     except Exception as e:
-        info(f"Pool execution error {e}")
+        warn(f"Pool execution error {e}")
     finally:
         _print_stats()
 
@@ -181,6 +189,7 @@ def _print_stats():
         ("Group ACLS",             "nbr_group_permissions"),
         ("Pipeline ACLS",          "nbr_pipeline_permissions"),
         ("Variable Group ACLS",    "nbr_vg_permissions"),
+        ("Service Conn. ACLS",     "nbr_sc_permissions")
     ]
 
     print("\n" + "=" * 52)
