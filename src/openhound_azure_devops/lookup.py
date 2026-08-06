@@ -25,6 +25,20 @@ class ADOLookup(LookupManager):
         )
 
     @lru_cache
+    def find_branch_by_repo_id_and_name(self, repo_id:str,name:str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.branches WHERE repo_id = ? AND name = ?",
+            [repo_id,name]
+        )
+
+    @lru_cache
+    def find_pipeline_by_pipeline_id(self, pipeline_id:str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.pipelines WHERE pipeline_id = ?",
+            [pipeline_id]
+        )
+
+    @lru_cache
     def find_pipeline_by_pipeline_id(self, pipeline_id:str) -> str | None:
         return self._find_single_object(
             f"SELECT id FROM {self.schema}.pipelines WHERE pipeline_id = ?",

@@ -13,6 +13,7 @@ from openhound_azure_devops.models.org import ADOOrg
 from openhound_azure_devops.models.user import ADOUser
 from openhound_azure_devops.models.repo import ADORepo
 from openhound_azure_devops.models.branch import ADOBranch
+from openhound_azure_devops.models.branch_policy import ADOBranchPolicy
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
 from openhound_azure_devops.models.pipeline import ADOPipeline
@@ -20,7 +21,6 @@ from openhound_azure_devops.models.agent_pool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
-from openhound_azure_devops.models.team import ADOTeam
 
 from openhound_azure_devops.utils.debugging import info_json, warn
 from openhound_azure_devops.utils.util import *
@@ -50,6 +50,7 @@ class SourceContext:
     var_groups: dict
     namespaces: list
     agent_pools: list
+    branch_policies : list
     repo_permissions: dict
     sc_permissions: dict
     project_permissions: dict
@@ -198,6 +199,12 @@ def get_branches(ctx: SourceContext):
             "name": branch.get("name",""),
         }
 
+@app.resource(name="branch_policies", parallelized=True, columns=ADOBranchPolicy)
+def get_branch_policies(ctx: SourceContext):
+    for policy in ctx.branch_policies:
+        info_json(policy)
+        yield policy
+
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
 def get_pipelines(ctx: SourceContext):
     for pipeline_list in ctx.pipelines.values():
@@ -313,6 +320,7 @@ def source(
         namespaces= [],
         group_rules=[],
         agent_pools=[],
+        branch_policies=[],
         repo_permissions={},
         project_permissions= {},
         group_permissions= {},
@@ -331,6 +339,7 @@ def source(
         get_agent_pools(ctx),
         get_repos(ctx),
         get_branches(ctx),
+        get_branch_policies(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
         get_service_connections(ctx)
