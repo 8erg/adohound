@@ -14,6 +14,7 @@ class ADOVariableGroupProperties(ADONodeProperties):
     created_on: str
     modified_on: str
     variable_type: str
+    nbr_variables: str
     #variables: str
 
 
@@ -37,6 +38,7 @@ class ADOVariableGroup(BaseAsset):
     modified_on: str
     variable_type: str
     variables: dict
+    nbr_variables: str
     authorized_pipelines: list
 
     @property
@@ -49,6 +51,7 @@ class ADOVariableGroup(BaseAsset):
             created_on=self.created_on,
             modified_on=self.modified_on,
             variable_type=self.variable_type,
+            nbr_variables=self.nbr_variables,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_VARIABLEGROUP])

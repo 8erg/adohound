@@ -9,7 +9,7 @@
     - [x] add branch policy node 
 - [x] Add Agent Pool
 - [x] others project permissions on other project service connections
-- [ ] count number of secrets in a variable group
+- [x] count number of secrets in a variable group
 - [ ] edge pipeline 
   - RUN_ON_BRANCH
   - RUN WITH AGENT_POOL

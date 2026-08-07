@@ -245,6 +245,7 @@ def get_agent_pools(ctx: SourceContext):
 def get_var_groups(ctx: SourceContext):
     for var_group_list in ctx.var_groups.values():
         for var_group in var_group_list:
+            variables = var_group.get("variables")
             yield {
                 "id": var_group.get("node_id"),
                 "name": var_group.get("name"),
@@ -252,7 +253,8 @@ def get_var_groups(ctx: SourceContext):
                 "description": var_group.get("description",""),
                 "created_on": var_group.get("createdOn"),
                 "modified_on" : var_group.get("modifiedOn",""),
-                "variables" : var_group.get("variables"),
+                "variables" : variables,
+                "nbr_variables" : str(len(variables)),
                 "variable_type": var_group.get("type",""),
                 "authorized_pipelines": var_group.get("authorized_pipelines",[])
             }
