@@ -6,7 +6,7 @@
   - [x] fetch 
   - [x] permissions
   - [ ] branch policies 
-    - [ ] add branch policy node 
+    - [x] add branch policy node 
   - [ ] repo policies
 - [x] Add Agent Pool
 - [ ] others project permissions on other project service connections
@@ -16,4 +16,5 @@
     - a service connection to ARM that will automatically linked to an active azure sub
     - a variable group that can automatically be linked to listed vaults
 - [ ] count number of secrets in a variable group
-- [ ] test out based on permission if usersgroup can trigger pipeline even without being in the project and simply with their permission on the pipeline
+- [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
+- [ ] edge pipeline RUN_ON_BRANCH

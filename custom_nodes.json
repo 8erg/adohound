@@ -77,6 +77,13 @@
         "color": "#0097A7"
       }
     },
+    "ADO_BRANCH_POLICY": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "shield",
+        "color": "#00ACC1"
+      }
+    },
     "ADO_ARTIFACT": {
       "icon": {
         "type": "font-awesome",

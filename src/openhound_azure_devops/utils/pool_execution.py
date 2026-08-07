@@ -1,5 +1,4 @@
 import os
-import signal
 
 from openhound_azure_devops.utils.manage_users import *
 from manage_groups import *

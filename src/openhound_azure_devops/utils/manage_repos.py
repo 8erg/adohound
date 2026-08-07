@@ -97,6 +97,7 @@ def fetch_branch_policies(ctx):
                 repo_id = scope.get("repositoryId","")
 
                 branch_policy = {
+                    "id" : generate_node_id(policy.get("id"),ctx.org_name + "POLICY"),
                     "ref_name" : refName,
                     "policy_type" : type,
                     "is_enabled" : str(policy.get("isEnabled")),

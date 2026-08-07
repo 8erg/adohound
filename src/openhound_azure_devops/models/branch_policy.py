@@ -41,7 +41,7 @@ class ADOBranchPolicy(BaseAsset):
     is_enterprised_managed: str
     project_id: str
     repo_id: str
-    requiered_reviewers: list
+    requiered_reviewers: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -61,12 +61,6 @@ class ADOBranchPolicy(BaseAsset):
 
     @property
     def edges(self):
-        yield Edge(
-            properties=ADOEdgeProperties(), 
-            kind=ek.HAS_BRANCH,
-            start=EdgePath(value=self._lookup.find_repo_by_repo_id(self.repo_id), match_by="id"),
-            end=EdgePath(value=self.as_node.id, match_by="id"),
-        )
         if self.project_id:
             yield Edge(
                 properties=ADOEdgeProperties(), 
@@ -74,11 +68,11 @@ class ADOBranchPolicy(BaseAsset):
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=self._lookup.find_project_by_project_id(self.project_id), match_by="id"),
             )
-        #if self.requiered_reviewers:
-        #    yield Edge(
-        #        properties=ADOEdgeProperties(), 
-        #        kind=ek.HAS_BRANCH_POLICY,
-        #        start=EdgePath(value=self._lookup.find_branch_by_repo_id_and_name(self.repo_id,self.ref_name), match_by="id"),
-        #        end=EdgePath(value=self.as_node.id, match_by="id"),
-        #    )
+        if self.repo_id:
+            yield Edge(
+                properties=ADOEdgeProperties(), 
+                kind=ek.HAS_BRANCH_POLICY,
+                start=EdgePath(value=self._lookup.find_branch_by_repo_id_and_name(self.repo_id,self.ref_name), match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
 

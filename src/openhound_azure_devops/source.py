@@ -21,7 +21,13 @@ from openhound_azure_devops.models.agent_pool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
-
+from openhound_azure_devops.utils.manage_group_rules import *
+from openhound_azure_devops.utils.manage_teams import *
+from openhound_azure_devops.utils.manage_users  import *
+from openhound_azure_devops.utils.manage_groups import *
+from openhound_azure_devops.utils.manage_pipelines import *
+from openhound_azure_devops.utils.manage_variable_groups import *
+from openhound_azure_devops.utils.manage_projects import *
 from openhound_azure_devops.utils.debugging import info_json, warn
 from openhound_azure_devops.utils.util import *
 from openhound_azure_devops.utils.pool_execution import *
