@@ -8,6 +8,7 @@
   - [x] branch policies 
     - [x] add branch policy node 
 - [x] Add Agent Pool
+- [x] Agent Pool edge contains agent
 - [x] others project permissions on other project service connections
 - [x] count number of secrets in a variable group
 - [ ] edge pipeline 

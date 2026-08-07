@@ -35,7 +35,7 @@ class ADOAgentPool(BaseAsset):
     is_hosted: str
     is_legacy: str
     size: str
-    #agent_ids: list[str] = []
+    ap_id: str
 
     @property
     def as_node(self) -> ADONode:

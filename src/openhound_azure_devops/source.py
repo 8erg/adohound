@@ -16,6 +16,7 @@ from openhound_azure_devops.models.branch import ADOBranch
 from openhound_azure_devops.models.branch_policy import ADOBranchPolicy
 from openhound_azure_devops.models.group import ADOGroup
 from openhound_azure_devops.models.project import ADOProject
+from openhound_azure_devops.models.agent import ADOAgent
 from openhound_azure_devops.models.pipeline import ADOPipeline
 from openhound_azure_devops.models.agent_pool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
@@ -51,6 +52,7 @@ class SourceContext:
     teams: list
     projects: list
     repos: list
+    agents: list
     branches: list
     pipelines: dict
     var_groups: dict
@@ -231,13 +233,27 @@ def get_agent_pools(ctx: SourceContext):
     for agent_pool in ctx.agent_pools:
         yield {
             "id": agent_pool.get("node_id"),
+            "ap_id" : str(agent_pool.get("id")),
             "name": agent_pool.get("name"),
             "org_name": agent_pool.get("org_name"),
             "pool_type": agent_pool.get("poolType",""),
             "is_hosted" : str(agent_pool.get("isHosted","")),
             "is_legacy" : str(agent_pool.get("isLegacy","")),
             "size": str(agent_pool.get("size","")),
-            #"agent_ids": [],
+        }
+
+@app.resource(name="agents", parallelized=True, columns=ADOAgent)
+def get_agents(ctx: SourceContext):
+    for agent in ctx.agents:
+        info_json(agent)
+        yield {
+            "id": agent.get("node_id"),
+            "name": agent.get("name"),
+            "os": agent.get("osDescription"),
+            "enabled": str(agent.get("enabled","")),
+            "status" : str(agent.get("status","")),
+            "version" : str(agent.get("version","")),
+            "ap_id": str(agent.get("ap_id"))
         }
 
 
@@ -319,6 +335,7 @@ def source(
         scs=[],
         groups= [],
         repos=[],
+        agents=[],
         branches=[],
         teams= [],
         projects= [],
@@ -344,6 +361,7 @@ def source(
         get_sps(ctx),
         get_projects(ctx),
         get_agent_pools(ctx),
+        get_agents(ctx),
         get_repos(ctx),
         get_branches(ctx),
         get_branch_policies(ctx),

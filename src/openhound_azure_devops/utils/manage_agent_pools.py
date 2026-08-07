@@ -2,14 +2,12 @@ import os
 import sys
 from manage_namespaces import get_security_namespace
 
-from util import decode_permissions, generate_node_id
+from util import generate_node_id
 from debugging import info_json,info
-from continuation_token_paginator import ContinuationTokenPaginator
 
 
 def fetch_agent_pools(ctx):
     nbr_ap = 0
-    paginator = ContinuationTokenPaginator()
 
     try:
         agent_pools = ctx.client.get(f"/{ctx.org_name}/_apis/distributedtask/pools").json().get("value",[])
@@ -27,5 +25,32 @@ def fetch_agent_pools(ctx):
         info(e)
     
     return {"nbr_agent_pools" : nbr_ap}
+
+def fetch_agents(ctx):
+    nbr_agents = 0
+
+    for ap in ctx.agent_pools:
+        try:
+            agents = ctx.client.get(
+                f"/{ctx.org_name}/_apis/distributedtask/pools/{ap.get("id")}/agents"
+                f"?includeAssignedRequest=true"
+                f"&includeCapabilities=true"
+                f"&includeLastCompletedRequest=true"
+                ).json().get("value",[])
+
+            for agent in agents:
+                agent["org_name"] = ctx.org_name
+                agent["ap_id"] = ap.get("id")
+                agent["node_id"] = generate_node_id(agent.get("id"),ctx.org_name + "AGENT")
+                nbr_agents += 1
+#
+                ctx.agents.append(agent)
+        except Exception as e:
+            if e.response is not None:
+                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+                info(f"fetch_agents for agent pool {ap["name"]}: HTTP {status}")
+            info(e)
+    
+    return {"nbr_agents" : nbr_agents}
 
 
