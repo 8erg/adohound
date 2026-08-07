@@ -17,6 +17,7 @@ def fetch_service_connections(ctx):
                 paginator=paginator
             ):
                 for sc in service_connections:
+                    info_json(sc)
                     sc["org_name"] = ctx.org_name
                     sc["project_id"] = project_id
                     sc["node_id"] = generate_node_id(sc.get("id"), ctx.org_name + "SC")

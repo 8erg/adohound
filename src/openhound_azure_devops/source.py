@@ -208,7 +208,6 @@ def get_branches(ctx: SourceContext):
 @app.resource(name="branch_policies", parallelized=True, columns=ADOBranchPolicy)
 def get_branch_policies(ctx: SourceContext):
     for policy in ctx.branch_policies:
-        info_json(policy)
         yield policy
 
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
