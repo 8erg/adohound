@@ -10,13 +10,13 @@
 - [x] Add Agent Pool
 - [x] others project permissions on other project service connections
 - [ ] count number of secrets in a variable group
-- [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
 - [ ] edge pipeline 
   - RUN_ON_BRANCH
   - RUN WITH AGENT_POOL
 
+
+- [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
 - [ ] Fetching top-level permissions insted of just fetching with token (per-resource) in order to add create perm at the project level for these specific resources
   - Could add potential edges by creating a resource for example:
     - a service connection to ARM that will automatically linked to an active azure sub
     - a variable group that can automatically be linked to listed vaults
-- [ ] for pipeline generate the node id by including the project id (in case there's other orgs, they're could be a clash)
