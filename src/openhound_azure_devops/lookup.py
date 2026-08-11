@@ -32,6 +32,13 @@ class ADOLookup(LookupManager):
         )
 
     @lru_cache
+    def find_ap_by_name(self, name:str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.agent_pools WHERE name = ?",
+            [name]
+        )
+
+    @lru_cache
     def find_branch_by_repo_id_and_name(self, repo_id:str,name:str) -> str | None:
         return self._find_single_object(
             f"SELECT id FROM {self.schema}.branches WHERE repo_id = ? AND name = ?",

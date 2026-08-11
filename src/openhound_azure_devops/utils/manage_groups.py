@@ -57,8 +57,9 @@ def fetch_groups(ctx):
                 except Exception as e:
                     info(f"fetch_groups enrich error: {e}")
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"fetch_groups {ctx.org_name}: HTTP {status}")
         info(e)
 
@@ -75,8 +76,9 @@ def get_group_identity(ctx, group:dict,query:str):
             for identity in identities:
                 group["identity"] = identity
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"get_group_identity {ctx.org_name}/{principal_name}: HTTP {status}")
         info(e)
 
@@ -136,8 +138,9 @@ def fetch_group_permissions(ctx):
                     convert_permissions(ctx, acl,identity_ns, group.get("node_id"))
                     nbr_perm += 1
         except Exception as e:
-            if e.response is not None:
-                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
                 info(f"fetch_group_permissions {ctx.org_name}/{group.get("principalName")}: HTTP {status}")
             info(e)
 

@@ -19,8 +19,9 @@ def fetch_agent_pools(ctx):
             
             ctx.agent_pools.append(ap)
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
         info(e)
     
@@ -46,9 +47,10 @@ def fetch_agents(ctx):
 #
                 ctx.agents.append(agent)
         except Exception as e:
-            if e.response is not None:
-                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
-                info(f"fetch_agents for agent pool {ap["name"]}: HTTP {status}")
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
+                info(f"fetch_agents for agent pool {ap.get("name")}: HTTP {status}")
             info(e)
     
     return {"nbr_agents" : nbr_agents}

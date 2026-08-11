@@ -20,8 +20,9 @@ def fetch_projects(ctx):
                 
                 ctx.projects.append(project)
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"fetch_projects {ctx.org_name}: HTTP {status}")
         info(e)
     return {"nbr_projects" : nbr_projects}
@@ -36,15 +37,6 @@ def get_list_project_ids(projects: list, listProjRef: list):
                 project_ids.append(project.get("node_id"))
 
     return project_ids
-
-
-def get_pipelines_for_project(pipelines: list):
-    pipeline_ids = []
-
-    for pipeline in pipelines:
-        pipeline_ids.append(pipeline.get("node_id"))
-    
-    return pipeline_ids
 
 
 def get_var_groups_for_project(var_groups: list):
@@ -80,8 +72,9 @@ def fetch_project_permissions(ctx):
                     convert_permissions(ctx, acl,project_ns, project.get("node_id"))
                     nbr_perm += 1
         except Exception as e:
-            if e.response is not None:
-                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
                 info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
             info(e)
     

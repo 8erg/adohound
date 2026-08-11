@@ -58,9 +58,10 @@ class ADOVariableGroup(BaseAsset):
 
     @property
     def edges(self):
-        for pid in self.authorized_pipelines:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.CAN_USE,
-                start=EdgePath(value=self._lookup.find_pipeline_by_pipeline_id(pid), match_by="id"),
-                end=EdgePath(value=self.as_node.id, match_by="id"),
-            )
+        if self.authorized_pipelines:
+            for pid in self.authorized_pipelines:
+                yield Edge(properties=ADOEdgeProperties(), 
+                    kind=ek.CAN_USE,
+                    start=EdgePath(value=self._lookup.find_pipeline_by_pipeline_id(pid), match_by="id"),
+                    end=EdgePath(value=self.as_node.id, match_by="id"),
+                )

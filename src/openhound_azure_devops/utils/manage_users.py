@@ -64,8 +64,9 @@ def fetch_users(ctx):
                 except Exception as e:
                     info(f"fetch_users enrich error: {e}")
     except Exception as e:
-        if e != None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"fetch_users {ctx.org_name}: HTTP {status}")
         info(e)
 
@@ -96,8 +97,9 @@ def fetch_service_principals(ctx):
                 except Exception as e:
                     info(f"fetch_service_principals enrich error: {e}")
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"fetch_service_principals {ctx.org_name}: HTTP {status}")
         info(e)
 
@@ -112,8 +114,9 @@ def get_user_identity(ctx, user: dict, query:str):
             for identity in identities:
                 user["identity"] = identity
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"get_user_identity {ctx.org_name}/{user.get("principalName")}: HTTP {status}")
         info(e)
 
@@ -125,7 +128,8 @@ def get_user_identity_by_descriptor(ctx, descriptor: str):
         ):
             return identity
     except Exception as e:
-        if e.response is not None:
-            status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
             info(f"get_user_identity_by_descriptor {ctx.org_name}: HTTP {status}")
         info(e)

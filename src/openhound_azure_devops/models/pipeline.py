@@ -15,7 +15,6 @@ class ADOPipelineProperties(ADONodeProperties):
     folder: str = ""
     pipeline_type: str
     queueStatus: str = ""
-    created_date: str
 
 
 @app.asset(
@@ -26,18 +25,22 @@ class ADOPipelineProperties(ADONodeProperties):
         properties=ADOPipelineProperties,
     ),
     edges=[
-        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_AGENTPOOL, kind=ek.RUN_WITH, description="Pipeline has permission on agent pool"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_PIPELINE, kind=ek.CONTAINS, description="Project contains pipeline"),
+        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_REPO, kind=ek.RUNS_WITH_REPO, description="Pipeline runs with repo"),
+        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_AGENTPOOL, kind=ek.RUNS_IN_POOL, description="Pipeline runs on agent pool"),
+        EdgeDef(start=nk.ADO_PIPELINE, end=nk.ADO_BRANCH, kind=ek.TRIGGERED_BY_BRANCH, description="Pipeline is triggered by branch"),
     ],
 )
 class ADOPipeline(BaseAsset):
     id: str
     name: str
-    folder: str = ""
     pipeline_id: str
     pipeline_type: str
     queueStatus: str = ""
-    created_date: str
-    agent_pool_names: list[str] = []
+    ap_name: str
+    repo_id: str
+    project_id: str
+    trigger_branch_names: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -45,19 +48,42 @@ class ADOPipeline(BaseAsset):
             node_id=self.id,
             displayname=self.name,
             name=self.name,
-            folder=self.folder,
             pipeline_type=self.pipeline_type,
             queueStatus=self.queueStatus,
-            created_date=self.created_date,
             environmentid=self._extras["environmentid"],
         )
         return ADONode(properties=properties, kinds=[nk.ADO_PIPELINE])
 
     @property
     def edges(self):
-        for pname in self.agent_pool_names:
+        repo_node_id = self._lookup.find_repo_by_repo_id(self.repo_id)
+        if repo_node_id:
             yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.RUN_WITH,
+                kind=ek.RUNS_WITH_REPO,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=pname, match_by="id"),
+                end=EdgePath(value=repo_node_id, match_by="id"),
             )
+        project_node_id = self._lookup.find_project_by_project_id(self.project_id)
+        if project_node_id:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CONTAINS,
+                start=EdgePath(value=project_node_id, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
+        agent_pool_id = self._lookup.find_ap_by_name(self.ap_name) if self.ap_name else None
+        if agent_pool_id:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.RUNS_IN_POOL,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=agent_pool_id, match_by="id"),
+            )
+
+        if self.trigger_branch_names:
+            for branch_name in self.trigger_branch_names:
+                branch_id = self._lookup.find_branch_by_repo_id_and_name(self.repo_id, f"refs/heads/{branch_name}")
+                if branch_id:
+                    yield Edge(properties=ADOEdgeProperties(), 
+                        kind=ek.TRIGGERED_BY_BRANCH,
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=branch_id, match_by="id"),
+                    )

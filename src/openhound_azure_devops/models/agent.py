@@ -51,9 +51,10 @@ class ADOAgent(BaseAsset):
 
     @property
     def edges(self):
-        yield Edge(
-            properties=ADOEdgeProperties(), 
-            kind=ek.CONTAINS,
-            start=EdgePath(value=self._lookup.find_ap_by_ap_id(self.ap_id), match_by="id"),
-            end=EdgePath(value=self.as_node.id, match_by="id"),
-        )
+        if self.ap_id:
+            yield Edge(
+                properties=ADOEdgeProperties(), 
+                kind=ek.CONTAINS,
+                start=EdgePath(value=self._lookup.find_ap_by_ap_id(self.ap_id), match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )

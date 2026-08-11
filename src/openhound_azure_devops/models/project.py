@@ -25,7 +25,6 @@ class ADOProjectProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_PROJECT, kind=ek.CONTAINS, description="ORG contains project"),
-        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_PIPELINE, kind=ek.CONTAINS, description="Project contains pipeline"),
         EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_VARIABLEGROUP, kind=ek.CONTAINS, description="Project contains variable group"),
     ],
 )
@@ -36,7 +35,6 @@ class ADOProject(BaseAsset):
     visibility: str
     org_name: str
     project_id: str
-    pipeline_ids: list[str] = []
     var_groups_ids: list[str] = []
 
     @property
@@ -62,12 +60,6 @@ class ADOProject(BaseAsset):
             ),
             end=EdgePath(value=self.as_node.id,match_by="id")
         )
-        for pid in self.pipeline_ids:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.CONTAINS,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=pid, match_by="id"),
-            )
         for vid in self.var_groups_ids:
             yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.CONTAINS,

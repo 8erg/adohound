@@ -11,6 +11,7 @@ from manage_orgs import *
 from manage_teams import *
 from manage_agent_pools import *
 from manage_service_connections import *
+from manage_branches import *
 from manage_repos import *
 from debugging import *
 from util import *
@@ -82,7 +83,7 @@ def run_fetch_with_pool(ctx):
                     except ValueError as e:
                         warn(f"Error getting repos count from future obj : {e}")
                     finally:
-                        futures["BRANCH"] = pool.submit(fetch_repo_branches,ctx)
+                        futures["BRANCH"] = pool.submit(fetch_branches,ctx)
 
                 with spinner("[+] Fetching agents...",BLUE):
                     try:
@@ -138,7 +139,7 @@ def run_fetch_with_pool(ctx):
                 with spinner("[+] Fetching repos permissions...", BLUE):
                     futures["REPOS_PERM"] = pool.submit(fetch_repo_permissions,ctx)
 
-                with spinner("[+] Fetching branch policies...", BLUE):
+                with spinner("[+] Fetching branches policies...", BLUE):
                     futures["BRANCH_POLICIES"] = pool.submit(fetch_branch_policies,ctx)
 
                 with spinner("[+] Fetching pipeline access permissions onvariable groups...", BLUE):

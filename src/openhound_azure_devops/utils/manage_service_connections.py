@@ -24,8 +24,9 @@ def fetch_service_connections(ctx):
                 
                     ctx.scs.append(sc)
         except Exception as e:
-            if e.response is not None:
-                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
                 warn(f"fetch_service_connections {ctx.org_name}/{project.get("id")}: HTTP {status}")
             warn(e)
     
@@ -59,8 +60,9 @@ def fetch_sc_permissions(ctx):
                 convert_permissions(ctx, acl,ns, sc["node_id"])
                 nbr_perm += 1
         except Exception as e:
-            if e.response is not None:
-                status = e.response.status_code if hasattr(e, 'response') else 'N/A'
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
                 warn(f"fetch_sc_permissions {ctx.org_name}/{sc.get("name")}: HTTP {status}")
             warn(e)
 

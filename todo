@@ -1,19 +1,21 @@
 
 - [x] Add edge from AAD User to ADO User
-- [x] Fix project prop matcher on project name (upper) with belongs_to edge xxx
+- [x] Fix project prop matcher on project name (upper) with belongs_to edge 
 - [x] Permissions pipelines variables groups
 - [x] Add repositories in general, also deleted repositories (can be restored)
   - [x] fetch 
   - [x] permissions
   - [x] branch policies 
     - [x] add branch policy node 
+    - [ ] add edge required reviewers
 - [x] Add Agent Pool
 - [x] Agent Pool edge contains agent
 - [x] others project permissions on other project service connections
 - [x] count number of secrets in a variable group
 - [ ] edge pipeline 
-  - RUN_ON_BRANCH
-  - RUN WITH AGENT_POOL
+  - RUNS_WITH_REPO
+  - RUNS_IN_POOL
+  - TRIGGERED_BY_BRANCH !!!!! need to fix this
 
 
 - [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline

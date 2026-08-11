@@ -54,7 +54,7 @@ class SourceContext:
     repos: list
     agents: list
     branches: list
-    pipelines: dict
+    pipelines: list
     var_groups: dict
     namespaces: list
     agent_pools: list
@@ -180,7 +180,6 @@ def get_projects(ctx: SourceContext):
             "project_id" : project_id,
             "visibility": project.get("visibility"),
             "org_name": project.get("org_name"),
-            "pipeline_ids": get_pipelines_for_project(ctx.pipelines.get(project_id,[])),
             "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[]))
         }
 
@@ -201,10 +200,12 @@ def get_repos(ctx: SourceContext):
 @app.resource(name="branches", parallelized=True, columns=ADOBranch)
 def get_branches(ctx: SourceContext):
     for branch in ctx.branches:
+        info_json(branch)
         yield {
             "id": branch.get("node_id"),
             "repo_id": branch.get("repo_id"),
             "name": branch.get("name",""),
+            "project_id" : branch.get("project_id","")
         }
 
 @app.resource(name="branch_policies", parallelized=True, columns=ADOBranchPolicy)
@@ -214,18 +215,18 @@ def get_branch_policies(ctx: SourceContext):
 
 @app.resource(name="pipelines", parallelized=True, columns=ADOPipeline)
 def get_pipelines(ctx: SourceContext):
-    for pipeline_list in ctx.pipelines.values():
-        for pipeline in pipeline_list:
-            yield {
-                "id": pipeline.get("node_id"),
-                "name": pipeline.get("name"),
-                "folder": pipeline.get("url"),
-                "pipeline_id": str(pipeline.get("id")),
-                "pipeline_type": pipeline.get("type",""),
-                "queueStatus": pipeline.get("queueStatus", ""),
-                "created_date": pipeline.get("createdDate"),
-                "agent_pool_names": []
-            }
+    for pipeline in ctx.pipelines:
+        yield {
+            "id": pipeline.get("node_id"),
+            "name": pipeline.get("name"),
+            "pipeline_id": str(pipeline.get("id")),
+            "pipeline_type": pipeline.get("type",""),
+            "queueStatus": pipeline.get("queueStatus", ""),
+            "ap_name" : pipeline.get("ap_name",""),
+            "repo_id": pipeline.get("repository").get("id"),
+            "project_id" : pipeline.get("project").get("id"),
+            "trigger_branch_names" : pipeline.get("trigger_branch_name",[])
+        }
 
 
 @app.resource(name="agent_pools", parallelized=True, columns=ADOAgentPool)
@@ -245,7 +246,6 @@ def get_agent_pools(ctx: SourceContext):
 @app.resource(name="agents", parallelized=True, columns=ADOAgent)
 def get_agents(ctx: SourceContext):
     for agent in ctx.agents:
-        info_json(agent)
         yield {
             "id": agent.get("node_id"),
             "name": agent.get("name"),
@@ -339,7 +339,7 @@ def source(
         branches=[],
         teams= [],
         projects= [],
-        pipelines= {},
+        pipelines= [],
         var_groups= {},
         namespaces= [],
         group_rules=[],

@@ -23,9 +23,10 @@ class ADOBranchProperties(ADONodeProperties):
     ],
 )
 class ADOBranch(BaseAsset):
-    id: str = ""
-    name: str = ""
-    repo_id: str = ""
+    id: str 
+    name: str 
+    repo_id: str 
+    project_id: str
 
     @property
     def as_node(self) -> ADONode:
