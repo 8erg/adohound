@@ -49,6 +49,7 @@ class ADOUserProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_VARIABLEGROUP, kind=ek.ADMINISTER_LIBRARY_ITEM, description="User can administer variable group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_VARIABLEGROUP, kind=ek.USE_LIBRARY_ITEM, description="User can use variable group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_VARIABLEGROUP, kind=ek.VIEW_LIBRARY_ITEM, description="User can view variable group"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CREATE_LIBRARY_ITEM, description="User can create variable group"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_READ_REPO, description="User can read repo"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE, description="User can contribute on repo"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_REPO, kind=ek.CAN_CREATE_BRANCH, description="User can create a branch in repo"),
@@ -168,12 +169,19 @@ class ADOUser(BaseAsset):
         for vgid,perms in self.vg_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
-                if edge:
+                if edge and not edge == ek.CREATE_LIBRARY_ITEM:
                     yield Edge(
                         properties=ADOEdgeProperties(),
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=vgid,match_by="id")
+                    )
+                if edge and edge == ek.CREATE_LIBRARY_ITEM:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )
         for rid,perms in self.repo_permissions.items():
             for perm_name in perms.get("effective_allows",[]):

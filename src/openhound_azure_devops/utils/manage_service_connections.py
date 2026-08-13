@@ -41,7 +41,6 @@ def get_service_connection_by_id(scs: list,id :str):
 def convert_permissions(ctx, acl: dict, ns: dict, sc: dict):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        info(effective_allows)
         ctx.sc_permissions.setdefault(descriptor,{})[sc.get("node_id")] = {
             "effective_allows": effective_allows,
             "project_id" : sc.get("project_id")

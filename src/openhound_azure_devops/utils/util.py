@@ -43,6 +43,7 @@ def map_permissions_to_edges(permission: str):
         "Administer build permissions" : CAN_ADMINISTER_BUILD_PERMISSIONS,
         "Override check-in validation by build" : CAN_BYPASS_BUILD_POLICY,
         "View library item" : VIEW_LIBRARY_ITEM,
+        "Create library item" : CREATE_LIBRARY_ITEM,
         "Administer library item" : ADMINISTER_LIBRARY_ITEM,
         "Use library item" : USE_LIBRARY_ITEM,
         "Read" : CAN_READ_REPO,

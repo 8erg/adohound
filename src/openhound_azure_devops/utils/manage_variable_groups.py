@@ -40,11 +40,13 @@ def fetch_variable_groups(ctx):
     return {"nbr_var_group" : nbr_var_group}
 
 
-def convert_permissions(ctx, acl: dict, ns: dict, vg_id: str):
+def convert_permissions(ctx, acl: dict, ns: dict, vg: dict):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        ctx.vg_permissions.setdefault(descriptor,{})[vg_id] = {
-            "effective_allows": effective_allows
+        info(effective_allows)
+        ctx.vg_permissions.setdefault(descriptor,{})[vg.get("node_id")] = {
+            "effective_allows": effective_allows,
+            "project_id": vg.get("project_id")
         }
 
 
@@ -61,7 +63,7 @@ def fetch_vg_permissions(ctx):
                     f"&includeExtendedInfo=true"
                 ):
                     for acl in acls:
-                        convert_permissions(ctx, acl,ns, vg.get("node_id"))
+                        convert_permissions(ctx, acl,ns, vg)
                         nbr_perm += 1
             except Exception as e:
                 response = getattr(e, "response", None)
