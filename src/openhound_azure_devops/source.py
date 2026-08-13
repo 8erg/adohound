@@ -28,6 +28,7 @@ from openhound_azure_devops.utils.manage_users  import *
 from openhound_azure_devops.utils.manage_groups import *
 from openhound_azure_devops.utils.manage_pipelines import *
 from openhound_azure_devops.utils.manage_variable_groups import *
+from openhound_azure_devops.utils.manage_agent_pools import *
 from openhound_azure_devops.utils.manage_projects import *
 from openhound_azure_devops.utils.debugging import info_json, warn
 from openhound_azure_devops.utils.util import *
@@ -180,7 +181,8 @@ def get_projects(ctx: SourceContext):
             "project_id" : project_id,
             "visibility": project.get("visibility"),
             "org_name": project.get("org_name"),
-            "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[]))
+            "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[])),
+            "queues": fetch_queues(ctx,project)
         }
 
 

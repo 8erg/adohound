@@ -148,6 +148,9 @@ def run_fetch_with_pool(ctx):
                 with spinner("[+] Fetching pipeline access permissions on service connections...", BLUE):
                     futures["PIPELINE_SC_PERM"] = pool.submit(fetch_pipeline_access_perm_on_sc, ctx)
 
+                with spinner("[+] Fetching agent pools permissions...", BLUE):
+                    futures["AP_PERM"] = pool.submit(fetch_ap_permissions, ctx)
+
             with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
                 get_remaining_results(futures)
     except Exception as e:
@@ -158,6 +161,7 @@ def get_remaining_results(futures: dict):
     try:
         STATS.update(futures["USERS"].result())
         STATS.update(futures["SP"].result())
+        STATS.update(futures["GROUP"].result()) #To remove and put before GROUP_PERM, when fetch_gp_perm
         STATS.update(futures["AGENTS"].result())
         STATS.update(futures["SC"].result())
         STATS.update(futures["BRANCH"].result())
@@ -171,7 +175,7 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["SC_PERM"].result())
         STATS.update(futures["PIPELINE_VG_PERM"].result())
         STATS.update(futures["PIPELINE_SC_PERM"].result())
-        STATS.update(futures["GROUP"].result()) #To remove and put before GROUP_PERM, when fetch_gp_perm
+        STATS.update(futures["AP_PERM"].result())
     except Exception as e:
         warn(f"Pool execution error {e}")
     finally:
@@ -203,6 +207,7 @@ def _print_stats():
         ("Pipeline ACLS",          "nbr_pipeline_permissions"),
         ("Variable Group ACLS",    "nbr_vg_permissions"),
         ("Service Conn. ACLS",     "nbr_sc_permissions"),
+        ("Agent Pools ACLS",       "nbr_ap_permissions"),
         ("Branch Policies",        "nbr_branches_policies")
     ]
 

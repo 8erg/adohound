@@ -25,6 +25,7 @@ class ADOAgentPoolProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_AGENTPOOL, kind=ek.CONTAINS, description="ORG contains agent pool"),
+
     ],
 )
 class ADOAgentPool(BaseAsset):

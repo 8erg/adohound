@@ -26,6 +26,7 @@ class ADOProjectProperties(ADONodeProperties):
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_PROJECT, kind=ek.CONTAINS, description="ORG contains project"),
         EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_VARIABLEGROUP, kind=ek.CONTAINS, description="Project contains variable group"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_AGENTPOOL, kind=ek.CAN_USE, description="Project can use agent pool"),
     ],
 )
 class ADOProject(BaseAsset):
@@ -36,6 +37,7 @@ class ADOProject(BaseAsset):
     org_name: str
     project_id: str
     var_groups_ids: list[str] = []
+    queues: list[dict] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -65,4 +67,10 @@ class ADOProject(BaseAsset):
                 kind=ek.CONTAINS,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=EdgePath(value=vid, match_by="id"),
+            )
+        for queue in self.queues:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CAN_USE,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=self._lookup.find_ap_by_ap_id(queue.get("pool").get("id")), match_by="id"),
             )
