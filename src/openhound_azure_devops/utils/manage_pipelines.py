@@ -92,11 +92,12 @@ def fetch_yaml_config(ctx, pipeline: dict):
         info(e)
 
 
-def convert_permissions(ctx, acl: dict, ns: dict, pipeline_id: str):
+def convert_permissions(ctx, acl: dict, ns: dict, pipeline: dict):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        ctx.pipeline_permissions.setdefault(descriptor,{})[pipeline_id] = {
-            "effective_allows": effective_allows
+        ctx.pipeline_permissions.setdefault(descriptor,{})[pipeline.get("node_id")] = {
+            "effective_allows": effective_allows,
+            "project_id" : pipeline.get("project").get("id")
         }
 
 
@@ -112,7 +113,7 @@ def fetch_pipeline_permissions(ctx):
                 f"&includeExtendedInfo=true"
             ):
                 for acl in acls:
-                    convert_permissions(ctx, acl,ns, pipeline["node_id"])
+                    convert_permissions(ctx, acl,ns, pipeline)
                     nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)

@@ -53,6 +53,7 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_EDIT_BUILD_DEFINITION, description="Group can edit pipeline"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_ADMINISTER_BUILD_PERMISSIONS, description="Group can administer pipeline permissions"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_QUEUE_BUILDS, description="Group can queue pipelines"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_CREATE_BUILD_PIPELINE, description="Group can create build pipeline"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PIPELINE, kind=ek.CAN_BYPASS_BUILD_POLICY, description="Group can bypass pipeline policies"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.ADMINISTER_LIBRARY_ITEM, description="Group can administer variable group"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_VARIABLEGROUP, kind=ek.USE_LIBRARY_ITEM, description="Group can use variable group"),
@@ -202,12 +203,19 @@ class ADOGroup(BaseAsset):
         for pid,perms in self.pipeline_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
-                if edge:
+                if edge and not edge == ek.CAN_CREATE_BUILD_PIPELINE:
                     yield Edge(
                         properties=ADOEdgeProperties(),
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=pid,match_by="id")
+                    )
+                if edge and edge == ek.CAN_CREATE_BUILD_PIPELINE:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )
         
         for vgid,perms in self.vg_permissions.items():
