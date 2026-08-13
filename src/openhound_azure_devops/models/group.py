@@ -67,7 +67,8 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="Group can manage branch settings of repo"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE_SERVICE_CONNECTION, description="Group can use service connection"),     
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="Group can administer service connection"),   
-        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="Group can view service connection")  
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="Group can view service connection"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_CREATE_SERVICE_CONNECTION, description="Group can create a service connection"),
     ],
 )
 class ADOGroup(BaseAsset):
@@ -230,13 +231,20 @@ class ADOGroup(BaseAsset):
                         end=EdgePath(value=rid,match_by="id")
                     )
 
-        for sid,perms in self.sc_permissions.items():
+        for sc_id,perms in self.sc_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
-                if edge:
+                if edge and not edge == ek.CAN_CREATE_SERVICE_CONNECTION:
                     yield Edge(
                         properties=ADOEdgeProperties(),
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
-                        end=EdgePath(value=sid,match_by="id")
+                        end=EdgePath(value=sc_id,match_by="id")
+                    )
+                if edge and edge == ek.CAN_CREATE_SERVICE_CONNECTION:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )

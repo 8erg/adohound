@@ -38,11 +38,13 @@ def get_service_connection_by_id(scs: list,id :str):
         if sc.get("id") == id:
             return sc
 
-def convert_permissions(ctx, acl: dict, ns: dict, sc_id: str):
+def convert_permissions(ctx, acl: dict, ns: dict, sc: dict):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        ctx.sc_permissions.setdefault(descriptor,{})[sc_id] = {
-            "effective_allows": effective_allows
+        info(effective_allows)
+        ctx.sc_permissions.setdefault(descriptor,{})[sc.get("node_id")] = {
+            "effective_allows": effective_allows,
+            "project_id" : sc.get("project_id")
         }
 
 def fetch_sc_permissions(ctx):
@@ -57,7 +59,7 @@ def fetch_sc_permissions(ctx):
                 f"&includeExtendedInfo=true").json().get("value",[])
 
             for acl in acls:
-                convert_permissions(ctx, acl,ns, sc["node_id"])
+                convert_permissions(ctx, acl,ns, sc)
                 nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)

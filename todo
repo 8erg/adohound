@@ -12,12 +12,12 @@
 - [x] Agent Pool edge contains agent
 - [x] others project permissions on other project service connections
 - [x] count number of secrets in a variable group
-- [ ] edge pipeline 
-  - RUNS_WITH_REPO
-  - RUNS_IN_POOL
-  - TRIGGERED_BY_BRANCH !!!!! need to fix this
+- [x] edge pipeline 
+  - [x] RUNS_WITH_REPO
+  - [x] RUNS_IN_POOL
+  - [x] TRIGGERED_BY_BRANCH !!!!! need to fix this
 
-
+- [ ] merge multiple edge into one to make graph less messy
 - [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
 - [ ] Fetching top-level permissions insted of just fetching with token (per-resource) in order to add create perm at the project level for these specific resources
   - Could add potential edges by creating a resource for example:

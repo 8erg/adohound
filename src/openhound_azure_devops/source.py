@@ -200,7 +200,6 @@ def get_repos(ctx: SourceContext):
 @app.resource(name="branches", parallelized=True, columns=ADOBranch)
 def get_branches(ctx: SourceContext):
     for branch in ctx.branches:
-        info_json(branch)
         yield {
             "id": branch.get("node_id"),
             "repo_id": branch.get("repo_id"),

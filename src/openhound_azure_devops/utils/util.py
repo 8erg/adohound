@@ -56,7 +56,7 @@ def map_permissions_to_edges(permission: str):
         "Use Service Connection" : CAN_USE_SERVICE_CONNECTION,
         "Administer Service Connection" : CAN_ADMINISTER_SERVICE_CONNECTION,
         "View Service Connection" : CAN_VIEW_SERVICE_CONNECTION,
-       # "Create Service Connection" : CAN_CREATE_SERVICE_CONNECTION TODO put this at the project level even if get it via service connection
+        "Create Service Connection" : CAN_CREATE_SERVICE_CONNECTION 
     }
     return mapping.get(permission,"")
     

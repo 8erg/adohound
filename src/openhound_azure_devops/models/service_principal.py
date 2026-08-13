@@ -59,9 +59,10 @@ class ADOServicePrincipalProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_PERMISSIONS, description="Service Principal manage branch permissions of repo"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_CONTRIBUTE_TO_PULL_REQUEST, description="Service Principal can contribute to pull request in repo"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_REPO, kind=ek.CAN_MANAGE_BRANCH_SETTINGS, description="Service Principal can manage branch settings of repo"),
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CAN_USE_SERVICE_CONNECTION, description="Service Principal can use service connection"),     
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="Service Principal can administer service connection"),   
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_PRINCIPAL, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="Service Principal can view service connection")  
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_USE_SERVICE_CONNECTION, description="Service Principal can use service connection"),     
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="Service Principal can administer service connection"),   
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="Service Principal can view service connection"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_PROJECT, kind=ek.CAN_CREATE_SERVICE_CONNECTION, description="Service Principal can create a service connection"),
     ],  
 )
 class ADOServicePrincipal(BaseAsset):
@@ -185,13 +186,20 @@ class ADOServicePrincipal(BaseAsset):
                         end=EdgePath(value=rid,match_by="id")
                     )
 
-        for sid,perms in self.sc_permissions.items():
+        for sc_id,perms in self.sc_permissions.items():
             for perm_name in perms.get("effective_allows",[]):
                 edge = map_permissions_to_edges(perm_name)
-                if edge:
+                if edge and not edge == ek.CAN_CREATE_SERVICE_CONNECTION:
                     yield Edge(
                         properties=ADOEdgeProperties(),
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
-                        end=EdgePath(value=sid,match_by="id")
+                        end=EdgePath(value=sc_id,match_by="id")
+                    )
+                if edge and edge == ek.CAN_CREATE_SERVICE_CONNECTION:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )
