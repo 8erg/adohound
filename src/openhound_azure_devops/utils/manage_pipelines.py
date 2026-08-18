@@ -76,12 +76,9 @@ def fetch_yaml_config(ctx, pipeline: dict):
             ).json()
 
         config_yaml = yaml.safe_load(config_json.get("finalYaml",""))
-
         
         if config_yaml:
-            ap_name = config_yaml.get("stages", [])[0].get("jobs", [])[0].get("pool", {}).get("name")
             trigger_branch_name = config_yaml.get("trigger", {}).get("branches", {}).get("include", [])
-            pipeline["ap_name"] = ap_name
             pipeline["trigger_branch_name"] = trigger_branch_name
 
 
@@ -166,6 +163,30 @@ def fetch_pipeline_access_perm_on_sc(ctx):
             if response is not None:
                 status = response.status_code
                 info(f"fetch_pipeline_access_perm_on_sc {ctx.org_name}/{sc.get("id")}: HTTP {status}")
+            info(e)
+
+    return {"nbr_pipeline_permissions_on_sc" : nbr_perm}
+
+
+def fetch_pipeline_access_perm_on_agent_pools(ctx):
+    nbr_perm = 0
+
+    for queue in ctx.queues:
+        try:
+            permissions = ctx.client.get(f"/{ctx.org_name}/{sc.get("project_id")}/_apis/pipelines/pipelinepermissions/queue/{queue.get("id")}").json().get("pipelines",[])
+            
+            for perm in permissions:
+                info_json(perm)
+                #if "authorized_pipelines" not in sc:
+                #    sc["authorized_pipelines"] = []
+                #sc["authorized_pipelines"].append(perm["id"])
+                nbr_perm += 1
+
+        except Exception as e:
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
+                info(f"fetch_pipeline_access_perm_on_ap {ctx.org_name}/{queue.get("id")}: HTTP {status}")
             info(e)
 
     return {"nbr_pipeline_permissions_on_sc" : nbr_perm}

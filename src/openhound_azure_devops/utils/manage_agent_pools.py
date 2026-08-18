@@ -28,31 +28,29 @@ def fetch_agent_pools(ctx):
     return {"nbr_agent_pools" : nbr_ap}
 
 
-def fetch_queues(ctx, project):
-    try:
-        queues = ctx.client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/distributedtask/queues").json().get("value",[])
+def fetch_agent_queues(ctx):
+    for project in ctx.projects:
+        try:
+            agent_queues = ctx.client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/distributedtask/queues").json().get("value",[])
 
-        for queue in queues:
-            {
-                "project_id" : queue.get("projectId"),
-                "ap_id" : queue.get("pool").get("id")
-            }
-    except Exception as e:
-        response = getattr(e, "response", None)
-        if response is not None:
-            status = response.status_code
-            warn(f"fetch_agent_pools {ctx.org_name}: HTTP {status}")
-        warn(e)
+            for agent_queue in agent_queues:
+                agent_queue["org_name"] = ctx.org_name
+                agent_queue["node_id"] = generate_node_id(agent_queue.get("id"),ctx.org_name + "AQ")
+                ctx.agent_queues.append(agent_queue)
+        except Exception as e:
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
+                warn(f"fetch_agent_queues {ctx.org_name}: HTTP {status}")
+            warn(e)
 
-    return queues
 
 def convert_permissions(ctx, acl: dict, ns: dict, ap: dict):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
-        info(effective_allows)
-        #ctx.ap_permissions.setdefault(descriptor,{})[ap.get("node_id")] = {
-        #    "effective_allows": effective_allows
-        #}
+        ctx.ap_permissions.setdefault(descriptor,{})[ap.get("node_id")] = {
+            "effective_allows": effective_allows
+        }
 
 
 def fetch_ap_permissions(ctx):
@@ -60,7 +58,7 @@ def fetch_ap_permissions(ctx):
     ns = get_security_namespace(ctx,"DistributedTask")
 
     for ap in ctx.agent_pools:
-        #TODO add permissions at project-level on ap
+        #TODO add permissions at project-level on ap or just take org-permissions since they overwrite those at the project level
         try:
             acls = ctx.client.get(
                 f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
@@ -68,7 +66,6 @@ def fetch_ap_permissions(ctx):
                 f"&includeExtendedInfo=true").json().get("value",[])
 
             for acl in acls:
-                info(acl.get("token"))
                 convert_permissions(ctx, acl,ns, ap)
                 nbr_perm += 1
         except Exception as e:
@@ -79,7 +76,6 @@ def fetch_ap_permissions(ctx):
             warn(e)
 
     return {"nbr_ap_permissions" : nbr_perm}
-
 
 
 def fetch_agents(ctx):
@@ -99,7 +95,7 @@ def fetch_agents(ctx):
                 agent["ap_id"] = ap.get("id")
                 agent["node_id"] = generate_node_id(agent.get("id"),ctx.org_name + "AGENT")
                 nbr_agents += 1
-#
+
                 ctx.agents.append(agent)
         except Exception as e:
             response = getattr(e, "response", None)

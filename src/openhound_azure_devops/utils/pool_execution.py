@@ -93,6 +93,9 @@ def run_fetch_with_pool(ctx):
                     finally:
                         futures["AGENTS"] = pool.submit(fetch_agents,ctx)
 
+                with spinner("[+] Fetching queues...",BLUE):
+                    futures["AGENT_QUEUES"] = pool.submit(fetch_agent_queues,ctx)
+
 
             # ------------------- FETCHING PERMISSION---------------------------------#   
 
@@ -163,6 +166,7 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["SP"].result())
         STATS.update(futures["GROUP"].result()) #To remove and put before GROUP_PERM, when fetch_gp_perm
         STATS.update(futures["AGENTS"].result())
+        STATS.update(futures["AGENT_QUEUES"].result())
         STATS.update(futures["SC"].result())
         STATS.update(futures["BRANCH"].result())
         STATS.update(futures["ORG_PERM"].result())

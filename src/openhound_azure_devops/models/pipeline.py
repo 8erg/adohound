@@ -37,7 +37,6 @@ class ADOPipeline(BaseAsset):
     pipeline_id: str
     pipeline_type: str
     queueStatus: str = ""
-    ap_name: str
     repo_id: str
     project_id: str
     trigger_branch_names: list[str] = []
@@ -70,14 +69,6 @@ class ADOPipeline(BaseAsset):
                 start=EdgePath(value=project_node_id, match_by="id"),
                 end=EdgePath(value=self.as_node.id, match_by="id"),
             )
-        agent_pool_id = self._lookup.find_ap_by_name(self.ap_name) if self.ap_name else None
-        if agent_pool_id:
-            yield Edge(properties=ADOEdgeProperties(), 
-                kind=ek.RUNS_IN_POOL,
-                start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=agent_pool_id, match_by="id"),
-            )
-
         if self.trigger_branch_names:
             for branch_name in self.trigger_branch_names:
                 branch_id = self._lookup.find_branch_by_repo_id_and_name(self.repo_id, f"refs/heads/{branch_name}")

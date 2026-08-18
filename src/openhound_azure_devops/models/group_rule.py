@@ -22,7 +22,7 @@ class ADOGroupRuleProperties(ADONodeProperties):
         kind=nk.ADO_GROUP_RULE,
         description="Azure DevOps group rule",
         icon="users",
-        properties=ADOGroupProperties,
+        properties=ADOGroupRuleProperties,
     ),
     edges=[
         EdgeDef(start=nk.ADO_GROUP_RULE, end=nk.ADO_PROJECT, kind=ek.CAN_MANAGE_PROP, description="Group can manage properties of the project"),
@@ -44,7 +44,7 @@ class ADOGroupRule(BaseAsset):
 
     @property
     def as_node(self) -> ADONode:
-        properties = ADOGroupProperties(
+        properties = ADOGroupRuleProperties(
             node_id=self.id,
             name=self.display_name,
             displayname=self.display_name,
@@ -71,4 +71,14 @@ class ADOGroupRule(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=pid,match_by="id")
+                    )
+        for ap_id,perms in self.ap_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=ap_id,match_by="id")
                     )

@@ -58,7 +58,11 @@ def map_permissions_to_edges(permission: str):
         "Use Service Connection" : CAN_USE_SERVICE_CONNECTION,
         "Administer Service Connection" : CAN_ADMINISTER_SERVICE_CONNECTION,
         "View Service Connection" : CAN_VIEW_SERVICE_CONNECTION,
-        "Create Service Connection" : CAN_CREATE_SERVICE_CONNECTION 
+        "Create Service Connection" : CAN_CREATE_SERVICE_CONNECTION,
+        "View" : CAN_VIEW_AGENT_POOL,
+        "Manage" : CAN_MANAGE_AGENT_POOL,
+        "Administer Permissions" : CAN_ADMINISTER_AGENT_POOL,
+        "Use" : CAN_USE
     }
     return mapping.get(permission,"")
     

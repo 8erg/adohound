@@ -22,6 +22,7 @@ from openhound_azure_devops.models.agent_pool import ADOAgentPool
 from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
+from openhound_azure_devops.models.agent_queue import ADOAgentQueue
 from openhound_azure_devops.utils.manage_group_rules import *
 from openhound_azure_devops.utils.manage_teams import *
 from openhound_azure_devops.utils.manage_users  import *
@@ -56,6 +57,7 @@ class SourceContext:
     agents: list
     branches: list
     pipelines: list
+    agent_queues: list
     var_groups: dict
     namespaces: list
     agent_pools: list
@@ -67,6 +69,7 @@ class SourceContext:
     org_permissions: dict
     pipeline_permissions: dict
     vg_permissions: dict
+    ap_permissions: dict
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -101,7 +104,8 @@ def get_users(ctx: SourceContext):
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
-            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{})
+            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
+            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -125,7 +129,8 @@ def get_sps(ctx: SourceContext):
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
-            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{})
+            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
+            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -165,7 +170,8 @@ def get_groups(ctx: SourceContext):
             "pipeline_permissions" : ctx.pipeline_permissions.get(identity.get("descriptor"),{}),
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
-            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{})
+            "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
+            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -181,8 +187,7 @@ def get_projects(ctx: SourceContext):
             "project_id" : project_id,
             "visibility": project.get("visibility"),
             "org_name": project.get("org_name"),
-            "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[])),
-            "queues": fetch_queues(ctx,project)
+            "var_groups_ids": get_var_groups_for_project(ctx.var_groups.get(project_id,[]))
         }
 
 
@@ -223,7 +228,6 @@ def get_pipelines(ctx: SourceContext):
             "pipeline_id": str(pipeline.get("id")),
             "pipeline_type": pipeline.get("type",""),
             "queueStatus": pipeline.get("queueStatus", ""),
-            "ap_name" : pipeline.get("ap_name",""),
             "repo_id": pipeline.get("repository").get("id"),
             "project_id" : pipeline.get("project").get("id"),
             "trigger_branch_names" : pipeline.get("trigger_branch_name",[])
@@ -242,6 +246,18 @@ def get_agent_pools(ctx: SourceContext):
             "is_hosted" : str(agent_pool.get("isHosted","")),
             "is_legacy" : str(agent_pool.get("isLegacy","")),
             "size": str(agent_pool.get("size","")),
+        }
+
+@app.resource(name="agent_queues", parallelized=True, columns=ADOAgentQueue)
+def get_agent_queues(ctx: SourceContext):
+    for agent_queue in ctx.agent_queues:
+        yield {
+            "id": agent_queue.get("node_id"),
+            "name" : f"AGENT-QUEUE/{agent_queue.get("name")}",
+            "queue_id" : str(agent_queue.get("id")),
+            "project_id" : agent_queue.get("projectId"),
+            "pool_id": str(agent_queue.get("pool").get("id")),
+            "org_name": agent_queue.get("org_name"),
         }
 
 @app.resource(name="agents", parallelized=True, columns=ADOAgent)
@@ -339,6 +355,7 @@ def source(
         agents=[],
         branches=[],
         teams= [],
+        agent_queues=[],
         projects= [],
         pipelines= [],
         var_groups= {},
@@ -352,7 +369,8 @@ def source(
         org_permissions= {},
         pipeline_permissions={},
         vg_permissions={},
-        sc_permissions={}
+        sc_permissions={},
+        ap_permissions={}
     )
     
     return (
@@ -363,6 +381,7 @@ def source(
         get_projects(ctx),
         get_agent_pools(ctx),
         get_agents(ctx),
+        get_agent_queues(ctx),
         get_repos(ctx),
         get_branches(ctx),
         get_branch_policies(ctx),

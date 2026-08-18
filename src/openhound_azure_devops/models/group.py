@@ -71,6 +71,9 @@ class ADOGroupProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="Group can administer service connection"),   
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="Group can view service connection"),
         EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_PROJECT, kind=ek.CAN_CREATE_SERVICE_CONNECTION, description="Group can create a service connection"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_AGENTPOOL, kind=ek.CAN_VIEW_AGENT_POOL, description="Group can view an agent pool"),   
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_AGENTPOOL, kind=ek.CAN_MANAGE_AGENT_POOL, description="Group can manage an agent pool"),
+        EdgeDef(start=nk.ADO_GROUP, end=nk.ADO_AGENTPOOL, kind=ek.CAN_ADMINISTER_AGENT_POOL, description="Group can administer an agent pool")
     ],
 )
 class ADOGroup(BaseAsset):
@@ -94,6 +97,7 @@ class ADOGroup(BaseAsset):
     vg_permissions: dict = {}
     repo_permissions: dict
     sc_permissions: dict
+    ap_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -263,4 +267,14 @@ class ADOGroup(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
+                    )
+        for ap_id,perms in self.ap_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=ap_id,match_by="id")
                     )
