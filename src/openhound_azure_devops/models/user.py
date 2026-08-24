@@ -63,9 +63,12 @@ class ADOUserProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_ADMINISTER_SERVICE_CONNECTION, description="User can administer service connection"),   
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_SERVICE_CONNECTION, kind=ek.CAN_VIEW_SERVICE_CONNECTION, description="User can view service connection"),
         EdgeDef(start=nk.ADO_USER, end=nk.ADO_PROJECT, kind=ek.CAN_CREATE_SERVICE_CONNECTION, description="User can create a service connection"),
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENTPOOL, kind=ek.CAN_VIEW_AGENT_POOL, description="User can view an agent pool"),   
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENTPOOL, kind=ek.CAN_MANAGE_AGENT_POOL, description="User can manage an agent pool"),
-        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENTPOOL, kind=ek.CAN_ADMINISTER_AGENT_POOL, description="User can administer an agent pool")
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENTPOOL, kind=ek.CAN_VIEW, description="User can view an agent pool"),   
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENTPOOL, kind=ek.CAN_MANAGE, description="User can manage an agent pool"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENTPOOL, kind=ek.CAN_ADMINISTER, description="User can administer an agent pool"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_VIEW, description="User can view an agent queue"),   
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_MANAGE, description="User can manage an agent queue"),
+        EdgeDef(start=nk.ADO_USER, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_ADMINISTER, description="User can administer an agent queue"),
     ],  
 )
 class ADOUser(BaseAsset):
@@ -84,6 +87,7 @@ class ADOUser(BaseAsset):
     repo_permissions: dict
     sc_permissions: dict
     ap_permissions: dict
+    aq_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -231,4 +235,14 @@ class ADOUser(BaseAsset):
                         kind=map_permissions_to_edges(perm_name),
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=ap_id,match_by="id")
+                    )
+        for aq_id,perms in self.aq_permissions.items():
+            for perm_name in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm_name)
+                if edge:
+                    yield Edge(
+                        properties=ADOEdgeProperties(),
+                        kind=map_permissions_to_edges(perm_name),
+                        start=EdgePath(value=self.as_node.id, match_by="id"),
+                        end=EdgePath(value=aq_id,match_by="id")
                     )

@@ -47,7 +47,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, sc: dict):
         }
 
 def fetch_sc_permissions(ctx):
-    nbr_perm = 0
     ns = get_security_namespace(ctx,"ServiceEndpoints")
 
     for sc in ctx.scs:
@@ -59,7 +58,6 @@ def fetch_sc_permissions(ctx):
 
             for acl in acls:
                 convert_permissions(ctx, acl,ns, sc)
-                nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
@@ -67,5 +65,4 @@ def fetch_sc_permissions(ctx):
                 warn(f"fetch_sc_permissions {ctx.org_name}/{sc.get("name")}: HTTP {status}")
             warn(e)
 
-    return {"nbr_sc_permissions" : nbr_perm}
 

@@ -1,5 +1,3 @@
-import os
-import sys
 from manage_namespaces import get_security_namespace
 
 from util import generate_node_id,decode_permissions
@@ -28,23 +26,6 @@ def fetch_agent_pools(ctx):
     return {"nbr_agent_pools" : nbr_ap}
 
 
-def fetch_agent_queues(ctx):
-    for project in ctx.projects:
-        try:
-            agent_queues = ctx.client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/distributedtask/queues").json().get("value",[])
-
-            for agent_queue in agent_queues:
-                agent_queue["org_name"] = ctx.org_name
-                agent_queue["node_id"] = generate_node_id(agent_queue.get("id"),ctx.org_name + "AQ")
-                ctx.agent_queues.append(agent_queue)
-        except Exception as e:
-            response = getattr(e, "response", None)
-            if response is not None:
-                status = response.status_code
-                warn(f"fetch_agent_queues {ctx.org_name}: HTTP {status}")
-            warn(e)
-
-
 def convert_permissions(ctx, acl: dict, ns: dict, ap: dict):
     for descriptor, ace in acl.get("acesDictionary", {}).items():
         effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
@@ -54,11 +35,9 @@ def convert_permissions(ctx, acl: dict, ns: dict, ap: dict):
 
 
 def fetch_ap_permissions(ctx):
-    nbr_perm = 0
     ns = get_security_namespace(ctx,"DistributedTask")
 
     for ap in ctx.agent_pools:
-        #TODO add permissions at project-level on ap or just take org-permissions since they overwrite those at the project level
         try:
             acls = ctx.client.get(
                 f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
@@ -67,15 +46,12 @@ def fetch_ap_permissions(ctx):
 
             for acl in acls:
                 convert_permissions(ctx, acl,ns, ap)
-                nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
                 status = response.status_code
                 warn(f"fetch_ap_permissions {ctx.org_name}/{ap.get("name")}: HTTP {status}")
             warn(e)
-
-    return {"nbr_ap_permissions" : nbr_perm}
 
 
 def fetch_agents(ctx):

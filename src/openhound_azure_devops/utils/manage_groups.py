@@ -124,7 +124,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, group_id: str):
         }
 
 def fetch_group_permissions(ctx):
-    nbr_perm = 0
     identity_ns = get_security_namespace(ctx,"Identity")
 
     for group in ctx.groups:
@@ -136,12 +135,9 @@ def fetch_group_permissions(ctx):
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,identity_ns, group.get("node_id"))
-                    nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
                 status = response.status_code
                 info(f"fetch_group_permissions {ctx.org_name}/{group.get("principalName")}: HTTP {status}")
             info(e)
-
-    return {"nbr_group_permissions" : nbr_perm}

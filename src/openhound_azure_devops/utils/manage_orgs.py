@@ -45,7 +45,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, org_id: str, org_name: str):
 
 
 def fetch_org_permissions(ctx):
-    nbr_perm = 0
     ns = get_security_namespace(ctx,"Collection")
 
     for org in ctx.orgs:
@@ -59,7 +58,6 @@ def fetch_org_permissions(ctx):
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,ns, org_id, org_name)
-                    nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
@@ -67,5 +65,4 @@ def fetch_org_permissions(ctx):
                 info(f"fetch_org_permissions {org_name}: HTTP {status}")
             info(e)
 
-    return {"nbr_org_permissions" : nbr_perm}
 

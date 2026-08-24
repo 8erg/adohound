@@ -57,7 +57,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, project_id: str):
 
 
 def fetch_project_permissions(ctx):
-    nbr_perm = 0
     project_ns = get_security_namespace(ctx,"Project")
 
     for project in ctx.projects:
@@ -70,7 +69,6 @@ def fetch_project_permissions(ctx):
             ):
                 for acl in acls:
                     convert_permissions(ctx, acl,project_ns, project.get("node_id"))
-                    nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
@@ -78,5 +76,4 @@ def fetch_project_permissions(ctx):
                 info(f"fetch_project_permissions {ctx.org_name}/{project.get("name")}: HTTP {status}")
             info(e)
     
-    return {"nbr_project_permissions" : nbr_perm}
 

@@ -70,6 +70,7 @@ class SourceContext:
     pipeline_permissions: dict
     vg_permissions: dict
     ap_permissions: dict
+    aq_permissions: dict
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -105,7 +106,8 @@ def get_users(ctx: SourceContext):
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
             "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
-            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{})
+            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{}),
+            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -130,7 +132,8 @@ def get_sps(ctx: SourceContext):
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
             "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
-            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{})
+            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{}),
+            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -171,7 +174,8 @@ def get_groups(ctx: SourceContext):
             "vg_permissions" : ctx.vg_permissions.get(identity.get("descriptor"),{}),
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
             "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
-            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{})
+            "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{}),
+            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -370,7 +374,8 @@ def source(
         pipeline_permissions={},
         vg_permissions={},
         sc_permissions={},
-        ap_permissions={}
+        ap_permissions={},
+        aq_permissions={}
     )
     
     return (

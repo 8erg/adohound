@@ -49,6 +49,13 @@
         "color": "#455A64"
       }
     },
+    "ADO_AGENT_QUEUE": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "layer-group",
+        "color": "#607D8B"
+      }
+    },
     "ADO_AGENT": {
       "icon": {
         "type": "font-awesome",

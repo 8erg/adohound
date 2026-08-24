@@ -50,7 +50,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, vg: dict):
 
 
 def fetch_vg_permissions(ctx):
-    nbr_perm = 0
     ns = get_security_namespace(ctx,"Library")
 
     for project_id,var_groups in ctx.var_groups.items():
@@ -63,12 +62,9 @@ def fetch_vg_permissions(ctx):
                 ):
                     for acl in acls:
                         convert_permissions(ctx, acl,ns, vg)
-                        nbr_perm += 1
             except Exception as e:
                 response = getattr(e, "response", None)
                 if response is not None:
                     status = response.status_code
                     info(f"fetch_vg_permissions {ctx.org_name}/{vg['name']}: HTTP {status}")
                 info(e)
-
-    return {"nbr_vg_permissions" : nbr_perm}

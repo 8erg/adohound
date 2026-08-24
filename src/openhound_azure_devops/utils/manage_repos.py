@@ -62,7 +62,6 @@ def convert_permissions(ctx, acl: dict, ns: dict, repo_id: str):
 
 
 def fetch_repo_permissions(ctx):
-    nbr_perm = 0
     ns = get_security_namespace(ctx,"Git Repositories")
 
     for repo in ctx.repos:
@@ -74,7 +73,6 @@ def fetch_repo_permissions(ctx):
 
             for acl in acls:
                 convert_permissions(ctx, acl,ns, repo["node_id"])
-                nbr_perm += 1
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
@@ -82,5 +80,4 @@ def fetch_repo_permissions(ctx):
                 warn(f"fetch_repo_permissions {ctx.org_name}/{repo.get("name")}: HTTP {status}")
             warn(e)
 
-    return {"nbr_repo_permissions" : nbr_perm}
 

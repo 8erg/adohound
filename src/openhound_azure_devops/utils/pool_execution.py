@@ -10,6 +10,7 @@ from manage_variable_groups import *
 from manage_orgs import *
 from manage_teams import *
 from manage_agent_pools import *
+from manage_agent_queues import *
 from manage_service_connections import *
 from manage_branches import *
 from manage_repos import *
@@ -93,7 +94,7 @@ def run_fetch_with_pool(ctx):
                     finally:
                         futures["AGENTS"] = pool.submit(fetch_agents,ctx)
 
-                with spinner("[+] Fetching queues...",BLUE):
+                with spinner("[+] Fetching agent queues...",BLUE):
                     futures["AGENT_QUEUES"] = pool.submit(fetch_agent_queues,ctx)
 
 
@@ -106,7 +107,6 @@ def run_fetch_with_pool(ctx):
                     futures["PROJ_PERM"] = pool.submit(fetch_project_permissions, ctx)
 
                 with spinner("[+] Fetching group permissions...", BLUE):
-                    STATS["nbr_group_permissions"] = 0
                     warn(f"Not fetching right now...:/")
                     
                     #try:
@@ -154,6 +154,14 @@ def run_fetch_with_pool(ctx):
                 with spinner("[+] Fetching agent pools permissions...", BLUE):
                     futures["AP_PERM"] = pool.submit(fetch_ap_permissions, ctx)
 
+                with spinner("[+] Fetching agent queues permissions...", BLUE):
+                    try:
+                        futures["AGENT_QUEUES"].result()
+                    except ValueError as e:
+                        warn(f"Error getting variable group count from future obj : {e}")
+                    finally:
+                        futures["AQ_PERM"] = pool.submit(fetch_aq_permissions, ctx)
+
             with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
                 get_remaining_results(futures)
     except Exception as e:
@@ -166,20 +174,21 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["SP"].result())
         STATS.update(futures["GROUP"].result()) #To remove and put before GROUP_PERM, when fetch_gp_perm
         STATS.update(futures["AGENTS"].result())
-        STATS.update(futures["AGENT_QUEUES"].result())
         STATS.update(futures["SC"].result())
         STATS.update(futures["BRANCH"].result())
-        STATS.update(futures["ORG_PERM"].result())
-        STATS.update(futures["PROJ_PERM"].result())
-        #STATS.update(futures["GROUP_PERM"].result())
-        STATS.update(futures["REPOS_PERM"].result())
-        STATS.update(futures["BRANCH_POLICIES"].result())
-        STATS.update(futures["PIPE_PERM"].result())
-        STATS.update(futures["VG_PERM"].result())
-        STATS.update(futures["SC_PERM"].result())
-        STATS.update(futures["PIPELINE_VG_PERM"].result())
-        STATS.update(futures["PIPELINE_SC_PERM"].result())
-        STATS.update(futures["AP_PERM"].result())
+
+        futures["ORG_PERM"].result()
+        futures["PROJ_PERM"].result()
+        #futures["GROUP_PERM"].result()
+        futures["REPOS_PERM"].result()
+        futures["BRANCH_POLICIES"].result()
+        futures["PIPE_PERM"].result()
+        futures["VG_PERM"].result()
+        futures["SC_PERM"].result()
+        futures["PIPELINE_VG_PERM"].result()
+        futures["PIPELINE_SC_PERM"].result()
+        futures["AP_PERM"].result()
+        futures["AQ_PERM"].result()
     except Exception as e:
         warn(f"Pool execution error {e}")
     finally:
@@ -203,26 +212,11 @@ def _print_stats():
         ("Variable Groups",         "nbr_var_group"),
         ("Service Connections",     "nbr_service_connection"),
     ]
-    perms = [
-        ("Org ACLS",               "nbr_org_permissions"),
-        ("Project ACLS",           "nbr_project_permissions"),
-        ("Repos ACLS",             "nbr_repo_permissions"),
-        ("Group ACLS",             "nbr_group_permissions"),
-        ("Pipeline ACLS",          "nbr_pipeline_permissions"),
-        ("Variable Group ACLS",    "nbr_vg_permissions"),
-        ("Service Conn. ACLS",     "nbr_sc_permissions"),
-        ("Agent Pools ACLS",       "nbr_ap_permissions"),
-        ("Branch Policies",        "nbr_branches_policies")
-    ]
 
     print("\n" + "=" * 52)
     print("  COLLECTION STATS")
     print("=" * 52)
     for label, key in items:
-        val = STATS.get(key, "")
-        print("  {:<30} {:>6}".format(label, str(val)))
-    print("-" * 52)
-    for label, key in perms:
         val = STATS.get(key, "")
         print("  {:<30} {:>6}".format(label, str(val)))
     total = sum(v for v in STATS.values() if isinstance(v, (int, float)))
