@@ -1,0 +1,4 @@
+MATCH p=(n:ADO_GROUP)-[]->(:ADO_AGENT_QUEUE)
+WHERE n.node_id = "c463bd9f-af6c-5be4-8e4a-9ab4aafc12c2" 
+RETURN p
+

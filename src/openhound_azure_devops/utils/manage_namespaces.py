@@ -1,5 +1,5 @@
-from continuation_token_paginator import ContinuationTokenPaginator
-from debugging import info,info_json
+from openhound_azure_devops.utils.continuation_token_paginator import ContinuationTokenPaginator
+from openhound_azure_devops.utils.debugging import info,info_json
 
 
 def fetch_security_namespaces(ctx):

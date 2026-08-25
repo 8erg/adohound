@@ -155,20 +155,19 @@ def fetch_pipeline_access_perm_on_sc(ctx):
             info(e)
 
 
-def fetch_pipeline_access_perm_on_agent_pools(ctx):
-    for queue in ctx.queues:
+def fetch_pipeline_access_perm_on_agent_queues(ctx):
+    for aq in ctx.agent_queues:
         try:
-            permissions = ctx.client.get(f"/{ctx.org_name}/{sc.get("project_id")}/_apis/pipelines/pipelinepermissions/queue/{queue.get("id")}").json().get("pipelines",[])
+            permissions = ctx.client.get(f"/{ctx.org_name}/{aq.get("projectId")}/_apis/pipelines/pipelinepermissions/queue/{aq.get("id")}").json().get("pipelines",[])
             
             for perm in permissions:
-                info_json(perm)
-                #if "authorized_pipelines" not in sc:
-                #    sc["authorized_pipelines"] = []
-                #sc["authorized_pipelines"].append(perm["id"])
+                if "authorized_pipelines" not in aq:
+                    aq["authorized_pipelines"] = []
+                aq["authorized_pipelines"].append(perm["id"])
 
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
                 status = response.status_code
-                info(f"fetch_pipeline_access_perm_on_ap {ctx.org_name}/{queue.get("id")}: HTTP {status}")
+                info(f"fetch_pipeline_access_perm_on_aq {ctx.org_name}/{aq.get("id")}: HTTP {status}")
             info(e)

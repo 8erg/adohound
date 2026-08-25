@@ -262,6 +262,7 @@ def get_agent_queues(ctx: SourceContext):
             "project_id" : agent_queue.get("projectId"),
             "pool_id": str(agent_queue.get("pool").get("id")),
             "org_name": agent_queue.get("org_name"),
+            "authorized_pipelines": agent_queue.get("authorized_pipelines",[])
         }
 
 @app.resource(name="agents", parallelized=True, columns=ADOAgent)

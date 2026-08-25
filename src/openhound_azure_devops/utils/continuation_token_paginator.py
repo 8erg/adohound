@@ -1,7 +1,7 @@
 from typing import Any, List, Optional
 
 from requests import Request, Response
-from debugging import info_json,info 
+from openhound_azure_devops.utils.debugging import info_json,info 
 
 
 from dlt.sources.helpers.rest_client.paginators import BaseReferencePaginator

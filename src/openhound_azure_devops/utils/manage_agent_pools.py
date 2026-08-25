@@ -1,7 +1,8 @@
-from manage_namespaces import get_security_namespace
+from openhound_azure_devops.utils.manage_namespaces import get_security_namespace
 
-from util import generate_node_id,decode_permissions
-from debugging import info_json,info,warn
+from openhound_azure_devops.utils.util import generate_node_id,decode_permissions
+from openhound_azure_devops.utils.debugging import info_json,info,warn
+from openhound_azure_devops.kinds.edges import *
 
 
 def fetch_agent_pools(ctx):
@@ -32,6 +33,15 @@ def convert_permissions(ctx, acl: dict, ns: dict, ap: dict):
         ctx.ap_permissions.setdefault(descriptor,{})[ap.get("node_id")] = {
             "effective_allows": effective_allows
         }
+
+
+def categorize_permissions(permissions: list):
+    if "Administer Permissions" in permissions:
+        return [CAN_ADMINISTER]
+    elif "Manage" in permissions:
+        return [CAN_MANAGE]
+    else:
+        return [CAN_VIEW]
 
 
 def fetch_ap_permissions(ctx):

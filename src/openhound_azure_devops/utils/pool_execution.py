@@ -151,6 +151,9 @@ def run_fetch_with_pool(ctx):
                 with spinner("[+] Fetching pipeline access permissions on service connections...", BLUE):
                     futures["PIPELINE_SC_PERM"] = pool.submit(fetch_pipeline_access_perm_on_sc, ctx)
 
+                with spinner("[+] Fetching pipeline access permissions on agent queues...", BLUE):
+                    futures["PIPELINE_AQ_PERM"] = pool.submit(fetch_pipeline_access_perm_on_agent_queues, ctx)
+
                 with spinner("[+] Fetching agent pools permissions...", BLUE):
                     futures["AP_PERM"] = pool.submit(fetch_ap_permissions, ctx)
 
@@ -187,6 +190,7 @@ def get_remaining_results(futures: dict):
         futures["SC_PERM"].result()
         futures["PIPELINE_VG_PERM"].result()
         futures["PIPELINE_SC_PERM"].result()
+        futures["PIPELINE_AQ_PERM"].result()
         futures["AP_PERM"].result()
         futures["AQ_PERM"].result()
     except Exception as e:
