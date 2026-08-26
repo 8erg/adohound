@@ -1,0 +1,78 @@
+from debugging import info_json,info,warn
+from manage_namespaces import get_security_namespace
+from util import generate_node_id, decode_permissions
+
+
+def fetch_pipeline_artifacts(ctx):
+    pass
+
+def fetch_feeds(ctx):
+    nbr_feeds = 0
+
+    for project in ctx.projects:
+        try:
+            feeds = ctx.artifact_management_client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/packaging/feeds").json().get("value",[])
+            
+            for feed in feeds:
+                feed["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "FEED")
+                feed["org_name"] = ctx.org_name
+
+                ctx.feeds.append(feed)
+                nbr_feeds += 1
+                info_json(feed)
+                
+        except Exception as e:
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
+                warn(f"fetch_artifacts_feeds for project {ctx.org_name}/{project.get("id")}: HTTP {status}")
+            warn(e)
+
+    return {"nbr_feeds" : nbr_feeds}
+
+
+def fetch_feeds_artifacts(ctx):
+    nbr_artifacts = 0
+
+    for feed in ctx.feeds:
+        try:
+            artifacts = ctx.artifact_management_client.get(
+                f"/{ctx.org_name}/{feed.get("project",{}).get("id","")}/_apis/packaging/feeds/{feed.get("id")}/packages"
+                f"?includeUrls=false"
+                ).json().get("value",[])
+            
+            for artifact in artifacts:
+                #artifact["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "ARTIFACT")
+                #artifact["org_name"] = ctx.org_name
+
+                #ctx.artifacts.append(feed)
+                nbr_artifacts += 1
+                info_json(artifact)
+                
+        except Exception as e:
+            response = getattr(e, "response", None)
+            if response is not None:
+                status = response.status_code
+                warn(f"fetch_artifacts_feeds  {ctx.org_name}/{feed.get("id")}: HTTP {status}")
+            warn(e)
+
+    return {"nbr_artifacts" : nbr_artifacts}
+
+def fetch_feeds_artifacts_permissions(ctx):
+    nbr_artifacts = 0
+
+    #for feed in ctx.feeds:
+    #    try:
+    #        artifacts = ctx.artifact_management_client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/packaging/feeds?includeDeletedUpstreams=true").json().get("value",[])
+    #        
+    #        for artifact in artifacts:
+    #            nbr_artifacts += 1
+    #                
+    #            info_json(artifact)
+    #            
+    #    except Exception as e:
+    #        response = getattr(e, "response", None)
+    #        if response is not None:
+    #            status = response.status_code
+    #            warn(f"fetch_artifacts_feeds for project {ctx.org_name}/{project.get("id")}: HTTP {status}")
+    #        warn(e)

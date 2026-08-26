@@ -1,7 +1,5 @@
-import json
-from debugging import info_json,info,warn
-from manage_namespaces import get_security_namespace
-from util import generate_node_id, decode_permissions
+from debugging import warn
+from util import generate_node_id
 
 
 def fetch_branches(ctx):
@@ -40,9 +38,6 @@ def fetch_branch_policies(ctx):
                                       f"?repositoryId={repo.get("id")}").json().get("value",[])
                                       #f"&refName={branch.get("name")}").json().get("value",[])
 
-           # info(f"REPO_ID : {repo.get("id")}")
-#
-            #info(f"REPO_ID : {branch.get("repo_id")}, BRANCH_NAME : {branch.get("name")}")
             for policy in policies:
                 settings = policy.get("settings")
                 scope = settings.get("scope")[0]
@@ -63,7 +58,6 @@ def fetch_branch_policies(ctx):
                     "reviewers_ids" : settings.get("requiredReviewerIds",[]) if type.lower() == "Required reviewers".lower() else []
                     #"settings" : str(json.dump(settings)
                 }
-               # info(settings)
                 nbr_policies += 1
                 ctx.branch_policies.append(branch_policy)
 

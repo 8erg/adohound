@@ -23,6 +23,7 @@ from openhound_azure_devops.models.variable_group import ADOVariableGroup
 from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
 from openhound_azure_devops.models.agent_queue import ADOAgentQueue
+from openhound_azure_devops.models.feed import ADOFeed
 from openhound_azure_devops.utils.manage_group_rules import *
 from openhound_azure_devops.utils.manage_teams import *
 from openhound_azure_devops.utils.manage_users  import *
@@ -44,6 +45,7 @@ class SourceContext:
     graph_client: RESTClient
     user_management_client : RESTClient
     org_management_client : RESTClient
+    artifact_management_client: RESTClient
     orgs: list
     users: list
     sps: list
@@ -54,6 +56,7 @@ class SourceContext:
     teams: list
     projects: list
     repos: list
+    feeds: list
     agents: list
     branches: list
     pipelines: list
@@ -322,6 +325,19 @@ def get_service_connections(ctx: SourceContext):
         }
 
 
+@app.resource(name="feeds", parallelized=True, columns=ADOFeed)
+def get_feeds(ctx: SourceContext):
+    for feed in ctx.feeds:
+        yield {
+            "id": feed.get("node_id"),
+            "name": feed.get("name"),
+            "feed_id": feed.get("id"),
+            "org_name": feed.get("org_name"),
+            "upstream_sources" : feed.get("upstreamSources"),
+            "project_id" : feed.get("project",{}).get("id","")
+        }
+
+
 @app.source(name="azure_devops", max_table_nesting=0)
 def source(
     token: str = dlt.secrets.value,
@@ -331,6 +347,7 @@ def source(
     graph_base_url = "https://vssps.dev.azure.com/"
     user_management_url = "https://vsaex.dev.azure.com/"
     org_management_url = "https://app.vssps.visualstudio.com/"
+    art_management_url = "https://feeds.dev.azure.com/"
     auth_header = f"Basic {base64.b64encode(f':{token}'.encode()).decode()}"
 
     ctx = SourceContext(
@@ -350,11 +367,16 @@ def source(
             base_url=org_management_url,
             headers={"Authorization": auth_header},
         ),
+        artifact_management_client=RESTClient(
+            base_url=art_management_url,
+            headers={"Authorization": auth_header},
+        ),
         org_name=org_name,
         orgs=[],
         users= [],
         sps=[],
         scs=[],
+        feeds=[],
         groups= [],
         repos=[],
         agents=[],
@@ -393,5 +415,6 @@ def source(
         get_branch_policies(ctx),
         get_pipelines(ctx),
         get_var_groups(ctx),
-        get_service_connections(ctx)
+        get_service_connections(ctx),
+        get_feeds(ctx)
     )

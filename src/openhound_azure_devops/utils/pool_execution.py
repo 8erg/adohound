@@ -14,6 +14,7 @@ from manage_agent_queues import *
 from manage_service_connections import *
 from manage_branches import *
 from manage_repos import *
+from manage_feeds import *
 from debugging import *
 from util import *
 
@@ -86,6 +87,9 @@ def run_fetch_with_pool(ctx):
                     finally:
                         futures["BRANCH"] = pool.submit(fetch_branches,ctx)
 
+                with spinner("[+] Fetching agent queues...",BLUE):
+                    futures["AGENT_QUEUES"] = pool.submit(fetch_agent_queues,ctx)
+
                 with spinner("[+] Fetching agents...",BLUE):
                     try:
                         STATS.update(futures["AP"].result())
@@ -94,8 +98,16 @@ def run_fetch_with_pool(ctx):
                     finally:
                         futures["AGENTS"] = pool.submit(fetch_agents,ctx)
 
-                with spinner("[+] Fetching agent queues...",BLUE):
-                    futures["AGENT_QUEUES"] = pool.submit(fetch_agent_queues,ctx)
+                with spinner("[+] Fetching feeds...",BLUE):
+                    futures["FEEDS"] = pool.submit(fetch_feeds, ctx)
+
+                with spinner("[+] Fetching artifacts of feeds...", BLUE):
+                    try:
+                        STATS.update(futures["FEEDS"].result())
+                    except ValueError as e:
+                        warn(f"Error getting feeds count from future obj : {e}")
+                    finally:
+                        futures["ARTIFACTS"] = pool.submit(fetch_feeds_artifacts, ctx)
 
 
             # ------------------- FETCHING PERMISSION---------------------------------#   
@@ -179,6 +191,8 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["AGENTS"].result())
         STATS.update(futures["SC"].result())
         STATS.update(futures["BRANCH"].result())
+        STATS.update(futures["FEEDS"].result())
+        STATS.update(futures["ARTIFACTS"].result())
 
         futures["ORG_PERM"].result()
         futures["PROJ_PERM"].result()
@@ -215,6 +229,8 @@ def _print_stats():
         ("Agents",                  "nbr_agents"),
         ("Variable Groups",         "nbr_var_group"),
         ("Service Connections",     "nbr_service_connection"),
+        ("Feeds",                   "nbr_feeds"),
+        ("Artifacts",               "nbr_artifacts"),
     ]
 
     print("\n" + "=" * 52)
