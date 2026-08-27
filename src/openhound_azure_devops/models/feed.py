@@ -49,7 +49,7 @@ class ADOFeed(BaseAsset):
         if self.project_id:
             yield Edge(properties=ADOEdgeProperties(), 
                 kind=ek.CONTAINS,
-                start=EdgePath(value=self.project_id, match_by="id"),
+                start=EdgePath(value=self._lookup.find_project_by_project_id(self.project_id), match_by="id"),
                 end=EdgePath(value=self.as_node.id, match_by="id"),
             )
         else:

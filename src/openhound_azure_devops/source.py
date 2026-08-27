@@ -336,7 +336,7 @@ def get_feeds(ctx: SourceContext):
             "feed_id": feed.get("id"),
             "org_name": feed.get("org_name"),
             "upstream_sources" : " ".join(source.get("name") for source in feed.get("upstreamSources")),
-            "project_id" : feed.get("project_id")
+            "project_id" : feed.get("project",{}).get("id","")
         }
 
 

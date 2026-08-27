@@ -16,8 +16,8 @@ def fetch_feeds(ctx):
         for feed in feeds:
             feed["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "FEED")
             feed["org_name"] = ctx.org_name
-            feed["project_id"] = ""
 
+            info_json(feed)
             ctx.feeds.append(feed)
             nbr_feeds += 1
             
@@ -27,25 +27,6 @@ def fetch_feeds(ctx):
             status = response.status_code
             warn(f"fetch_feeds at org-level {ctx.org_name}: HTTP {status}")
         warn(e)
-
-    for project in ctx.projects:
-        try:
-            feeds = ctx.artifact_management_client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/packaging/feeds").json().get("value",[])
-            
-            for feed in feeds:
-                feed["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "FEED")
-                feed["org_name"] = ctx.org_name
-                feed["project_id"] = project.get("node_id")
-
-                ctx.feeds.append(feed)
-                nbr_feeds += 1
-                
-        except Exception as e:
-            response = getattr(e, "response", None)
-            if response is not None:
-                status = response.status_code
-                warn(f"fetch_feeds for project {ctx.org_name}/{project.get("id")}: HTTP {status}")
-            warn(e)
 
     return {"nbr_feeds" : nbr_feeds}
 
