@@ -16,6 +16,7 @@ def fetch_feeds(ctx):
             for feed in feeds:
                 feed["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "FEED")
                 feed["org_name"] = ctx.org_name
+                feed["project_id"] = project.get("node_id")
 
                 ctx.feeds.append(feed)
                 nbr_feeds += 1
@@ -31,6 +32,7 @@ def fetch_feeds(ctx):
     return {"nbr_feeds" : nbr_feeds}
 
 
+## Maybe only limit
 def fetch_feeds_artifacts(ctx):
     nbr_artifacts = 0
 
@@ -42,12 +44,12 @@ def fetch_feeds_artifacts(ctx):
                 ).json().get("value",[])
             
             for artifact in artifacts:
-                #artifact["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "ARTIFACT")
-                #artifact["org_name"] = ctx.org_name
+                artifact["node_id"] = generate_node_id(artifact.get("id"), ctx.org_name + "ARTIFACT")
+                artifact["org_name"] = ctx.org_name
+                artifact["feed_id"] = feed.get("node_id")
 
-                #ctx.artifacts.append(feed)
+                ctx.artifacts.append(artifact)
                 nbr_artifacts += 1
-                info_json(artifact)
                 
         except Exception as e:
             response = getattr(e, "response", None)

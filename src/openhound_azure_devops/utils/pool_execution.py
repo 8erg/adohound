@@ -191,7 +191,6 @@ def get_remaining_results(futures: dict):
         STATS.update(futures["AGENTS"].result())
         STATS.update(futures["SC"].result())
         STATS.update(futures["BRANCH"].result())
-        STATS.update(futures["FEEDS"].result())
         STATS.update(futures["ARTIFACTS"].result())
 
         futures["ORG_PERM"].result()

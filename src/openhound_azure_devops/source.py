@@ -24,6 +24,7 @@ from openhound_azure_devops.models.service_principal import ADOServicePrincipal
 from openhound_azure_devops.models.service_connection import ADOServiceConnection
 from openhound_azure_devops.models.agent_queue import ADOAgentQueue
 from openhound_azure_devops.models.feed import ADOFeed
+from openhound_azure_devops.models.artifact import ADOArtifact
 from openhound_azure_devops.utils.manage_group_rules import *
 from openhound_azure_devops.utils.manage_teams import *
 from openhound_azure_devops.utils.manage_users  import *
@@ -60,6 +61,7 @@ class SourceContext:
     agents: list
     branches: list
     pipelines: list
+    artifacts: list
     agent_queues: list
     var_groups: dict
     namespaces: list
@@ -334,7 +336,20 @@ def get_feeds(ctx: SourceContext):
             "feed_id": feed.get("id"),
             "org_name": feed.get("org_name"),
             "upstream_sources" : feed.get("upstreamSources"),
-            "project_id" : feed.get("project",{}).get("id","")
+            "project_id" : feed.get("project_id")
+        }
+
+
+@app.resource(name="artifacts", parallelized=True, columns=ADOArtifact)
+def get_artifacts(ctx: SourceContext):
+    for artifact in ctx.artifacts:
+        yield {
+            "id": artifact.get("node_id"),
+            "name": artifact.get("name"),
+            "org_name": artifact.get("org_name"),
+            "protcol_type" : artifact.get("protocolType"),
+            "latest_version" : artifact.get("versions",[{}])[0].get("version","none"),
+            "feed_id": artifact.get("feed_id")
         }
 
 
@@ -373,27 +388,28 @@ def source(
         ),
         org_name=org_name,
         orgs=[],
-        users= [],
+        users=[],
         sps=[],
         scs=[],
         feeds=[],
-        groups= [],
+        groups=[],
         repos=[],
         agents=[],
         branches=[],
-        teams= [],
+        teams=[],
         agent_queues=[],
-        projects= [],
-        pipelines= [],
-        var_groups= {},
-        namespaces= [],
+        projects=[],
+        artifacts=[],
+        pipelines=[],
+        var_groups={},
+        namespaces=[],
         group_rules=[],
         agent_pools=[],
         branch_policies=[],
         repo_permissions={},
-        project_permissions= {},
-        group_permissions= {},
-        org_permissions= {},
+        project_permissions={},
+        group_permissions={},
+        org_permissions={},
         pipeline_permissions={},
         vg_permissions={},
         sc_permissions={},
@@ -416,5 +432,6 @@ def source(
         get_pipelines(ctx),
         get_var_groups(ctx),
         get_service_connections(ctx),
-        get_feeds(ctx)
+        get_feeds(ctx),
+        get_artifacts(ctx)
     )

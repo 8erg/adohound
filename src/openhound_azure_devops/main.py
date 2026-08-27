@@ -34,7 +34,8 @@ def preproc(ctx: PreProcContext) -> dict[str, str]:
         "variable_groups": "variable_groups",
         "service_principals": "service_principals",
         "service_connections" : "service_connections",
-        "feeds" : "feeds"
+        "feeds" : "feeds",
+        "artifacts" : "artifacts"
     }
 
 

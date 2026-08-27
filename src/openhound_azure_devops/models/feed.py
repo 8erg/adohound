@@ -22,6 +22,7 @@ class ADOFeedProperties(ADONodeProperties):
     ),
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_FEED, kind=ek.CONTAINS, description="ORG contains Feed"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_FEED, kind=ek.CONTAINS, description="ORG contains Feed"),
     ],
 )
 class ADOFeed(BaseAsset):
@@ -45,12 +46,8 @@ class ADOFeed(BaseAsset):
 
     @property
     def edges(self):
-        yield Edge(
-            properties=ADOEdgeProperties(),
+        yield Edge(properties=ADOEdgeProperties(), 
             kind=ek.CONTAINS,
-            start=ConditionalEdgePath(
-                kind=nk.ADO_ORG,
-                property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
-            ),
-            end=EdgePath(value=self.as_node.id,match_by="id")
+            start=EdgePath(value=self.project_id, match_by="id"),
+            end=EdgePath(value=self.as_node.id, match_by="id"),
         )

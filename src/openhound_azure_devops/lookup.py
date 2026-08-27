@@ -66,3 +66,10 @@ class ADOLookup(LookupManager):
             [entity_id],
         )
 
+    @lru_cache
+    def find_feed_by_feed_id(self, feed_id: str) -> str | None:
+        return self._find_single_object(
+            f"SELECT id FROM {self.schema}.feeds WHERE feed_id = ?",
+            [feed_id],
+        )
+
