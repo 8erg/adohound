@@ -6,8 +6,27 @@ from util import generate_node_id, decode_permissions
 def fetch_pipeline_artifacts(ctx):
     pass
 
+#TODO add threading
 def fetch_feeds(ctx):
     nbr_feeds = 0
+
+    try:
+        feeds = ctx.artifact_management_client.get(f"/{ctx.org_name}/_apis/packaging/feeds").json().get("value",[])
+        
+        for feed in feeds:
+            feed["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "FEED")
+            feed["org_name"] = ctx.org_name
+            feed["project_id"] = ""
+
+            ctx.feeds.append(feed)
+            nbr_feeds += 1
+            
+    except Exception as e:
+        response = getattr(e, "response", None)
+        if response is not None:
+            status = response.status_code
+            warn(f"fetch_feeds at org-level {ctx.org_name}: HTTP {status}")
+        warn(e)
 
     for project in ctx.projects:
         try:
@@ -20,19 +39,17 @@ def fetch_feeds(ctx):
 
                 ctx.feeds.append(feed)
                 nbr_feeds += 1
-                info_json(feed)
                 
         except Exception as e:
             response = getattr(e, "response", None)
             if response is not None:
                 status = response.status_code
-                warn(f"fetch_artifacts_feeds for project {ctx.org_name}/{project.get("id")}: HTTP {status}")
+                warn(f"fetch_feeds for project {ctx.org_name}/{project.get("id")}: HTTP {status}")
             warn(e)
 
     return {"nbr_feeds" : nbr_feeds}
 
 
-## Maybe only limit
 def fetch_feeds_artifacts(ctx):
     nbr_artifacts = 0
 

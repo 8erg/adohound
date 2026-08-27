@@ -30,7 +30,7 @@ class ADOFeed(BaseAsset):
     name: str
     feed_id: str
     org_name: str
-    upstream_sources: list[dict]
+    upstream_sources: str
     project_id: str
 
     @property
@@ -46,8 +46,19 @@ class ADOFeed(BaseAsset):
 
     @property
     def edges(self):
-        yield Edge(properties=ADOEdgeProperties(), 
-            kind=ek.CONTAINS,
-            start=EdgePath(value=self.project_id, match_by="id"),
-            end=EdgePath(value=self.as_node.id, match_by="id"),
-        )
+        if self.project_id:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.CONTAINS,
+                start=EdgePath(value=self.project_id, match_by="id"),
+                end=EdgePath(value=self.as_node.id, match_by="id"),
+            )
+        else:
+            yield Edge(
+                properties=ADOEdgeProperties(),
+                kind=ek.CONTAINS,
+                start=ConditionalEdgePath(
+                    kind=nk.ADO_ORG,
+                    property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
+                ),
+                end=EdgePath(value=self.as_node.id,match_by="id")
+            )

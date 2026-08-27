@@ -17,7 +17,7 @@ class ADOArtifactProperties(ADONodeProperties):
 @app.asset(
     node=NodeDef(
         kind=nk.ADO_ARTIFACT,
-        description="Azure DevOps artifact",
+        description="Azure DevOps Artifact",
         icon="",
         properties=ADOArtifactProperties,
     ),

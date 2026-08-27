@@ -91,18 +91,18 @@
         "color": "#00ACC1"
       }
     },
-    "ADO_ARTIFACT": {
-      "icon": {
-        "type": "font-awesome",
-        "name": "box",
-        "color": "#6D4C41"
-      }
-    },
     "ADO_FEED": {
       "icon": {
         "type": "font-awesome",
-        "name": "database",
-        "color": "#6D4C41"
+        "name": "rss",
+        "color": "#673AB7"
+      }
+    },
+    "ADO_ARTIFACT": {
+      "icon": {
+        "type": "font-awesome",
+        "name": "box-open",
+        "color": "#D84315"
       }
     },
     "ADO_VARIABLEGROUP": {

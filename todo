@@ -21,7 +21,8 @@
 - [x] Queues to implement Agent Pool/Project
 - [x] Pipeline permission on Agent Pools, will have to create queue node to simplify + with org/proj level perm
 - [x] Artefacts nodes
-  - fix artefact collection
+  - [x] fix artefact collection
+- [ ] add edge ADO_FEED -- [ADO_UPSTREAM_SOURCE] --> ADO_FEED
 - [ ] Add required reviewers nodes on branch policy type
 - [ ] merge multiple edge into one to make graph less messy
 

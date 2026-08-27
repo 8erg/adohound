@@ -335,7 +335,7 @@ def get_feeds(ctx: SourceContext):
             "name": feed.get("name"),
             "feed_id": feed.get("id"),
             "org_name": feed.get("org_name"),
-            "upstream_sources" : feed.get("upstreamSources"),
+            "upstream_sources" : " ".join(source.get("name") for source in feed.get("upstreamSources")),
             "project_id" : feed.get("project_id")
         }
 
@@ -347,7 +347,7 @@ def get_artifacts(ctx: SourceContext):
             "id": artifact.get("node_id"),
             "name": artifact.get("name"),
             "org_name": artifact.get("org_name"),
-            "protcol_type" : artifact.get("protocolType"),
+            "protocol_type" : artifact.get("protocolType"),
             "latest_version" : artifact.get("versions",[{}])[0].get("version","none"),
             "feed_id": artifact.get("feed_id")
         }

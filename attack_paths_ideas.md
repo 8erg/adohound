@@ -1,13 +1,13 @@
 ## Azure Artifacts Feeds
 
->There's seems to be a feature to allow external version of a package from public registry and is disabled by default but could enabled with the right permission, it says that  we must be a `Feed Owner`
+>There's seems to be a feature to allow external version of a package from public registry and is disabled by default but could be enabled with the right permission, it says that  we must be a `Feed Owner`
 
 
 + By having permission to trigger a package to be cached from an upstream source, you might be able to force an older version of a package that might have know vulnerabilities
 
 + User/Groups with collaborator or higher privileges can install packages from upstream sources, which could led to a backdoor being installed in packages that will run on devices
 
-+ If you have permission you can even add your feed as an upstream sources for another feed in the same org or even from a different org
++ If you have permission you can even add your feed as an upstream sources for another feed in the same org or even from a different org and you can also move them up so it will be fetch first
 
 
 + we can publish an artifact to azure devops with : 
