@@ -61,7 +61,6 @@ def fetch_branch_policies(ctx):
                 }
                 nbr_policies += 1
                 ctx.branch_policies.append(branch_policy)
-                info_json(branch_policy)
 
         except Exception as e:
             response = getattr(e, "response", None)

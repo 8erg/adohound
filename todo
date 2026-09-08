@@ -7,7 +7,7 @@
   - [x] permissions
   - [x] branch policies 
     - [x] add branch policy node 
-    - [ ] add edge required reviewers
+    - [-] add edge required reviewers
 - [x] Add Agent Pool
 - [x] Agent Pool edge contains agent
 - [x] others project permissions on other project service connections
@@ -24,12 +24,11 @@
   - [x] fix artefact collection
   - [ ] pipeline artifacts?
 - [x] add edge ADO_FEED -- [ADO_UPSTREAM_SOURCE] --> ADO_FEED
-- [-] Add required reviewers nodes on branch policy type (a bit complicated since there's no way to tell if it's a sp,user or group from the api, would have the query the db multiple time)
 - [ ] merge multiple edge into one to make graph less messy
 - [ ] Feed permissions
 
 - [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
-- [ ] Fetching top-level permissions insted of just fetching with token (per-resource) in order to add create perm at the project level for these specific resources
+- [x] Fetching top-level permissions insted of just fetching with token (per-resource) in order to add create perm at the project level for these specific resources
   - Could add potential edges by creating a resource for example:
     - a service connection to ARM that will automatically linked to an active azure sub
     - a variable group that can automatically be linked to listed vaults

@@ -18,8 +18,6 @@ def fetch_feeds(ctx):
             feed["org_name"] = ctx.org_name
 
             ctx.feeds.append(feed)
-            info_json(feed)
-
             nbr_feeds += 1
             
     except Exception as e:
@@ -60,24 +58,24 @@ def fetch_feeds_artifacts(ctx):
 
     return {"nbr_artifacts" : nbr_artifacts}
 
-#def fetch_feeds_permissions(ctx):
+def fetch_feeds_permissions(ctx):
+    pass
+    #for feed in ctx.feeds:
+    #    try:
+    #        permissions = ctx.artifact_management_client.get(
+    #            f"/{ctx.org_name}/_apis/packaging/Feeds/{feed.get("id")}/permissions"
+    #        ).json().get("value",[])
 #
-#    for feed in ctx.feeds:
-#        try:
-#            permissions = ctx.artifact_management_client.get(
-#                f"/{ctx.org_name}/_apis/packaging/Feeds/{feed.get("id")}/permissions"
-#            ).json().get("value",[])
-#
-#            info(f"FEED NAME : {feed.get("name")}")
-#            for permission in permissions:
-#                info_json(permission)
-#                
-#        except Exception as e:
-#            response = getattr(e, "response", None)
-#            if response is not None:
-#                status = response.status_code
-#                warn(f"fetch_feeds_permissions for {ctx.org_name}/{feed.get("id")}: HTTP {status}")
-#            warn(e)
+    #        info(f"FEED NAME : {feed.get("name")}")
+    #        for permission in permissions:
+    #            info_json(permission)
+    #            
+    #    except Exception as e:
+    #        response = getattr(e, "response", None)
+    #        if response is not None:
+    #            status = response.status_code
+    #            warn(f"fetch_feeds_permissions for {ctx.org_name}/{feed.get("id")}: HTTP {status}")
+    #        warn(e)
 
 
 def convert_permissions(ctx, acl: dict, ns: dict, project_id: str):
@@ -88,8 +86,8 @@ def convert_permissions(ctx, acl: dict, ns: dict, project_id: str):
         }
 
 
-def fetch_feeds_permissions(ctx):
-    ns = get_security_namespace(ctx,"Feeds")
+#def fetch_feeds_permissions(ctx):
+#    ns = get_security_namespace(ctx,"Feeds")
 
     #try:
     #    acls = ctx.client.get(
