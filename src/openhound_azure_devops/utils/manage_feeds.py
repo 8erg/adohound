@@ -17,8 +17,8 @@ def fetch_feeds(ctx):
             feed["node_id"] = generate_node_id(feed.get("id"), ctx.org_name + "FEED")
             feed["org_name"] = ctx.org_name
 
-            info_json(feed)
             ctx.feeds.append(feed)
+
             nbr_feeds += 1
             
     except Exception as e:
@@ -58,21 +58,51 @@ def fetch_feeds_artifacts(ctx):
 
     return {"nbr_artifacts" : nbr_artifacts}
 
-def fetch_feeds_artifacts_permissions(ctx):
-    nbr_artifacts = 0
+#def fetch_feeds_permissions(ctx):
+#
+#    for feed in ctx.feeds:
+#        try:
+#            permissions = ctx.artifact_management_client.get(
+#                f"/{ctx.org_name}/_apis/packaging/Feeds/{feed.get("id")}/permissions"
+#            ).json().get("value",[])
+#
+#            info(f"FEED NAME : {feed.get("name")}")
+#            for permission in permissions:
+#                info_json(permission)
+#                
+#        except Exception as e:
+#            response = getattr(e, "response", None)
+#            if response is not None:
+#                status = response.status_code
+#                warn(f"fetch_feeds_permissions for {ctx.org_name}/{feed.get("id")}: HTTP {status}")
+#            warn(e)
 
-    #for feed in ctx.feeds:
-    #    try:
-    #        artifacts = ctx.artifact_management_client.get(f"/{ctx.org_name}/{project.get("id")}/_apis/packaging/feeds?includeDeletedUpstreams=true").json().get("value",[])
-    #        
-    #        for artifact in artifacts:
-    #            nbr_artifacts += 1
-    #                
-    #            info_json(artifact)
-    #            
-    #    except Exception as e:
-    #        response = getattr(e, "response", None)
-    #        if response is not None:
-    #            status = response.status_code
-    #            warn(f"fetch_artifacts_feeds for project {ctx.org_name}/{project.get("id")}: HTTP {status}")
-    #        warn(e)
+
+def convert_permissions(ctx, acl: dict, ns: dict, project_id: str):
+    for descriptor, ace in acl.get("acesDictionary", {}).items():
+        effective_allows = decode_permissions(ace.get("extendedInfo", {}).get("effectiveAllow", 0), ns["actions"])
+        ctx.project_permissions.setdefault(descriptor,{})[project_id] = {
+            "effective_allows": effective_allows
+        }
+
+
+def fetch_feeds_permissions(ctx):
+    ns = get_security_namespace(ctx,"Feeds")
+
+    #try:
+    #    acls = ctx.client.get(
+    #        f"{ctx.org_name}/_apis/accesscontrollists/{ns.get("namespaceId")}"
+    #        f"&includeExtendedInfo=true"
+    #        ).json()
+#
+    #    info_json(acls)
+#
+    #    for acl in acls:
+    #        info_json(acl)
+    #        #convert_permissions(ctx, acl,ns, sc)
+    #except Exception as e:
+    #    response = getattr(e, "response", None)
+    #    if response is not None:
+    #        status = response.status_code
+    #        warn(f"fetch_feeds_permissions {ctx.org_name}: HTTP {status}")
+    #    warn(e)

@@ -177,6 +177,9 @@ def run_fetch_with_pool(ctx):
                     finally:
                         futures["AQ_PERM"] = pool.submit(fetch_aq_permissions, ctx)
 
+                with spinner("[+] Fetching feeds permissions...",BLUE):
+                    futures["FEEDS_PERM"] = pool.submit(fetch_feeds_permissions, ctx)
+
             with spinner("[!] Finishing the rest of the unfinished fetch from the thread pool execution",YELLOW):
                 get_remaining_results(futures)
     except Exception as e:
@@ -206,6 +209,7 @@ def get_remaining_results(futures: dict):
         futures["PIPELINE_AQ_PERM"].result()
         futures["AP_PERM"].result()
         futures["AQ_PERM"].result()
+        futures["FEEDS_PERM"].result()
     except Exception as e:
         warn(f"Pool execution error {e}")
     finally:

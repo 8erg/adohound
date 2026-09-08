@@ -7,7 +7,9 @@
 
 + User/Groups with collaborator or higher privileges can install packages from upstream sources, which could led to a backdoor being installed in packages that will run on devices
 
-+ If you have permission you can even add your feed as an upstream sources for another feed in the same org or even from a different org and you can also move them up so it will be fetch first
++ If you have permission you can even add your feed as an upstream sources for another feed in the same org or even from a different org and you can also move them up so it will be fetch first.
+
+> Example : colorama v1 on dev machine i published a universal package called colorama v2, it could overrite the one on the dev machine when the developper runs an `az artifacts universal download`. It might require some additionnal social engineering with it
 
 
 + we can publish an artifact to azure devops with : 
