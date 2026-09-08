@@ -29,3 +29,8 @@ az artifacts universal publish \
 ```
 
 + so this adds another attack path where we publish our own package that would get executed on a machine
+
+
+### Migrate Azure Repos to GitHub
+
++ Might have an hybrid edge where we could steal the Github PAT has it is necessary to configure it in order to perform the migration

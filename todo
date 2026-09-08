@@ -23,9 +23,8 @@
 - [x] Artefacts nodes
   - [x] fix artefact collection
   - [ ] pipeline artifacts?
-- [ ] branch permissions
 - [x] add edge ADO_FEED -- [ADO_UPSTREAM_SOURCE] --> ADO_FEED
-- [ ] Add required reviewers nodes on branch policy type
+- [-] Add required reviewers nodes on branch policy type (a bit complicated since there's no way to tell if it's a sp,user or group from the api, would have the query the db multiple time)
 - [ ] merge multiple edge into one to make graph less messy
 - [ ] Feed permissions
 

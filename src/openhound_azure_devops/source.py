@@ -333,8 +333,6 @@ def get_feeds(ctx: SourceContext):
         upstreamSources = feed.get("upstreamSources")
         feed_ids = [source.get("internalUpstreamFeedId") for source in upstreamSources if source.get("upstreamSourceType", "").lower() == "internal"]
 
-        info(feed_ids)
-
         yield {
             "id": feed.get("node_id"),
             "name": feed.get("name"),

@@ -1,5 +1,6 @@
 from debugging import warn
 from util import generate_node_id
+from debugging import info_json
 
 
 def fetch_branches(ctx):
@@ -60,6 +61,7 @@ def fetch_branch_policies(ctx):
                 }
                 nbr_policies += 1
                 ctx.branch_policies.append(branch_policy)
+                info_json(branch_policy)
 
         except Exception as e:
             response = getattr(e, "response", None)
@@ -69,6 +71,9 @@ def fetch_branch_policies(ctx):
             warn(e)
     
     return {"nbr_branches_policies" : nbr_policies}
+
+
+
 
 
 

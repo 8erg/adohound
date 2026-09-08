@@ -14,7 +14,6 @@ def fetch_security_namespaces(ctx):
             for ns in namespaces:
                 ns["org_name"] = ctx.org_name
                 nbr_ns += 1
-                #info_json(ns)
                 ctx.namespaces.append(ns)
     except Exception as e:
         response = getattr(e, "response", None)
