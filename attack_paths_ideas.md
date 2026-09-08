@@ -5,11 +5,13 @@
 
 + By having permission to trigger a package to be cached from an upstream source, you might be able to force an older version of a package that might have know vulnerabilities
 
-+ User/Groups with collaborator or higher privileges can install packages from upstream sources, which could led to a backdoor being installed in packages that will run on devices
++ User/Groups with collaborator or higher privileges can install packages from upstream sources (from org and other org from same entra, i think), which could led to a backdoor being installed in packages that will run on devices
+
+> rename the local source and yours upstream source in order to force the developper to fetch from your custom upstream source since the version will be only available on the feed
 
 + If you have permission you can even add your feed as an upstream sources for another feed in the same org or even from a different org and you can also move them up so it will be fetch first.
 
-> Example : colorama v1 on dev machine i published a universal package called colorama v2, it could overrite the one on the dev machine when the developper runs an `az artifacts universal download`. It might require some additionnal social engineering with it
+> Example : colorama v1 on dev machine i published a universal package called colorama v2, it could overrite the one on the dev machine when the developper runs an `az artifacts universal download`. It might require some additionnal social engineering with it, it will al
 
 
 + we can publish an artifact to azure devops with : 

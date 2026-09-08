@@ -18,6 +18,7 @@ def fetch_feeds(ctx):
             feed["org_name"] = ctx.org_name
 
             ctx.feeds.append(feed)
+            info_json(feed)
 
             nbr_feeds += 1
             
@@ -45,6 +46,7 @@ def fetch_feeds_artifacts(ctx):
                 artifact["node_id"] = generate_node_id(artifact.get("id"), ctx.org_name + "ARTIFACT")
                 artifact["org_name"] = ctx.org_name
                 artifact["feed_id"] = feed.get("node_id")
+               # info_json(artifact)
 
                 ctx.artifacts.append(artifact)
                 nbr_artifacts += 1

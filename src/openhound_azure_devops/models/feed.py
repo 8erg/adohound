@@ -23,6 +23,7 @@ class ADOFeedProperties(ADONodeProperties):
     edges=[
         EdgeDef(start=nk.ADO_ORG, end=nk.ADO_FEED, kind=ek.CONTAINS, description="ORG contains Feed"),
         EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_FEED, kind=ek.CONTAINS, description="ORG contains Feed"),
+        EdgeDef(start=nk.ADO_PROJECT, end=nk.ADO_FEED, kind=ek.HAS_FEED_UPSTREAM_SOURCE, description="Feed has a feed as upstream source"),
     ],
 )
 class ADOFeed(BaseAsset):
@@ -30,8 +31,9 @@ class ADOFeed(BaseAsset):
     name: str
     feed_id: str
     org_name: str
-    upstream_sources: str
     project_id: str
+    upstream_sources: str
+    feed_upstream_sources_ids: list[str] = []
 
     @property
     def as_node(self) -> ADONode:
@@ -61,4 +63,10 @@ class ADOFeed(BaseAsset):
                     property_matchers=[PropertyMatch(key="displayname", value=self.org_name)]
                 ),
                 end=EdgePath(value=self.as_node.id,match_by="id")
+            )
+        for ups_id in self.feed_upstream_sources_ids:
+            yield Edge(properties=ADOEdgeProperties(), 
+                kind=ek.HAS_FEED_UPSTREAM_SOURCE,
+                start=EdgePath(value=self.as_node.id, match_by="id"),
+                end=EdgePath(value=self._lookup.find_feed_by_feed_id(ups_id), match_by="id"),
             )

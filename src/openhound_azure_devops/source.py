@@ -330,13 +330,19 @@ def get_service_connections(ctx: SourceContext):
 @app.resource(name="feeds", parallelized=True, columns=ADOFeed)
 def get_feeds(ctx: SourceContext):
     for feed in ctx.feeds:
+        upstreamSources = feed.get("upstreamSources")
+        feed_ids = [source.get("internalUpstreamFeedId") for source in upstreamSources if source.get("upstreamSourceType", "").lower() == "internal"]
+
+        info(feed_ids)
+
         yield {
             "id": feed.get("node_id"),
             "name": feed.get("name"),
             "feed_id": feed.get("id"),
             "org_name": feed.get("org_name"),
-            "upstream_sources" : " ".join(source.get("name") for source in feed.get("upstreamSources")),
-            "project_id" : feed.get("project",{}).get("id","")
+            "feed_upstream_sources_ids" : feed_ids,
+            "project_id" : feed.get("project",{}).get("id",""),
+            "upstream_sources" : ", ".join(source.get("name") for source in upstreamSources)
         }
 
 
