@@ -64,7 +64,13 @@ def map_permissions_to_edges(permission: str):
         "View" : CAN_VIEW,
         "Manage" : CAN_MANAGE,
         "Administer Permissions" : CAN_ADMINISTER,
-        "Use" : CAN_USE
+        "Use" : CAN_USE,
+        "collaborator" : CAN_CONTRIBUTE,
+        "administrator" : CAN_ADMINISTER,
+        "reader" : CAN_READ,
+        "collaborator": CAN_COLLABORATE
+
+
     }
     return mapping.get(permission,"")
     

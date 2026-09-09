@@ -72,7 +72,11 @@ class ADOServicePrincipalProperties(ADONodeProperties):
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_AGENTPOOL, kind=ek.CAN_ADMINISTER, description="Service Principal can administer an agent pool"),
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_VIEW, description="Service Principal can view an agent queue"),   
         EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_MANAGE, description="Service Principal can manage an agent queue"),
-        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_ADMINISTER, description="Service Principal can administer an agent queue")
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_AGENT_QUEUE, kind=ek.CAN_ADMINISTER, description="Service Principal can administer an agent queue"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_FEED, kind=ek.CAN_CONTRIBUTE, description="Service Principal can contribute to feed"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_FEED, kind=ek.CAN_ADMINISTER, description="Service Principal can administer feed"),   
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_FEED, kind=ek.CAN_READ, description="Service Principal can read feed"),
+        EdgeDef(start=nk.ADO_SERVICE_PRINCIPAL, end=nk.ADO_FEED, kind=ek.CAN_COLLABORATE, description="Service Principal can collaborate on feed"),
     ],  
 )
 class ADOServicePrincipal(BaseAsset):
@@ -93,6 +97,7 @@ class ADOServicePrincipal(BaseAsset):
     sc_permissions: dict
     ap_permissions: dict
     aq_permissions: dict
+    feeds_permissions: dict
 
     @property
     def as_node(self) -> ADONode:
@@ -134,118 +139,127 @@ class ADOServicePrincipal(BaseAsset):
                 end=EdgePath(value=self.as_node.id, match_by="id")
             )
         for pid,perms in self.project_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=pid,match_by="id")
                     )
 
         for pid,perms in self.group_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=pid,match_by="id")
                     )
         for oid,perms in self.org_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=oid,match_by="id")
                     )
 
         for pid,perms in self.pipeline_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge and not edge == ek.CAN_CREATE_BUILD_PIPELINE:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=pid,match_by="id")
                     )
                 if edge and edge == ek.CAN_CREATE_BUILD_PIPELINE:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )
 
         for vgid,perms in self.vg_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge and not edge == ek.CAN_CREATE_LIBRARY_ITEM:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=vgid,match_by="id")
                     )
                 if edge and edge == ek.CAN_CREATE_LIBRARY_ITEM:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )
 
         for rid,perms in self.repo_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=rid,match_by="id")
                     )
 
         for sc_id,perms in self.sc_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge and not edge == ek.CAN_CREATE_SERVICE_CONNECTION:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=sc_id,match_by="id")
                     )
                 if edge and edge == ek.CAN_CREATE_SERVICE_CONNECTION:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=self._lookup.find_project_by_project_id(perms.get("project_id")),match_by="id")
                     )
         for ap_id,perms in self.ap_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=ap_id,match_by="id")
                     )
         for aq_id,perms in self.aq_permissions.items():
-            for perm_name in perms.get("effective_allows",[]):
-                edge = map_permissions_to_edges(perm_name)
+            for perm in perms.get("effective_allows",[]):
+                edge = map_permissions_to_edges(perm)
                 if edge:
                     yield Edge(
                         properties=ADOEdgeProperties(),
-                        kind=map_permissions_to_edges(perm_name),
+                        kind=edge,
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=aq_id,match_by="id")
                     )
+        for f_id,perm in self.feeds_permissions.items():
+            edge = map_permissions_to_edges(perm.get("role"))
+            if edge:
+                yield Edge(
+                    properties=ADOEdgeProperties(),
+                    kind=edge,
+                    start=EdgePath(value=self.as_node.id, match_by="id"),
+                    end=EdgePath(value=self._lookup.find_feed_by_feed_id(f_id),match_by="id")
+                )

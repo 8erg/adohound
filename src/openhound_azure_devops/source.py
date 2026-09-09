@@ -76,6 +76,7 @@ class SourceContext:
     vg_permissions: dict
     ap_permissions: dict
     aq_permissions: dict
+    feeds_permissions: dict
 
 
 @app.resource(name="organizations", parallelized=False, columns=ADOOrg)
@@ -112,7 +113,8 @@ def get_users(ctx: SourceContext):
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
             "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
             "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{}),
-            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{})
+            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{}),
+            "feeds_permissions" : ctx.feeds_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -138,7 +140,8 @@ def get_sps(ctx: SourceContext):
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
             "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
             "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{}),
-            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{})
+            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{}),
+            "feeds_permissions" : ctx.feeds_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -180,7 +183,8 @@ def get_groups(ctx: SourceContext):
             "repo_permissions" : ctx.repo_permissions.get(identity.get("descriptor"),{}),
             "sc_permissions" : ctx.sc_permissions.get(identity.get("descriptor"),{}),
             "ap_permissions" : ctx.ap_permissions.get(identity.get("descriptor"),{}),
-            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{})
+            "aq_permissions" : ctx.aq_permissions.get(identity.get("descriptor"),{}),
+            "feeds_permissions" : ctx.feeds_permissions.get(identity.get("descriptor"),{})
         }
 
 
@@ -418,7 +422,8 @@ def source(
         vg_permissions={},
         sc_permissions={},
         ap_permissions={},
-        aq_permissions={}
+        aq_permissions={},
+        feeds_permissions={}
     )
     
     return (
