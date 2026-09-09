@@ -65,7 +65,7 @@ def map_permissions_to_edges(permission: str):
         "Manage" : CAN_MANAGE,
         "Administer Permissions" : CAN_ADMINISTER,
         "Use" : CAN_USE,
-        "collaborator" : CAN_CONTRIBUTE,
+        "contributor" : CAN_CONTRIBUTE,
         "administrator" : CAN_ADMINISTER,
         "reader" : CAN_READ,
         "collaborator": CAN_COLLABORATE

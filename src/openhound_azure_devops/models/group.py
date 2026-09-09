@@ -299,3 +299,12 @@ class ADOGroup(BaseAsset):
                         start=EdgePath(value=self.as_node.id, match_by="id"),
                         end=EdgePath(value=aq_id,match_by="id")
                     )
+        for f_id,perm in self.feeds_permissions.items():
+            edge = map_permissions_to_edges(perm.get("role"))
+            if edge:
+                yield Edge(
+                    properties=ADOEdgeProperties(),
+                    kind=edge,
+                    start=EdgePath(value=self.as_node.id, match_by="id"),
+                    end=EdgePath(value=self._lookup.find_feed_by_feed_id(f_id),match_by="id")
+                )
