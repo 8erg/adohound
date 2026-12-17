@@ -16,7 +16,7 @@ if len(sys.argv) < 3:
 base_url = sys.argv[1].rstrip("/")
 token = sys.argv[2]
 
-with open("custom_nodes.json") as f:
+with open("custom_icons.json") as f:
     data = json.load(f)
 
 headers = {
