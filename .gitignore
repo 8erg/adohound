@@ -14,6 +14,8 @@ notes.md
 docs
 create_users_azure.py
 docs
+todo
+attack_paths_ideas.md
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -23,7 +25,6 @@ __pycache__/
 *.so
 *.csv
 scripts
-
 
 # Distribution / packaging
 .Python
