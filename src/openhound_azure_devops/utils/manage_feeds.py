@@ -96,7 +96,6 @@ def fetch_feeds_permissions_at_org_level(ctx):
                     status = response.status_code
                     warn(f"fetch_feeds_permissions for {ctx.org_name}/{feed.get("id")}: HTTP {status}")
                 warn(e)
-    info_json(ctx.feeds_permissions)
 
 
 def convert_permissions(ctx, permission: dict, feed_id: str):

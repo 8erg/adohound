@@ -136,7 +136,7 @@ class ADOGroup(BaseAsset):
                 start=EdgePath(value=self.as_node.id, match_by="id"),
                 end=ConditionalEdgePath(
                     kind=nk.AZ_GROUP,
-                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name.split("\\")[-1])]
                 )
             )
             yield Edge(
@@ -144,7 +144,7 @@ class ADOGroup(BaseAsset):
                 kind=ek.LINKED_TO,
                 start=ConditionalEdgePath(
                     kind=nk.AZ_GROUP,
-                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name)]
+                    property_matchers=[PropertyMatch(key="displayname", value=self.display_name.split("\\")[-1])]
                 ),
                 end=EdgePath(value=self.as_node.id, match_by="id"),
             )

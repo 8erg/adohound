@@ -130,12 +130,12 @@ class ADOServicePrincipal(BaseAsset):
                 properties=ADOEdgeProperties(),
                 kind=ek.LINKED_TO,
                 start=EdgePath(value=self.as_node.id, match_by="id"),
-                end=EdgePath(value=self.principal_name.upper(), match_by="id")
+                end=EdgePath(value=self.principal_name.lower(), match_by="id")
             )
             yield Edge(
                 properties=ADOEdgeProperties(),
                 kind=ek.LINKED_TO,
-                start=EdgePath(value=self.principal_name.upper(), match_by="id"),
+                start=EdgePath(value=self.principal_name.lower(), match_by="id"),
                 end=EdgePath(value=self.as_node.id, match_by="id")
             )
         for pid,perms in self.project_permissions.items():

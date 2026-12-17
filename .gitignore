@@ -22,6 +22,7 @@ __pycache__/
 # C extensions
 *.so
 *.csv
+scripts
 
 
 # Distribution / packaging

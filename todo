@@ -24,12 +24,12 @@
   - [x] fix artefact collection
   - [ ] pipeline artifacts?
 - [x] add edge ADO_FEED -- [ADO_UPSTREAM_SOURCE] --> ADO_FEED
-- [ ] merge multiple edge into one to make graph less messy
-- [ ] Feed permissions
-
-- [ ] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
+- [x] Feed permissions
 - [x] Fetching top-level permissions insted of just fetching with token (per-resource) in order to add create perm at the project level for these specific resources
   - Could add potential edges by creating a resource for example:
     - a service connection to ARM that will automatically linked to an active azure sub
     - a variable group that can automatically be linked to listed vaults
+- [ ] merge multiple edge into one to make graph less messy
+- [x] test out based on permission if users/group can trigger pipeline even without being in the project and simply with their permission on the pipeline
+- [ ]
     

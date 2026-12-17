@@ -87,6 +87,8 @@ openhound preprocess azure_devops ./<output_dir>/azure_devops ./<file>.duckdb
 openhound convert azure_devops ./<output_dir>/azure_devops ./<conversion_dir>
 ```
 
+> after modifying the code make an `uv pip install .` so the effect takes place
+
 
 ## Import queries
 
