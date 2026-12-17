@@ -16,6 +16,8 @@ create_users_azure.py
 docs
 todo
 attack_paths_ideas.md
+AGENTS.md
+.agents/*
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

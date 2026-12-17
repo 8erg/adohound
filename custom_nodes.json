@@ -140,13 +140,6 @@
         "color": "#283593"
       }
     },
-    "ADO_PAT": {
-      "icon": {
-        "type": "font-awesome",
-        "name": "webhook",
-        "color": "#1A237E"
-      }
-    },
     "ADO_DEPLOYMENTPOOL": {
       "icon": {
         "type": "font-awesome",
