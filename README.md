@@ -12,14 +12,9 @@
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
 </p>
 
-OpenGraph collector for **Azure DevOps**. It enumerates:
-- the organization structure
-- users
-- groups
-- projects 
-- pipelines
 
-**& more** with their relationships into a BloodHound-compatible graph.
+**AdoHound** is a BloodHound OpenGraph collector for **Azure DevOps**. The collector is designed to map the structure and permission of your organization into a navigable attack‑path graph.
+
 
 > To understand more about the differents nodes and edges, go read `SCHEMA.md`
 
