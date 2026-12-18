@@ -4,7 +4,7 @@
   <img src="img/logo.png" width="300" alt="Agent-Hound Logo"/>
 </p>
 
-<p align="center"><strong>Discover Attack Paths in Azure DevOps</strong></p>
+<p align="center"><strong>Discover Attack Paths in Azure DevOps & Protect Your Organization</strong></p>
 
 <p align="center">
   <a href="https://bloodhound.specterops.io/opengraph/overview"><img src="https://img.shields.io/badge/BloodHound-OpenGraph-E31B23" alt="BloodHound OpenGraph"/></a>
