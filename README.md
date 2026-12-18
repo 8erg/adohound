@@ -21,7 +21,6 @@ OpenGraph collector for **Azure DevOps**. It enumerates:
 
 > To understand more about the differents nodes and edges, go read `SCHEMA.md`
 
-
 ## Installation
 
 ```bash
@@ -92,6 +91,11 @@ adohound/
 
 ## Usage
 
+
+<p align="center">
+  <a href="img/example.png"><img src="img/example.png" alt="BloodHound CE view showing Agent-Hound sources, built-in tools, MCP servers and their advertised tools, and local assets" width="100%"/></a>
+</p>
+
 ```bash
 # Collect
 openhound collect azure_devops <output_dir>
@@ -125,13 +129,15 @@ python push_icons.py <BLOODHOUND_URL> <JWT_TOKEN>
 - You can generate users,groups,etc... with `az cli`
 - add an extension in order to dump them directly in azure devops : `az extension add --name azure-devops`
 
-## Limitations
+## Limitations/Issues
 
 - I've added threading with `pool_execution` that enables the collector to keep fetching other resources (in parallel), because some are dependent on other resources to be fetched and they could slow down the collection
 
 - I've disabled the listing of group permissions as in my test it would go on recursively based on the numbers of groups and the group permissions on other groups are not really an interesting attack paths, but you can enable it by uncommenting line `124-128` in `pool_execution`
 
 - the service connection have an hybrid edge with azure, but there's the possibility for many more, that i've yet to implement
+
+- the hybrid edges (Azure) with some nodes might not be working well as some where made by linking to a variable field
 
 
 ## To customize or improve it
