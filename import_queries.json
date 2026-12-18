@@ -1,92 +1,122 @@
 [
   {
-    "name": "user_member_of_group",
-    "query": "MATCH p=(u:ADO_USER)-[r:ADO_MemberOf]->(g:ADO_GROUP) RETURN p",
+    "name": "specific user on specific project has different resources",
+    "query": "MATCH p=(u:ADO_USER)-[]->(pr:ADO_PROJECT)-[]->()\nWHERE u.displayname = '8erg-minion-1' AND pr.displayname = 'Test Project 1'\nRETURN p",
     "description": ""
   },
   {
-    "name": "specific_user_member_of",
-    "query": "MATCH p=(u:ADO_USER)-[r:ADO_MemberOf]->(g:ADO_GROUP) \nWHERE u.displayname = '8erg@spookyghost.town'\nRETURN p",
+    "name": "specific user with project has pipelines",
+    "query": "MATCH p=(u:ADO_USER)-[]->(:ADO_PROJECT)-[]->(:ADO_PIPELINE)\nWHERE u.displayname = '8erg-minion-1'\nRETURN p",
     "description": ""
   },
   {
-    "name": "group_member_of_group",
-    "query": "MATCH p=(u:ADO_GROUP)-[r:ADO_MemberOf]->(g:ADO_GROUP) RETURN p",
+    "name": "specific user on specific project contains resources",
+    "query": "MATCH p=(u:ADO_USER)-[]->(pr:ADO_PROJECT)-[:ADO_Contains]->()\nWHERE u.displayname = '8erg-minion-1' AND pr.displayname = 'Test Project 2'\nRETURN p",
     "description": ""
   },
   {
-    "name": "user_member_of_group_perm_proj",
-    "query": "MATCH p=(u:ADO_USER)-[:ADO_MemberOf]->(g:ADO_GROUP)-[pro:ADO_Can_Manage_Prop]->(pr:ADO_PROJECT) \nRETURN p",
+    "name": "specific user can contribute on repo contains in the same project has pipeline",
+    "query": "MATCH p=(u:ADO_USER)-[:ADO_Can_Contribute]->(:ADO_REPO)<-[]-(:ADO_PROJECT)-[]->(:ADO_PIPELINE)\nWHERE u.displayname = '8erg'\nRETURN p",
     "description": ""
   },
   {
-    "name": "user_member_group_any_perm_on_proj",
-    "query": "MATCH p=(u:ADO_USER)-[:ADO_MemberOf]->(g:ADO_GROUP)-[]->(pr:ADO_PROJECT) \nRETURN p",
+    "name": "specific user can contribute to repo, repo runs with pipeline that uses resources",
+    "query": "MATCH p=(u:ADO_USER)-[:ADO_Can_Contribute]->(:ADO_REPO)-[]-(:ADO_PIPELINE)-[]->()\nWHERE u.displayname = '8erg'\nRETURN p",
     "description": ""
   },
   {
-    "name": "user_with_any_perm_on_proj",
-    "query": "MATCH p=(u:ADO_USER)-[]->(pr:ADO_PROJECT) \nRETURN p",
+    "name": "user member of group can start build project pipeline",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE) RETURN p",
     "description": ""
   },
   {
-    "name": "user_can_access_var_group",
-    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_View_Project_Info]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_VARIABLEGROUP) RETURN p",
+    "name": "user member of group access proj contains var group",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Manage_Prop]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_VARIABLEGROUP) RETURN p",
     "description": ""
   },
   {
-    "name": "user_memberof_group_access_project_pipeline",
-    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Manage_Prop]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE) RETURN p",
+    "name": "user member of group access proj can use service connection",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Manage_Prop]->(:ADO_PROJECT)-[]->(:ADO_SERVICE_CONNECTION) RETURN p",
     "description": ""
   },
   {
-    "name": "az_group_member_of",
-    "query": "MATCH p=(:AZGroup)<-[:ADO_LinkedTo]-(u:ADO_GROUP)-[r:ADO_MemberOf]->(g:ADO_GROUP) \nWHERE u.displayname = '8erg developers'\nRETURN p",
+    "name": "user in org can bypass build policy on pipeline",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(:ADO_USER)-[:ADO_Can_Bypass_Build_Policy]-(:ADO_PIPELINE)\nRETURN p",
     "description": ""
   },
   {
-    "name": "az_group_member_of_any_perm_proj",
-    "query": "MATCH p=(:AZGroup)<-[:ADO_LinkedTo]-(u:ADO_GROUP)-[r:ADO_MemberOf]->(g:ADO_GROUP)-[]->(:ADO_PROJECT)\nWHERE u.displayname = '8erg developers'\nRETURN p",
+    "name": "user in org has perm on pipeline that can use various resources",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(u:ADO_USER)-[:ADO_Can_Bypass_Build_Policy]-(:ADO_PIPELINE)-[]->()\nWHERE u.displayname = '8erg'\nRETURN p",
     "description": ""
   },
   {
-    "name": "user_manage_gp_membership_of_group",
-    "query": "MATCH p=(u:ADO_USER)-[r:ADO_Can_Manage_Group_Membership]->(g:ADO_GROUP) RETURN p\nLIMIT 3",
+    "name": "user in org can create service connection in project",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(u:ADO_USER)-[:ADO_Can_Create_Service_Connection]->(:ADO_PROJECT)\nRETURN p",
     "description": ""
   },
   {
-    "name": "user_any_perm_pipeline",
-    "query": "MATCH p=(u:ADO_USER)-[]->(pr:ADO_PIPELINE) \nRETURN p",
+    "name": "user in org can view var groups",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(u:ADO_USER)-[:ADO_Can_View_Library_Item]-(:ADO_VARIABLEGROUP)\nWHERE u.displayname = '8erg'\nRETURN p",
     "description": ""
   },
   {
-    "name": "user_perm_group_perm_pipeline",
-    "query": "MATCH p=(:ADO_USER)-[:ADO_Can_Manage_Group_Membership]-(:ADO_GROUP)-[:ADO_Can_Edit_Definition]->(:ADO_PIPELINE) \nRETURN p\n",
+    "name": "user in org can use service connection",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(u:ADO_USER)-[:ADO_Can_Use_Service_Connection]-(:ADO_SERVICE_CONNECTION)\nRETURN p",
     "description": ""
   },
   {
-    "name": "hybrid_edge_az1",
-    "query": "MATCH p=(:AZUser)<-[:ADO_LinkedTo]-(:ADO_USER)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE)\nRETURN p\nLIMIT 2",
+    "name": "user can create var groups in project",
+    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(u:ADO_USER)-[:ADO_Can_Create_Library_Item]->(:ADO_PROJECT)\nRETURN p",
     "description": ""
   },
   {
-    "name": "org_contains_user_perm_pipeline",
-    "query": "MATCH p=(:ADO_ORG)-[:ADO_Contains]-(:ADO_USER)-[]-(:ADO_PIPELINE)\nRETURN p",
+    "name": "hybrid edge azuser linked to user can bypass build policy",
+    "query": "MATCH p=(:AZUser)<-[]-(:ADO_USER)-[:ADO_Can_Bypass_Build_Policy]->(:ADO_PIPELINE)\nRETURN p",
     "description": ""
   },
   {
-    "name": "az_group_linked_to",
-    "query": "MATCH p=(:ADO_GROUP)-[:ADO_LinkedTo]-(:AZGroup)\nRETURN p",
+    "name": "user can contribute to repo runs with pipeline",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_Can_Contribute]->(:ADO_REPO)<-[]-(:ADO_PIPELINE)\nRETURN p",
     "description": ""
   },
   {
-    "name": "hybrid_edge_az2_group",
-    "query": "MATCH p=(:AZGroup)<-[:ADO_LinkedTo]-(:ADO_GROUP)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)-[:ADO_Contains]->(:ADO_PIPELINE)\nRETURN p\nLIMIT 2",
+    "name": "user can contribute to repo that has branch",
+    "query": "MATCH p=(:ADO_USER)-[:ADO_Can_Contribute]->(:ADO_REPO)-[]->(:ADO_BRANCH)\nRETURN p",
     "description": ""
   },
   {
-    "name": "hybrid_edege_sp",
-    "query": "MATCH p=(:AZServicePrincipal)<-[:ADO_LinkedTo]-(:ADO_SERVICE_PRINCIPAL)-[:ADO_MemberOf]->(:ADO_GROUP)-[:ADO_Can_Start_Build]->(:ADO_PROJECT)\nRETURN p\n",
+    "name": "project has pipeline that has repo and trigger by branch",
+    "query": "MATCH p = (:ADO_PROJECT)-[]->(:ADO_PIPELINE)-[]->(target)\nWHERE target:ADO_BRANCH OR target:ADO_REPO\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "project has pipeline that can use an agent queue",
+    "query": "MATCH p = (:ADO_PROJECT)-[]->(:ADO_PIPELINE)-[]->(:ADO_AGENT_QUEUE)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "project pipeline agent queue represent agent pool",
+    "query": "MATCH p = (:ADO_PROJECT)-[]->(:ADO_PIPELINE)-[]->(:ADO_AGENT_QUEUE)-[]-(:ADO_AGENTPOOL)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "project has pipeline that can use agent queue that represents agent pool at project level which contains agent",
+    "query": "MATCH p = (:ADO_PROJECT)-[]->(:ADO_PIPELINE)-[]->(:ADO_AGENT_QUEUE)-[]-(:ADO_AGENTPOOL)-[]->(:ADO_AGENT)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "list agent pools in org",
+    "query": "MATCH p = (:ADO_ORG)-[]->(:ADO_AGENTPOOL)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "project has feed which as artifact",
+    "query": "MATCH p = (:ADO_PROJECT)-[]->(:ADO_FEED)-[]->(:ADO_ARTIFACT)\nRETURN p",
+    "description": ""
+  },
+  {
+    "name": "project has feed which as another feed as upstream source",
+    "query": "MATCH p = (:ADO_PROJECT)-[]->(:ADO_FEED)-[]->(:ADO_FEED)-[]->(:ADO_ARTIFACT)\nRETURN p",
     "description": ""
   }
 ]

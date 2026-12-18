@@ -1,11 +1,16 @@
 # adohound
 
-OpenGraph collector for Azure DevOps. It enumerates the organization structure,
-users, groups, projects, pipelines, agent pools, environments, artifacts,
-repositories, variable groups, service connections, and their relationships
-into a BloodHound-compatible graph.
+OpenGraph collector for Azure DevOps. It enumerates:
+- the organization structure
+- users
+- groups
+- projects 
+- pipelines
 
----
+& more with their relationships into a BloodHound-compatible graph.
+
+> To understand more about the differents nodes and edges, go read `SCHEMA.md`
+
 
 ## Installation
 
@@ -24,7 +29,7 @@ uv pip install openhound
   `https://dev.azure.com/{ORG}/_usersSettings/tokens`
 - The **organization name** (e.g. `myorg` in `dev.azure.com/myorg`).
   The collector uses the PAT to discover and enumerate all organizations
-  accessible to the user, not just the one provided. So mak sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization` or you can also set `org_name` in `.dlt/secrets.toml`
+  accessible to the user, not just the one provided. So make sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization` or you can also set `org_name` in `.dlt/secrets.toml`
  
 ## Configuration
 
@@ -96,10 +101,31 @@ openhound convert azure_devops ./<output_dir>/azure_devops ./<conversion_dir>
 jq -c '.[]' import_queries.json | while read q; do curl -X POST "https://<bloodhound-url>/api/v2/saved-queries" -H "Authorization: Bearer <JWT_TOKEN>" -H "Content-Type: application/json" -d "$q"; done
 ```
 
+## Import the icons
+
+> The script is already is set to take in the `custom_icons.json` by default
+
+```sh
+python push_icons.py <BLOODHOUND_URL> <JWT_TOKEN>
+```
+
 ## To test out the collector
 
 + You can generate users,groups,etc... with `az cli`
 + add an extension in order to dump them directly in azure devops : `az extension add --name azure-devops`
+
+
+## Licensing
+
+```
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+```
 
 
 
