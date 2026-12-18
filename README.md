@@ -1,13 +1,23 @@
-# adohound
+# AdoHound
 
-OpenGraph collector for Azure DevOps. It enumerates:
+<p align="center">
+  <img src="img/logo.png" width="300" alt="Agent-Hound Logo"/>
+</p>
+
+<p align="center"><strong>Discover Attack Paths in Azure DevOps</strong></p>
+
+<p align="center">
+  <a href="https://bloodhound.specterops.io/opengraph/overview"><img src="https://img.shields.io/badge/BloodHound-OpenGraph-E31B23" alt="BloodHound OpenGraph"/></a>
+</p>
+
+OpenGraph collector for **Azure DevOps**. It enumerates:
 - the organization structure
 - users
 - groups
 - projects 
 - pipelines
 
-& more with their relationships into a BloodHound-compatible graph.
+**& more** with their relationships into a BloodHound-compatible graph.
 
 > To understand more about the differents nodes and edges, go read `SCHEMA.md`
 
@@ -27,6 +37,7 @@ uv pip install openhound
 - An **Azure DevOps Personal Access Token (PAT)** with read access to the
   organization. Generate one at:
   `https://dev.azure.com/{ORG}/_usersSettings/tokens`
+  
 - The **organization name** (e.g. `myorg` in `dev.azure.com/myorg`).
   The collector uses the PAT to discover and enumerate all organizations
   accessible to the user, not just the one provided. So make sure to generate a PAT that has User Profile Read, so that it can fetch the organization and also select `All accessible organization` or you can also set `org_name` in `.dlt/secrets.toml`
