@@ -8,6 +8,8 @@
 
 <p align="center">
   <a href="https://bloodhound.specterops.io/opengraph/overview"><img src="https://img.shields.io/badge/BloodHound-OpenGraph-E31B23" alt="BloodHound OpenGraph"/></a>
+    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.13+"/></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
 </p>
 
 OpenGraph collector for **Azure DevOps**. It enumerates:
@@ -135,6 +137,8 @@ python push_icons.py <BLOODHOUND_URL> <JWT_TOKEN>
 
 - I've disabled the listing of group permissions as in my test it would go on recursively based on the numbers of groups and the group permissions on other groups are not really an interesting attack paths, but you can enable it by uncommenting line `124-128` in `pool_execution`
 
+- the collector can be even more efficient if you add more threading at the right steps of execution
+
 - the service connection have an hybrid edge with azure, but there's the possibility for many more, that i've yet to implement
 
 - the hybrid edges (Azure) with some nodes might not be working well as some where made by linking to a variable field
@@ -150,19 +154,8 @@ python push_icons.py <BLOODHOUND_URL> <JWT_TOKEN>
 
 - then for the **convert**, it'll simply convert these relations into the format required to be ingested by bloodhound
 
-> When updating they might be hidden features that are related to the `OpenHound` framework, so you might need to rely on agent skills that `OpenHound` provide when you create a new collector, which will have the explanation for the framework. I've removed it in my case, but you can always get it:)
+> When updating they might be hidden features (collector crashing) that are related to the `OpenHound` framework, so you might need to rely on agent skills that `OpenHound` provide when you create a new collector, which will have the explanation for the framework. I've removed it in my case, but you can always get it back:)
 
-## Licensing
-
-```
-                    GNU GENERAL PUBLIC LICENSE
-                       Version 3, 29 June 2007
-
- Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
- Everyone is permitted to copy and distribute verbatim copies
- of this license document, but changing it is not allowed.
-
-```
 
 
 
